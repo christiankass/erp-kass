@@ -146,10 +146,7 @@ export const fr = {
     btnInvoice: "🧾 Générer Facture",
     noQuotes: "Aucun devis généré."
   },
-  status: {
-    accepted: "Accepté",
-    rejected: "Refusé"
-  },
+
   finance: {
     invoicesTitle: "Factures Clients",
     invoicesSubtitle: "Suivi de la facturation et des encaissements",
@@ -191,6 +188,7 @@ export const fr = {
     noEmployees: "Aucun employé référencé.",
     newEmployee: "Nouvel Employé",
     hireDate: "Date d'embauche *",
+    monthlySalary: "Salaire mensuel",
     firstName: "Prénom *",
     lastName: "Nom *",
     proEmail: "Email professionnel",
@@ -215,7 +213,6 @@ export const fr = {
     leavesTitle: "Gestion des Congés",
     leavesSubtitle: "Workflow d'approbation et suivi des absences",
     leavesRequests: "Demandes de Congés",
-    tableEmployee: "Employé",
     tableType: "Type",
     tableDates: "Dates",
     tableStatus: "Statut",
@@ -526,7 +523,6 @@ export const fr = {
     tasksBoard: "Board des Tâches",
     tableProject: "Projet",
     tableTask: "Tâche",
-    tableStatus: "Statut",
     tableAction: "Action",
     statusTodo: "À faire",
     statusInProgress: "En cours",

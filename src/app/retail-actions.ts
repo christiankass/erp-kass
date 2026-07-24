@@ -51,13 +51,10 @@ export async function createRetailProduct(formData: FormData) {
     data: {
       name,
       reference,
-      description,
       categoryId,
       price,
-      costPrice: isNaN(costPrice) ? 0 : costPrice,
       barcode,
       type,
-      taxRate,
       minStock,
       companyId
     }
@@ -123,9 +120,7 @@ export async function processRetailSale(cart: any[], paymentMethod: string) {
           companyId,
           total,
           status: 'PAID',
-          issueDate: new Date(),
-          dueDate: new Date(),
-          items: {
+          lines: {
             create: cart.map(item => ({
               productId: item.id,
               quantity: item.quantity,

@@ -45,7 +45,7 @@ export const authOptions: NextAuthOptions = {
           role: user.role.name,
           companyId: user.companyId,
           branchId: user.branchId,
-          isMainCompany: user.company.isMainCompany,
+          isMainCompany: user.company?.isMainCompany || false,
         }
       }
     })

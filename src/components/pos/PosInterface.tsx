@@ -17,7 +17,7 @@ type Product = {
 
 type CartItem = Product & { quantity: number }
 
-export default function PosInterface({ products, onCheckout }: { products: Product[], onCheckout: (cart: any[], paymentMethod: string) => Promise<void> }) {
+export default function PosInterface({ products, onCheckout }: { products: Product[], onCheckout: (cart: any[], paymentMethod: string) => Promise<any> }) {
   const [search, setSearch] = useState("")
   const [cart, setCart] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(false)

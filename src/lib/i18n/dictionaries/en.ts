@@ -146,10 +146,7 @@ export const en = {
     btnInvoice: "🧾 Generate Invoice",
     noQuotes: "No quotes generated yet."
   },
-  status: {
-    accepted: "Accepted",
-    rejected: "Rejected"
-  },
+
   finance: {
     invoicesTitle: "Customer Invoices",
     invoicesSubtitle: "Tracking of billing and collections",
@@ -191,6 +188,7 @@ export const en = {
     noEmployees: "No employee found.",
     newEmployee: "New Employee",
     hireDate: "Hire Date *",
+    monthlySalary: "Monthly Salary",
     firstName: "First Name *",
     lastName: "Last Name *",
     proEmail: "Professional Email",
@@ -215,7 +213,6 @@ export const en = {
     leavesTitle: "Leaves Management",
     leavesSubtitle: "Approval workflow and absence tracking",
     leavesRequests: "Leave Requests",
-    tableEmployee: "Employee",
     tableType: "Type",
     tableDates: "Dates",
     tableStatus: "Status",
@@ -575,7 +572,6 @@ export const en = {
     tasksBoard: "Tasks Board",
     tableProject: "Project",
     tableTask: "Task",
-    tableStatus: "Status",
     tableAction: "Action",
     statusTodo: "To Do",
     statusInProgress: "In Progress",
