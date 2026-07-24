@@ -190,6 +190,7 @@ export const fr = {
     btnRemove: "Retirer",
     noEmployees: "Aucun employé référencé.",
     newEmployee: "Nouvel Employé",
+    hireDate: "Date d'embauche *",
     firstName: "Prénom *",
     lastName: "Nom *",
     proEmail: "Email professionnel",
