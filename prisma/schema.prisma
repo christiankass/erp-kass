@@ -1,0 +1,571 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  siret     String?
+  iban      String?
+  invoiceNotes String?
+  type      String?
+  rccm      String?
+  idNat     String?
+  nif       String?
+  cnss      String?
+  activeModules String[] @default(["CRM", "SALES", "INVENTORY", "FINANCE", "HR", "OPS"])
+  licenseType       String    @default("TRIAL") // TRIAL, MONTHLY, QUARTERLY, ANNUAL
+  licenseValidUntil DateTime?
+  isMainCompany Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branches Branch[]
+  users    User[]
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String
+  companyId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  users   User[]
+}
+
+model Role {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  avatarUrl String?
+  roleId    String
+  companyId String?
+  branchId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  role    Role     @relation(fields: [roleId], references: [id])
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branch  Branch?  @relation(fields: [branchId], references: [id])
+  auditLogs AuditLog[]
+}
+
+// ==========================================
+// LOT 2 : CRM & VENTES
+// ==========================================
+
+model Lead {
+  id          String   @id @default(uuid())
+  name        String
+  companyName String?
+  email       String?
+  phone       String?
+  status      String   @default("NEW") // NEW, QUALIFIED, LOST
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Customer {
+  id               String   @id @default(uuid())
+  name             String
+  email            String?
+  phone            String?
+  creditLimit      Float    @default(0)
+  gender           String?  // M, F
+  birthDate        DateTime?
+  allergies        String?
+  chronicDiseases  String?
+  companyId        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  quotations    Quotation[]
+  invoices      Invoice[]
+  prescriptions Prescription[]
+}
+
+model ProductCategory {
+  id        String   @id @default(uuid())
+  name      String
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id                String   @id @default(uuid())
+  name              String
+  reference         String?
+  barcode           String?
+  type              String   @default("GOODS") // GOODS, SERVICE
+  price             Float    @default(0)
+  stock             Int      @default(0)
+  categoryId        String?
+  companyId         String?
+  
+  // Pharmacy specific fields
+  genericName       String?
+  therapeuticFamily String?
+  form              String? // tablet, syrup, injection, ointment
+  dosage            String?
+  manufacturer      String?
+  country           String?
+  minStock          Int      @default(0)
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  category              ProductCategory?       @relation(fields: [categoryId], references: [id])
+  quoteLines            QuotationLine[]
+  invoiceLines          InvoiceLine[]
+  purchaseOrderLines    PurchaseOrderLine[]
+  inventoryTransactions InventoryTransaction[]
+  stocks                Stock[]
+}
+
+model Quotation {
+  id         String   @id @default(uuid())
+  reference  String   @unique
+  customerId String
+  total      Float    @default(0)
+  status     String   @default("DRAFT") // DRAFT, SENT, ACCEPTED, REJECTED
+  companyId  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customer Customer        @relation(fields: [customerId], references: [id])
+  lines    QuotationLine[]
+}
+
+model QuotationLine {
+  id          String @id @default(uuid())
+  quotationId String
+  productId   String
+  quantity    Int    @default(1)
+  unitPrice   Float  @default(0)
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id])
+}
+
+model Invoice {
+  id            String   @id @default(uuid())
+  reference     String   @unique
+  customerId    String?
+  total         Float    @default(0)
+  status        String   @default("DRAFT") // DRAFT, SENT, PAID, CANCELLED
+  source        String   @default("MANUAL") // MANUAL, POS
+  paymentMethod String?  // CASH, CARD, MOBILE_MONEY
+  companyId     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  customer Customer?     @relation(fields: [customerId], references: [id])
+  lines    InvoiceLine[]
+}
+
+model InvoiceLine {
+  id        String @id @default(uuid())
+  invoiceId String
+  productId String
+  quantity  Int    @default(1)
+  unitPrice Float  @default(0)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+}
+
+// ==========================================
+// LOT 3 : ACHATS & STOCKS
+// ==========================================
+
+model Supplier {
+  id        String   @id @default(uuid())
+  name      String
+  email     String?
+  phone     String?
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+}
+
+model PurchaseOrder {
+  id         String   @id @default(uuid())
+  reference  String   @unique
+  supplierId String
+  total      Float    @default(0)
+  status     String   @default("DRAFT") // DRAFT, SENT, RECEIVED
+  companyId  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  supplier Supplier            @relation(fields: [supplierId], references: [id])
+  lines    PurchaseOrderLine[]
+}
+
+model PurchaseOrderLine {
+  id              String @id @default(uuid())
+  purchaseOrderId String
+  productId       String
+  quantity        Int    @default(1)
+  unitPrice       Float  @default(0)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id])
+}
+
+model Location {
+  id        String   @id @default(uuid())
+  name      String
+  type      String   @default("WAREHOUSE") // WAREHOUSE, DEPOT, STORE, PHARMACY
+  address   String?
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stocks  Stock[]
+  transactionsFrom InventoryTransaction[] @relation("FromLocation")
+  transactionsTo   InventoryTransaction[] @relation("ToLocation")
+}
+
+model Stock {
+  id             String    @id @default(uuid())
+  productId      String
+  locationId     String
+  quantity       Int       @default(0)
+  batchNumber    String?   // Specifically for Pharmacy
+  expirationDate DateTime? // Specifically for Pharmacy
+  
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, locationId, batchNumber])
+}
+
+model InventoryTransaction {
+  id             String   @id @default(uuid())
+  productId      String
+  quantity       Int // Positive for stock in, negative for stock out
+  type           String // PURCHASE, SALE, ADJUSTMENT, TRANSFER
+  fromLocationId String?
+  toLocationId   String?
+  batchNumber    String?
+  description    String?
+  createdAt      DateTime @default(now())
+
+  product      Product   @relation(fields: [productId], references: [id])
+  fromLocation Location? @relation("FromLocation", fields: [fromLocationId], references: [id])
+  toLocation   Location? @relation("ToLocation", fields: [toLocationId], references: [id])
+}
+
+// ==========================================
+// LOT 4 : FINANCE
+// ==========================================
+
+model Account {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  type      String // ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  journalLines JournalEntryLine[]
+}
+
+model JournalEntry {
+  id          String   @id @default(uuid())
+  reference   String
+  date        DateTime @default(now())
+  description String?
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  lines JournalEntryLine[]
+}
+
+model JournalEntryLine {
+  id             String @id @default(uuid())
+  journalEntryId String
+  accountId      String
+  debit          Float  @default(0)
+  credit         Float  @default(0)
+
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account      Account      @relation(fields: [accountId], references: [id])
+}
+
+// ==========================================
+// LOT 5 : RESSOURCES HUMAINES
+// ==========================================
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  employees Employee[]
+}
+
+model Employee {
+  id           String   @id @default(uuid())
+  firstName    String
+  lastName     String
+  email        String?
+  position     String?
+  contractType String   @default("CDI") // CDI, CDD, INTERIM, STAGE
+  hireDate     DateTime @default(now())
+  baseSalary   Float    @default(0)
+  emergencyContact String?
+  departmentId String?
+  companyId    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department    Department?    @relation(fields: [departmentId], references: [id])
+  leaveRequests LeaveRequest[]
+  payslips      Payslip[]
+  attendances   Attendance[]
+  advances      SalaryAdvance[]
+  documents     EmployeeDocument[]
+}
+
+model LeaveRequest {
+  id         String   @id @default(uuid())
+  employeeId String
+  startDate  DateTime
+  endDate    DateTime
+  type       String // PAID, SICK, UNPAID
+  status     String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Payslip {
+  id          String   @id @default(uuid())
+  employeeId  String
+  month       Int
+  year        Int
+  baseSalary  Float    @default(0)
+  bonuses     Float    @default(0)
+  deductions  Float    @default(0)
+  netSalary   Float    @default(0)
+  status      String   @default("DRAFT") // DRAFT, PAID
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model Attendance {
+  id          String   @id @default(uuid())
+  employeeId  String
+  date        DateTime
+  status      String   @default("PRESENT") // PRESENT, ABSENT, LATE, HALF_DAY
+  notes       String?
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  
+  @@unique([employeeId, date])
+}
+
+model SalaryAdvance {
+  id          String   @id @default(uuid())
+  employeeId  String
+  amount      Float
+  requestDate DateTime @default(now())
+  reason      String?
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED, PAID_BACK
+  monthToDeduct Int?
+  yearToDeduct  Int?
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeDocument {
+  id          String   @id @default(uuid())
+  employeeId  String
+  name        String
+  type        String   @default("OTHER") // ID, CONTRACT, RESUME, OTHER
+  fileUrl     String?  // Could be just text description for now
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+// ==========================================
+// LOT 6 : OPÉRATIONS
+// ==========================================
+
+model Project {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  status      String   @default("PLANNING") // PLANNING, ACTIVE, COMPLETED
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks ProjectTask[]
+}
+
+model ProjectTask {
+  id        String   @id @default(uuid())
+  projectId String
+  title     String
+  status    String   @default("TODO") // TODO, IN_PROGRESS, DONE
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Asset {
+  id        String   @id @default(uuid())
+  name      String
+  category  String?
+  value     Float    @default(0)
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// LOT 7 : PORTAILS ET INTÉGRATIONS
+// ==========================================
+
+model ApiToken {
+  id        String   @id @default(uuid())
+  name      String
+  token     String   @unique
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// LOT 8 : PHARMACIE SPÉCIFIQUE
+// ==========================================
+
+model Prescription {
+  id          String   @id @default(uuid())
+  customerId  String
+  doctorId    String?  // Could be ID to a Doctor table, or just a simple string for now
+  doctorName  String?
+  fileUrl     String?  // Path to local file /uploads/prescriptions/...
+  status      String   @default("PENDING") // PENDING, DELIVERED
+  notes       String?
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  userId    String?
+  details   String?
+  createdAt DateTime @default(now())
+  
+  user      User?    @relation(fields: [userId], references: [id])
+}
+// ==========================================
+// LOT 7 : LICENCES & ABONNEMENTS
+// ==========================================
+
+model LicenseKey {
+  id           String   @id @default(uuid())
+  code         String   @unique
+  companyName  String
+  modules      String[]
+  durationDays Int
+  isUsed       Boolean  @default(false)
+  usedByCompId String?
+  usedAt       DateTime?
+  createdAt    DateTime @default(now())
+}
+
+// ==========================================
+// LOT 8 : CHAT SUPPORT (LANDING PAGE)
+// ==========================================
+
+model ChatSession {
+  id           String        @id @default(uuid())
+  visitorName  String?
+  visitorEmail String?
+  status       String        @default("OPEN") // OPEN, CLOSED
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  messages     ChatMessage[]
+}
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  sessionId String
+  sender    String      // VISITOR, AGENT
+  text      String
+  createdAt DateTime    @default(now())
+
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}

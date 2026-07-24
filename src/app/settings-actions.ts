@@ -1,0 +1,256 @@
+"use server"
+
+import { PrismaClient } from "@prisma/client"
+import { revalidatePath } from "next/cache"
+import crypto from "crypto"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import bcrypt from "bcryptjs"
+import { promises as fs } from "fs"
+import path from "path"
+
+const prisma = new PrismaClient()
+
+async function getSessionCompanyId() {
+  const session = await getServerSession(authOptions)
+  return (session?.user as any)?.companyId as string | undefined
+}
+
+export async function getApiTokens() {
+  return await prisma.apiToken.findMany({
+    orderBy: { createdAt: 'desc' }
+  })
+}
+
+export async function createApiToken(formData: FormData) {
+  const name = formData.get('name') as string
+
+  if (!name) return
+
+  // Génération d'un token sécurisé aléatoire (ex: sk_live_8f7b...)
+  const secureToken = 'sk_live_' + crypto.randomBytes(24).toString('hex')
+
+  await prisma.apiToken.create({
+    data: { name, token: secureToken }
+  })
+  revalidatePath('/settings/api')
+}
+
+export async function revokeApiToken(id: string) {
+  await prisma.apiToken.delete({
+    where: { id }
+  })
+  revalidatePath('/settings/api')
+}
+
+// --- Paramètres : RBAC (Rôles & Permissions) ---
+
+export async function getAllRoles() {
+  return await prisma.role.findMany({
+    include: { _count: { select: { users: true } } }
+  })
+}
+
+export async function getRoleById(id: string) {
+  return await prisma.role.findUnique({
+    where: { id },
+    include: { permissions: { include: { permission: true } } }
+  })
+}
+
+export async function getAllPermissions() {
+  return await prisma.permission.findMany()
+}
+
+export async function createPermission(formData: FormData) {
+  const name = formData.get('name') as string
+  if (!name) return
+
+  try {
+    await prisma.permission.create({
+      data: { name: name.toUpperCase().replace(/\s+/g, '_') }
+    })
+  } catch (e) {
+    // Ignore duplicate keys
+  }
+  revalidatePath('/settings/roles/[id]', 'page')
+}
+
+export async function toggleRolePermission(roleId: string, permissionId: string, hasPermission: boolean) {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return
+
+  if (hasPermission) {
+    // Remove
+    await prisma.rolePermission.deleteMany({
+      where: { roleId, permissionId }
+    })
+  } else {
+    // Add
+    await prisma.rolePermission.create({
+      data: { roleId, permissionId }
+    })
+  }
+
+  revalidatePath(`/settings/roles/${roleId}`)
+}
+
+// --- Utilisateurs ---
+
+export async function getUsers() {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return []
+  return await prisma.user.findMany({
+    where: { companyId },
+    include: { role: true },
+    orderBy: { createdAt: 'desc' }
+  })
+}
+
+export async function updateUserRole(userId: string, roleId: string) {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return
+  await prisma.user.updateMany({
+    where: { id: userId, companyId },
+    data: { roleId }
+  })
+  revalidatePath('/settings/users')
+}
+
+// ─── ENTREPRISE (Paramètres) ─────────────────────────────────────────────────
+
+export async function getCompanyInfo() {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return null
+  return await prisma.company.findUnique({ where: { id: companyId } })
+}
+
+export async function updateCompanyInfo(formData: FormData) {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return
+
+  const name = formData.get('name') as string
+  const address = formData.get('address') as string
+  const siret = formData.get('siret') as string
+  const iban = formData.get('iban') as string
+  const invoiceNotes = formData.get('invoiceNotes') as string
+
+  if (!name) return
+
+  await prisma.company.update({
+    where: { id: companyId },
+    data: { name, address, siret, iban, invoiceNotes }
+  })
+  
+  revalidatePath('/settings')
+  revalidatePath('/sales/quotes/[id]', 'page')
+  revalidatePath('/finance/invoices/[id]', 'page')
+}
+
+// ─── LICENCES / MODULES ──────────────────────────────────────────────────────
+
+export async function toggleModule(moduleId: string, isActive: boolean) {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return
+
+  const company = await prisma.company.findUnique({ where: { id: companyId } })
+  if (!company) return
+
+  let newModules = company.activeModules || []
+  
+  if (isActive) {
+    if (!newModules.includes(moduleId)) {
+      newModules.push(moduleId)
+    }
+  } else {
+    newModules = newModules.filter(m => m !== moduleId)
+  }
+
+  await prisma.company.update({
+    where: { id: companyId },
+    data: { activeModules: newModules }
+  })
+
+  // Revalidate layout to refresh sidebar and layout protections
+  revalidatePath('/', 'layout')
+}
+
+// --- Profil Utilisateur ---
+
+export async function updateUserProfile(formData: FormData) {
+  const session = await getServerSession(authOptions)
+  const userId = (session?.user as any)?.id as string
+  if (!userId) return { error: "Non autorisé" }
+
+  const name = formData.get('name') as string
+  const email = formData.get('email') as string
+  const phone = formData.get('phone') as string
+  const avatarFile = formData.get('avatar') as File | null
+
+  if (!name || !email) return { error: "Le nom et l'email sont obligatoires" }
+
+  let avatarUrl: string | undefined = undefined
+
+  if (avatarFile && avatarFile.size > 0) {
+    if (avatarFile.size > 2 * 1024 * 1024) {
+      return { error: "L'image ne doit pas dépasser 2 Mo." }
+    }
+    
+    try {
+      const buffer = Buffer.from(await avatarFile.arrayBuffer())
+      const ext = path.extname(avatarFile.name) || '.png'
+      const filename = `avatar-${userId}-${Date.now()}${ext}`
+      
+      const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'avatars')
+      await fs.writeFile(path.join(uploadDir, filename), buffer)
+      
+      avatarUrl = `/uploads/avatars/${filename}`
+    } catch (e) {
+      console.error("Erreur lors de la sauvegarde de l'image:", e)
+      // On continue même si l'image échoue
+    }
+  }
+
+  try {
+    const dataToUpdate: any = { name, email, phone }
+    if (avatarUrl) {
+      dataToUpdate.avatarUrl = avatarUrl
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: dataToUpdate
+    })
+    revalidatePath('/settings/profile')
+    revalidatePath('/', 'layout') // Pour mettre à jour la topbar partout
+    return { success: true }
+  } catch (error: any) {
+    console.error("Profile update error:", error)
+    if (error?.code === 'P2002') {
+      return { error: "L'adresse email est peut-être déjà utilisée." }
+    }
+    return { error: "Une erreur est survenue lors de la sauvegarde." }
+  }
+}
+
+export async function updateUserPassword(formData: FormData) {
+  const session = await getServerSession(authOptions)
+  const userId = (session?.user as any)?.id as string
+  if (!userId) return { error: "Non autorisé" }
+
+  const newPassword = formData.get('newPassword') as string
+  const confirmPassword = formData.get('confirmPassword') as string
+
+  if (!newPassword || newPassword !== confirmPassword) {
+    return { error: "Les mots de passe ne correspondent pas ou sont vides." }
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10)
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { password: hashedPassword }
+  })
+  
+  return { success: true }
+}
