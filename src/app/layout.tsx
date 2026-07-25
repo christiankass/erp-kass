@@ -23,6 +23,21 @@ export const metadata: Metadata = {
   icons: {
     icon: '/icon.svg',
   },
+  openGraph: {
+    title: "kassOne — ERP",
+    description: "Le système de gestion intelligent pour piloter toute votre entreprise.",
+    url: "https://kassone.com",
+    siteName: "kassOne",
+    images: [
+      {
+        url: "/logo_v2.png",
+        width: 800,
+        height: 600,
+        alt: "kassOne Logo",
+      }
+    ],
+    type: "website",
+  }
 };
 
 import LayoutWrapper from "@/components/LayoutWrapper";
