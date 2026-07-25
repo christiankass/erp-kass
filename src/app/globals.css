@@ -393,3 +393,24 @@ a {
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
+
+/* Auth Pages */
+.erp-auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-color);
+  padding: 2rem;
+}
+
+.erp-auth-card {
+  background-color: var(--surface-color);
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+}
