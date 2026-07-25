@@ -21,7 +21,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
   const [search, setSearch] = useState("")
   const [cart, setCart] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(false)
-  const [successTicket, setSuccessTicket] = useState<{ id: string, ref: string } | null>(null)
+  const [successTicket, setSuccessTicket] = useState<{ id: string, ref: string, total: number, date: string, lines: any[] } | null>(null)
 
   // Filtrer les produits
   const filteredProducts = useMemo(() => {
@@ -68,19 +68,77 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
     const itemsToSave = cart.map(c => ({
       productId: c.id,
       quantity: c.quantity,
-      unitPrice: c.price
+      unitPrice: c.price,
+      name: c.name
     }))
 
     try {
-      await onCheckout(itemsToSave, paymentMethod)
+      const invoice = await onCheckout(itemsToSave, paymentMethod)
       setCart([])
-      setSuccessTicket({ id: "NEW", ref: "POS-" + Date.now().toString().slice(-6) })
-      setTimeout(() => setSuccessTicket(null), 5000)
+      
+      setSuccessTicket({ 
+        id: invoice.id, 
+        ref: invoice.reference,
+        total: invoice.total,
+        date: new Date(invoice.createdAt).toLocaleString('fr-FR'),
+        lines: itemsToSave
+      })
+      
+      // Auto-hide after 15 seconds instead of 5 so user has time to print
+      setTimeout(() => setSuccessTicket(null), 15000)
     } catch (e: any) {
       toast.error(e.message || "Erreur lors de l'encaissement")
     } finally {
       setLoading(false)
     }
+  }
+
+  const printTicket = () => {
+    if (!successTicket) return;
+    
+    const printWindow = window.open('', '_blank', 'width=400,height=600');
+    if (!printWindow) return;
+
+    const html = `
+      <html>
+        <head>
+          <title>Ticket ${successTicket.ref}</title>
+          <style>
+            body { font-family: monospace; padding: 20px; width: 300px; margin: 0 auto; }
+            h2 { text-align: center; margin-bottom: 5px; }
+            .header-text { text-align: center; font-size: 12px; margin-bottom: 20px; }
+            .line { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px; }
+            .divider { border-top: 1px dashed #000; margin: 10px 0; }
+            .total { font-weight: bold; font-size: 16px; }
+            .footer { text-align: center; font-size: 12px; margin-top: 20px; }
+          </style>
+        </head>
+        <body>
+          <h2>kassOne ERP</h2>
+          <div class="header-text">Pharmacie Centrale<br/>${successTicket.date}<br/>Ticket N° ${successTicket.ref}</div>
+          <div class="divider"></div>
+          ${successTicket.lines.map(l => `
+            <div class="line">
+              <span>${l.quantity}x ${l.name}</span>
+              <span>${formatCurrency(l.quantity * l.unitPrice)}</span>
+            </div>
+          `).join('')}
+          <div class="divider"></div>
+          <div class="line total">
+            <span>TOTAL</span>
+            <span>${formatCurrency(successTicket.total)}</span>
+          </div>
+          <div class="footer">Merci de votre visite !<br/>Propulsé par kassOne</div>
+        </body>
+      </html>
+    `;
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 250);
   }
 
   const formatCurrency = (amount: number) => {
@@ -186,6 +244,12 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
               <CheckCircle size={32} />
               <div style={{ fontWeight: 700 }}>Vente Encaissée !</div>
               <div style={{ fontSize: '0.85rem' }}>Ticket : {successTicket.ref}</div>
+              <button 
+                onClick={printTicket}
+                style={{ marginTop: '0.5rem', padding: '0.5rem 1rem', background: '#15803d', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.9rem' }}
+              >
+                🖨️ Imprimer le ticket
+              </button>
             </div>
           )}
 

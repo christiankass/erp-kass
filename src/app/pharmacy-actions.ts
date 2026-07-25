@@ -3,6 +3,8 @@
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import { getSessionCompanyId } from "./actions"
+import { promises as fs } from 'fs'
+import path from 'path'
 
 // ==========================================
 // MÉDICAMENTS (PRODUCTS)
@@ -122,14 +124,35 @@ export async function createPrescription(formData: FormData) {
   const customerId = formData.get('customerId') as string
   const doctorName = formData.get('doctorName') as string
   const notes = formData.get('notes') as string
+  const file = formData.get('file') as File | null
 
   if (!customerId) throw new Error("Patient requis")
+
+  let fileUrl = null
+  if (file && file.size > 0) {
+    const bytes = await file.arrayBuffer()
+    const buffer = Buffer.from(bytes)
+
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'prescriptions')
+    try {
+      await fs.access(uploadDir)
+    } catch {
+      await fs.mkdir(uploadDir, { recursive: true })
+    }
+
+    const uniqueName = `${Date.now()}-${file.name.replace(/\s+/g, '_')}`
+    const filePath = path.join(uploadDir, uniqueName)
+    
+    await fs.writeFile(filePath, buffer)
+    fileUrl = `/uploads/prescriptions/${uniqueName}`
+  }
 
   await prisma.prescription.create({
     data: {
       customerId,
       doctorName,
       notes,
+      fileUrl,
       companyId
     }
   })
@@ -170,7 +193,7 @@ export async function processPosSale(cart: { productId: string, quantity: number
   const total = cart.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0)
 
   // Transaction : 1. Créer facture 2. Lignes 3. Déduire stock (simplifié : on déduit le premier stock disponible)
-  await prisma.$transaction(async (tx) => {
+  const createdInvoice = await prisma.$transaction(async (tx) => {
     // 1. Facture
     const invoice = await tx.invoice.create({
       data: {
@@ -220,9 +243,12 @@ export async function processPosSale(cart: { productId: string, quantity: number
         // throw new Error(`Stock insuffisant pour le produit ID: ${item.productId}`)
       }
     }
+    return invoice
   })
 
   revalidatePath('/pharmacy/pos')
   revalidatePath('/pharmacy/dashboard')
   revalidatePath('/pharmacy/stocks')
+
+  return createdInvoice
 }
