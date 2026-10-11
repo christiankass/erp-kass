@@ -1,11 +1,12 @@
 "use server"
 
-import { PrismaClient } from "@prisma/client"
+import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
+import { safeUploadName } from "@/lib/uploads"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { generateReference } from "@/lib/reference"
 
-const prisma = new PrismaClient()
 
 async function getSessionCompanyId() {
   const session = await getServerSession(authOptions)
@@ -169,7 +170,7 @@ export async function saveQuote(payload: { customerId: string, lines: { productI
 
   const quote = await prisma.quotation.create({
     data: {
-      reference: 'DEV-' + Date.now().toString().slice(-6),
+      reference: generateReference('DEV'),
       customerId: payload.customerId,
       total: payload.total,
       status: 'DRAFT',
@@ -203,7 +204,7 @@ export async function convertQuoteToInvoice(quoteId: string) {
   // Création de la facture
   const invoice = await prisma.invoice.create({
     data: {
-      reference: 'FAC-' + Date.now().toString().slice(-6),
+      reference: generateReference('FAC'),
       customerId: quote.customerId,
       total: quote.total,
       status: 'DRAFT',
@@ -237,6 +238,9 @@ export async function uploadPrescription(customerId: string, formData: FormData)
   const companyId = await getSessionCompanyId()
   if (!companyId) return { success: false, message: "Non autorisé" }
 
+  const customer = await prisma.customer.findFirst({ where: { id: customerId, companyId } })
+  if (!customer) return { success: false, message: "Client introuvable" }
+
   const doctorName = formData.get('doctorName') as string
   const notes = formData.get('notes') as string
   const file = formData.get('file') as File
@@ -255,7 +259,7 @@ export async function uploadPrescription(customerId: string, formData: FormData)
       // Ignore if exists
     }
 
-    const uniqueFilename = `${Date.now()}-${file.name.replace(/\s+/g, '_')}`
+    const uniqueFilename = `${Date.now()}-${safeUploadName(file.name)}`
     const filePath = join(uploadDir, uniqueFilename)
     
     await writeFile(filePath, buffer)

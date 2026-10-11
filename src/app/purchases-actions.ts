@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { generateReference } from "@/lib/reference"
 
 async function getSessionCompanyId() {
   const session = await getServerSession(authOptions)
@@ -63,7 +64,7 @@ export async function createDraftPurchaseOrder(formData: FormData) {
 
   await prisma.purchaseOrder.create({
     data: {
-      reference: 'BC-' + Date.now().toString().slice(-6),
+      reference: generateReference('BC'),
       supplierId: supplier.id,
       total: 0,
       status: 'DRAFT',

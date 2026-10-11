@@ -73,14 +73,18 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
     }))
 
     try {
-      const invoice = await onCheckout(itemsToSave, paymentMethod)
+      const result = await onCheckout(itemsToSave, paymentMethod)
+      if (!result?.success) {
+        toast.error(result?.message || "Erreur lors de l'encaissement")
+        return
+      }
       setCart([])
       
       setSuccessTicket({ 
-        id: invoice.id, 
-        ref: invoice.reference,
-        total: invoice.total,
-        date: new Date(invoice.createdAt).toLocaleString('fr-FR'),
+        id: result.invoiceId, 
+        ref: result.reference,
+        total: result.total,
+        date: new Date(result.createdAt).toLocaleString('fr-FR'),
         lines: itemsToSave
       })
       

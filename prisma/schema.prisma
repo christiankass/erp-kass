@@ -308,7 +308,7 @@ model InventoryTransaction {
 
 model Account {
   id        String   @id @default(uuid())
-  code      String   @unique
+  code      String
   name      String
   type      String // ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
   companyId String?
@@ -316,6 +316,9 @@ model Account {
   updatedAt DateTime @updatedAt
 
   journalLines JournalEntryLine[]
+
+  // Chaque entreprise a son propre plan comptable (531, 701, 411...)
+  @@unique([companyId, code])
 }
 
 model JournalEntry {

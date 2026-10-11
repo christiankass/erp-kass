@@ -91,13 +91,20 @@ export async function createRole(formData: FormData) {
 
 // ─── Companies (Super Admin only) ────────────────────────────────────────────
 
+async function isSessionMainCompany() {
+  const session = await getServerSession(authOptions)
+  return Boolean((session?.user as any)?.isMainCompany)
+}
+
 export async function getCompanies() {
+  if (!(await isSessionMainCompany())) return []
   return await prisma.company.findMany({
     include: { branches: true, _count: { select: { users: true } } }
   })
 }
 
 export async function createCompany(formData: FormData) {
+  if (!(await isSessionMainCompany())) return
   const name = formData.get('name') as string
   if (!name) return
 
@@ -115,6 +122,8 @@ export async function createCompany(formData: FormData) {
 }
 
 export async function deleteCompany(id: string) {
-  await prisma.company.delete({ where: { id } })
+  if (!(await isSessionMainCompany())) throw new Error("Non autorisé")
+  // On ne supprime jamais l'entreprise Super-Admin
+  await prisma.company.delete({ where: { id, isMainCompany: false } })
   revalidatePath('/companies')
 }

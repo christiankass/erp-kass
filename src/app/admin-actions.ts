@@ -18,12 +18,14 @@ async function checkSuperAdmin() {
 // ─── Gestion des Licences et Entreprises ───────────────────────────────────────
 
 export async function getCompaniesWithLicenses() {
+  await checkSuperAdmin()
   return await prisma.company.findMany({
     orderBy: { createdAt: 'desc' }
   })
 }
 
 export async function generateLicenseCode(formData: FormData) {
+  await checkSuperAdmin()
   const companyName = formData.get('companyName') as string
   const durationDays = parseInt(formData.get('durationDays') as string)
   

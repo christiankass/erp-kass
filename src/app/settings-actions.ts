@@ -1,6 +1,6 @@
 "use server"
 
-import { PrismaClient } from "@prisma/client"
+import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import crypto from "crypto"
 import { getServerSession } from "next-auth"
@@ -9,7 +9,6 @@ import bcrypt from "bcryptjs"
 import { promises as fs } from "fs"
 import path from "path"
 
-const prisma = new PrismaClient()
 
 async function getSessionCompanyId() {
   const session = await getServerSession(authOptions)
@@ -17,12 +16,18 @@ async function getSessionCompanyId() {
 }
 
 export async function getApiTokens() {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return []
   return await prisma.apiToken.findMany({
+    where: { companyId },
     orderBy: { createdAt: 'desc' }
   })
 }
 
 export async function createApiToken(formData: FormData) {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return
+
   const name = formData.get('name') as string
 
   if (!name) return
@@ -31,14 +36,16 @@ export async function createApiToken(formData: FormData) {
   const secureToken = 'sk_live_' + crypto.randomBytes(24).toString('hex')
 
   await prisma.apiToken.create({
-    data: { name, token: secureToken }
+    data: { name, token: secureToken, companyId }
   })
   revalidatePath('/settings/api')
 }
 
 export async function revokeApiToken(id: string) {
-  await prisma.apiToken.delete({
-    where: { id }
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return
+  await prisma.apiToken.deleteMany({
+    where: { id, companyId }
   })
   revalidatePath('/settings/api')
 }
@@ -198,10 +205,16 @@ export async function updateUserProfile(formData: FormData) {
     
     try {
       const buffer = Buffer.from(await avatarFile.arrayBuffer())
-      const ext = path.extname(avatarFile.name) || '.png'
+      // Extension imposée par le type MIME : jamais de .html/.svg servi depuis /public
+      const allowedTypes: Record<string, string> = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' }
+      const ext = allowedTypes[avatarFile.type]
+      if (!ext) {
+        return { error: "Format d'image non supporté (PNG, JPEG ou WebP)." }
+      }
       const filename = `avatar-${userId}-${Date.now()}${ext}`
       
       const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'avatars')
+      await fs.mkdir(uploadDir, { recursive: true })
       await fs.writeFile(path.join(uploadDir, filename), buffer)
       
       avatarUrl = `/uploads/avatars/${filename}`
