@@ -5,11 +5,14 @@ import { revalidatePath } from "next/cache"
 import crypto from "crypto"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { redirect } from "next/navigation"
 
 async function checkSuperAdmin() {
   const session = await getServerSession(authOptions)
   const isMainCompany = (session?.user as any)?.isMainCompany
-  if (!isMainCompany) throw new Error("Accès non autorisé")
+  if (!isMainCompany) {
+    redirect("/login")
+  }
 }
 
 // ─── Gestion des Licences et Entreprises ───────────────────────────────────────

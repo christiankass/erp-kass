@@ -84,6 +84,7 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
       title: dict.sidebar.salesApp,
       moduleId: "SALES",
       links: [
+        { href: "/sales/dashboard", label: dict.sidebar.dashboard, icon: <LayoutDashboard size={18} /> },
         { href: "/crm/leads", label: dict.sidebar.leads, icon: <Users size={18} /> },
         { href: "/crm/customers", label: dict.sidebar.b2bCustomers, icon: <Building2 size={18} /> },
         { href: "/sales/quotes", label: dict.sidebar.quotesAndSales, icon: <ShoppingCart size={18} /> },
@@ -94,6 +95,7 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
       title: dict.sidebar.financeApp,
       moduleId: "FINANCE",
       links: [
+        { href: "/finance/dashboard", label: dict.sidebar.dashboard, icon: <LayoutDashboard size={18} /> },
         { href: "/finance/invoices", label: dict.sidebar.invoices, icon: <FileText size={18} /> },
         { href: "/finance/accounts", label: dict.sidebar.chartOfAccounts, icon: <Landmark size={18} /> },
         { href: "/finance/journal", label: dict.sidebar.journal, icon: <BookOpenCheck size={18} /> },
@@ -103,6 +105,7 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
       title: dict.sidebar.hrApp,
       moduleId: "HR",
       links: [
+        { href: "/hr/dashboard", label: dict.sidebar.dashboard, icon: <LayoutDashboard size={18} /> },
         { href: "/hr/employees", label: dict.sidebar.employees, icon: <UserCircle size={18} /> },
         { href: "/hr/attendance", label: dict.sidebar.attendance, icon: <Clock size={18} /> },
         { href: "/hr/leaves", label: dict.sidebar.leaves, icon: <CalendarDays size={18} /> },
@@ -114,6 +117,7 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
       title: dict.sidebar.opsApp,
       moduleId: "OPS",
       links: [
+        { href: "/ops/dashboard", label: dict.sidebar.dashboard, icon: <LayoutDashboard size={18} /> },
         { href: "/ops/projects", label: dict.sidebar.projects, icon: <Briefcase size={18} /> },
         { href: "/ops/tasks", label: dict.sidebar.tasks, icon: <CheckSquare size={18} /> },
         { href: "/ops/assets", label: dict.sidebar.assets, icon: <MonitorSmartphone size={18} /> },
