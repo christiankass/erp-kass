@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic"
 
 export default async function FinanceDashboard() {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
   if (!companyId) redirect("/login")
 
   const startOfMonth = new Date()

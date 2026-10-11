@@ -7,7 +7,7 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id as string;
+  const userId = session?.user?.id as string;
   const { dict } = await getDictionary();
 
   if (!userId) {
@@ -16,7 +16,7 @@ export default async function ProfilePage() {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { name: true, email: true, phone: true }
+    select: { name: true, email: true, phone: true, avatarUrl: true }
   });
 
   return (

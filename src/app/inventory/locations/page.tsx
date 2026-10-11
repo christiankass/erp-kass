@@ -75,7 +75,7 @@ export default async function LocationsPage() {
               <input type="text" name="name" className="form-input" placeholder="ex: Entrepôt Principal" required />
             </div>
             <div>
-              <label className="form-label">Type d'emplacement</label>
+              <label className="form-label">Type d&apos;emplacement</label>
               <select name="type" className="form-select" required>
                 <option value="WAREHOUSE">Entrepôt</option>
                 <option value="DEPOT">Dépôt (Stockage intermédiaire)</option>
@@ -88,7 +88,7 @@ export default async function LocationsPage() {
               <input type="text" name="address" className="form-input" placeholder="Adresse complète..." />
             </div>
             <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-              Enregistrer l'emplacement
+              Enregistrer l&apos;emplacement
             </button>
           </form>
         </div>

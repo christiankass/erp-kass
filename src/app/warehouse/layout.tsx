@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db"
 
 export default async function WarehouseLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
 
   if (companyId) {
     const company = await prisma.company.findUnique({ where: { id: companyId } })

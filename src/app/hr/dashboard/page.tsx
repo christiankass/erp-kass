@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"
 
 export default async function HrDashboard() {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
   if (!companyId) redirect("/login")
 
   const today = new Date()

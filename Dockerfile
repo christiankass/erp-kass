@@ -39,7 +39,12 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/client
 
-COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+
+# Fichiers envoyés (avatars dans public/uploads, ordonnances privées dans /app/storage)
+RUN mkdir -p /app/public/uploads/avatars /app/storage/uploads \
+  && chown -R nextjs:nodejs /app/public/uploads /app/storage
+ENV UPLOAD_DIR=/app/storage/uploads
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing

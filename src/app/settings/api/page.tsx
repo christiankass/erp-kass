@@ -8,19 +8,19 @@ export default async function ApiSettingsPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Intégrations & API (Portails)</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Gérez vos clés d'accès API et Webhooks</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Gérez vos clés d&apos;accès API et Webhooks</p>
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '2rem' }}>
         
         <div className="card">
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Jetons d'API Actifs</h2>
+          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Jetons d&apos;API Actifs</h2>
           <div className="erp-table-container">
             <table className="erp-table">
               <thead>
                 <tr>
-                  <th>Nom de l'application</th>
+                  <th>Nom de l&apos;application</th>
                   <th>Jeton (Masqué)</th>
                   <th>Créé le</th>
                   <th>Action</th>
@@ -44,7 +44,7 @@ export default async function ApiSettingsPage() {
                   </tr>
                 ))}
                 {tokens.length === 0 && (
-                  <tr><td colSpan={4} style={{textAlign: 'center'}}>Aucun jeton d'API généré.</td></tr>
+                  <tr><td colSpan={4} style={{textAlign: 'center'}}>Aucun jeton d&apos;API généré.</td></tr>
                 )}
               </tbody>
             </table>
@@ -55,7 +55,7 @@ export default async function ApiSettingsPage() {
           <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Générer un Jeton</h2>
           <form action={createApiToken}>
             <div className="form-group">
-              <label className="form-label">Nom de l'intégration</label>
+              <label className="form-label">Nom de l&apos;intégration</label>
               <input type="text" name="name" className="form-input" placeholder="ex: Application Mobile" required />
             </div>
             

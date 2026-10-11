@@ -1,5 +1,5 @@
 import { getCompanyDetails } from "@/app/admin-actions"
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import CompanyManager from "./CompanyManager"
@@ -22,7 +22,7 @@ export default async function CompanyDetailsPage(props: { params: Promise<{ id: 
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h1 className="page-title">{company.name}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Fiche d'administration SaaS (Super-Admin)</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Fiche d&apos;administration SaaS (Super-Admin)</p>
         </div>
         <div style={{ display: 'flex', gap: '1rem' }}>
           <span className="badge badge-info">{company.branches.length} agences</span>

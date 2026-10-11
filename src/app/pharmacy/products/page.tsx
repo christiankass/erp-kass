@@ -32,7 +32,7 @@ export default async function ProductsPage() {
               </thead>
               <tbody>
                 {products.map(product => {
-                  const totalStock = product.stocks ? product.stocks.reduce((acc: number, s: any) => acc + s.quantity, 0) : 0;
+                  const totalStock = product.stocks ? product.stocks.reduce((acc: number, s: { quantity: number }) => acc + s.quantity, 0) : 0;
                   const isLowStock = totalStock <= product.minStock;
 
                   return (

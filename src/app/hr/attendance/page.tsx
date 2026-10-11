@@ -1,5 +1,4 @@
 import { getDailyAttendance, saveAttendance } from "@/app/hr-actions"
-import Link from "next/link"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
 export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ d?: string }> }) {

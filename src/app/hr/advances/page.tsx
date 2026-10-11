@@ -1,5 +1,4 @@
 import { getSalaryAdvances, requestSalaryAdvance, updateAdvanceStatus, getEmployees } from "@/app/hr-actions"
-import Link from "next/link"
 
 export default async function AdvancesPage() {
   const advances = await getSalaryAdvances()
@@ -14,7 +13,7 @@ export default async function AdvancesPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Avances sur Salaire</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Gestion des demandes de prêts et d'avances sur salaire</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Gestion des demandes de prêts et d&apos;avances sur salaire</p>
         </div>
       </div>
 
@@ -66,7 +65,7 @@ export default async function AdvancesPage() {
                 {advances.length === 0 && (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-                      Aucune demande d'avance enregistrée.
+                      Aucune demande d&apos;avance enregistrée.
                     </td>
                   </tr>
                 )}

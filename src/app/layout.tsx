@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
-import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import SignOutButton from "@/components/SignOutButton";
-import SignInButton from "@/components/SignInButton";
 import LicenseGuard from "@/components/LicenseGuard";
 import { headers } from "next/headers";
 import { getDictionary } from "@/lib/i18n/getDictionary";
@@ -50,7 +47,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await getServerSession(authOptions);
-  const companyId = (session?.user as any)?.companyId;
+  const companyId = session?.user?.companyId;
   let companyName = "kassOne";
   let activeModules: string[] = [];
   let isExpired = false;
@@ -104,7 +101,7 @@ export default async function RootLayout({
         <Toaster position="bottom-right" />
         <LicenseGuard isExpired={isExpired} validUntil={validUntil}>
           <I18nProvider dict={dict}>
-            <LayoutWrapper sidebar={session ? <Sidebar activeModules={activeModules} isMainCompany={(session.user as any)?.isMainCompany} dict={dict} /> : null} topbar={topbar}>
+            <LayoutWrapper sidebar={session ? <Sidebar activeModules={activeModules} isMainCompany={session.user?.isMainCompany} dict={dict} /> : null} topbar={topbar}>
               {children}
             </LayoutWrapper>
           </I18nProvider>

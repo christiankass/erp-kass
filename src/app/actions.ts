@@ -5,10 +5,11 @@ import { revalidatePath } from "next/cache"
 import bcrypt from "bcryptjs"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { getAdminCompanyId, isMainCompanySession } from "@/lib/session"
 
 export async function getSessionCompanyId() {
   const session = await getServerSession(authOptions)
-  return (session?.user as any)?.companyId as string | undefined
+  return session?.user?.companyId as string | undefined
 }
 
 // ─── Users ───────────────────────────────────────────────────────────────────
@@ -25,7 +26,8 @@ export async function getUsers() {
 
 // Crée un utilisateur dans l'entreprise de l'administrateur connecté
 export async function createUser(formData: FormData) {
-  const companyId = await getSessionCompanyId()
+  // Réservé aux administrateurs de l'entreprise
+  const companyId = await getAdminCompanyId()
   if (!companyId) return
 
   const name = formData.get('name') as string
@@ -48,7 +50,8 @@ export async function createUser(formData: FormData) {
 }
 
 export async function updateUser(id: string, formData: FormData) {
-  const companyId = await getSessionCompanyId()
+  // Réservé aux administrateurs de l'entreprise
+  const companyId = await getAdminCompanyId()
   if (!companyId) return
 
   const name = formData.get('name') as string
@@ -65,7 +68,8 @@ export async function updateUser(id: string, formData: FormData) {
 }
 
 export async function deleteUser(id: string) {
-  const companyId = await getSessionCompanyId()
+  // Réservé aux administrateurs de l'entreprise
+  const companyId = await getAdminCompanyId()
   if (!companyId) return
 
   // S'assure qu'on ne supprime que des utilisateurs de notre entreprise
@@ -81,30 +85,27 @@ export async function getRoles() {
 }
 
 export async function createRole(formData: FormData) {
+  if (!(await isMainCompanySession())) return
   const name = formData.get('name') as string
   if (!name) return
   try {
     await prisma.role.create({ data: { name: name.toUpperCase().replace(/\s+/g, '_') } })
-  } catch (e) { /* ignore duplicate */ }
+  } catch { /* ignore duplicate */ }
   revalidatePath('/settings')
 }
 
 // ─── Companies (Super Admin only) ────────────────────────────────────────────
 
-async function isSessionMainCompany() {
-  const session = await getServerSession(authOptions)
-  return Boolean((session?.user as any)?.isMainCompany)
-}
 
 export async function getCompanies() {
-  if (!(await isSessionMainCompany())) return []
+  if (!(await isMainCompanySession())) return []
   return await prisma.company.findMany({
     include: { branches: true, _count: { select: { users: true } } }
   })
 }
 
 export async function createCompany(formData: FormData) {
-  if (!(await isSessionMainCompany())) return
+  if (!(await isMainCompanySession())) return
   const name = formData.get('name') as string
   if (!name) return
 
@@ -122,7 +123,7 @@ export async function createCompany(formData: FormData) {
 }
 
 export async function deleteCompany(id: string) {
-  if (!(await isSessionMainCompany())) throw new Error("Non autorisé")
+  if (!(await isMainCompanySession())) throw new Error("Non autorisé")
   // On ne supprime jamais l'entreprise Super-Admin
   await prisma.company.delete({ where: { id, isMainCompany: false } })
   revalidatePath('/companies')

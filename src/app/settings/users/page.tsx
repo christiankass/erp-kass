@@ -10,7 +10,7 @@ export default async function UsersPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Gestion des Utilisateurs</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Assignez les rôles et droits d'accès à vos collaborateurs</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Assignez les rôles et droits d&apos;accès à vos collaborateurs</p>
         </div>
       </div>
 

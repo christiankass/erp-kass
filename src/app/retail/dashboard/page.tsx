@@ -1,5 +1,4 @@
 import { getRetailDashboardMetrics } from "@/app/retail-actions"
-import Link from "next/link"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
 export const dynamic = "force-dynamic"

@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link";
+
 import { useState } from 'react';
 
 const docsData = [
@@ -66,7 +68,7 @@ const docsData = [
 ];
 
 export default function DocumentationPage() {
-  const [selectedDoc, setSelectedDoc] = useState<any>(null);
+  const [selectedDoc, setSelectedDoc] = useState<(typeof docsData)[number] | null>(null);
 
   return (
     <>
@@ -130,13 +132,13 @@ export default function DocumentationPage() {
       )}
 
       <header className="navbar">
-        <a href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></a>
-        <a href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l'accueil</a>
+        <Link href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></Link>
+        <Link href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l&apos;accueil</Link>
       </header>
       
       <div className="hero-banner">
         <h1 className="hero-title">Centre de Documentation</h1>
-        <p className="hero-subtitle">Retrouvez tous les guides, tutoriels et références d'API pour maîtriser la plateforme kassOne.</p>
+        <p className="hero-subtitle">Retrouvez tous les guides, tutoriels et références d&apos;API pour maîtriser la plateforme kassOne.</p>
       </div>
       
       <main className="page-container">
@@ -164,20 +166,20 @@ export default function DocumentationPage() {
           </div>
           <div>
             <h4>Solution</h4>
-            <a href="/#modules">Modules</a>
-            <a href="/#tarifs">Tarifs</a>
+            <Link href="/#modules">Modules</Link>
+            <Link href="/#tarifs">Tarifs</Link>
           </div>
           <div>
             <h4>Entreprise</h4>
-            <a href="/about">À propos</a>
-            <a href="/partners">Partenaires</a>
-            <a href="/careers">Carrières</a>
+            <Link href="/about">À propos</Link>
+            <Link href="/partners">Partenaires</Link>
+            <Link href="/careers">Carrières</Link>
           </div>
           <div>
             <h4>Support</h4>
-            <a href="/#contact">Contact</a>
-            <a href="/documentation">Documentation</a>
-            <a href="/privacy">Confidentialité</a>
+            <Link href="/#contact">Contact</Link>
+            <Link href="/documentation">Documentation</Link>
+            <Link href="/privacy">Confidentialité</Link>
           </div>
         </div>
       </footer>

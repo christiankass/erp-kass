@@ -8,7 +8,7 @@ export default async function SuppliersPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Fournisseurs</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Gérez votre chaîne d'approvisionnement</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Gérez votre chaîne d&apos;approvisionnement</p>
         </div>
       </div>
 

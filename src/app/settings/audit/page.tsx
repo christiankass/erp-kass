@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 
 export default async function AuditLogsPage() {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
 
   if (!companyId) {
     redirect('/auth/signin')
@@ -23,14 +23,14 @@ export default async function AuditLogsPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Logs d'Audit & Traçabilité</h1>
+          <h1 className="page-title">Logs d&apos;Audit & Traçabilité</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Historique des actions critiques (Pharmacie et système)</p>
         </div>
       </div>
 
       <div className="card">
         {logs.length === 0 ? (
-          <p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem 0' }}>Aucun log d'audit enregistré pour le moment.</p>
+          <p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem 0' }}>Aucun log d&apos;audit enregistré pour le moment.</p>
         ) : (
           <div className="erp-table-container">
             <table className="erp-table" style={{ fontSize: '0.9rem' }}>

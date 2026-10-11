@@ -65,12 +65,12 @@ export default async function JournalPage() {
           <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Saisir une écriture</h2>
           {accounts.length === 0 ? (
             <div style={{ padding: '1rem', background: '#fef9c3', borderRadius: '8px', color: '#713f12', fontSize: '0.9rem' }}>
-              ⚠️ Créez d'abord des comptes dans le Plan Comptable.
+              ⚠️ Créez d&apos;abord des comptes dans le Plan Comptable.
             </div>
           ) : (
             <form action={createJournalEntry} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div>
-                <label className="form-label">Date de l'écriture</label>
+                <label className="form-label">Date de l&apos;écriture</label>
                 <input type="date" name="date" className="form-input" defaultValue={new Date().toISOString().split('T')[0]} required />
               </div>
               <div>
@@ -102,7 +102,7 @@ export default async function JournalPage() {
                 <small style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>Montant appliqué au débit ET au crédit (partie double)</small>
               </div>
               <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-                Enregistrer l'écriture
+                Enregistrer l&apos;écriture
               </button>
             </form>
           )}

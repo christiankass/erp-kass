@@ -21,7 +21,7 @@ export default async function UsersPage() {
         {/* Liste */}
         <div className="card">
           <h2 style={{ fontSize: '1.1rem', marginBottom: '1.5rem', fontWeight: 700 }}>
-            Membres de l'équipe ({users.length})
+            Membres de l&apos;équipe ({users.length})
           </h2>
           <div className="erp-table-container">
             <table className="erp-table">
@@ -51,7 +51,7 @@ export default async function UsersPage() {
                       </span>
                     </td>
                     <td>
-                      {(session?.user as any)?.email !== user.email && (
+                      {session?.user?.email !== user.email && (
                         <form action={async () => {
                           "use server"
                           await deleteUser(user.id)

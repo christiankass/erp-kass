@@ -72,7 +72,7 @@ export default function RegisterPage() {
         const data = await res.json()
         setError(data.message || "Une erreur est survenue.")
       }
-    } catch (error) {
+    } catch {
       setError("Une erreur est survenue lors de l'inscription.")
     } finally {
       setIsLoading(false)

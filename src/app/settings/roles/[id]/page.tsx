@@ -21,7 +21,7 @@ export default async function RolePermissionsPage(props: { params: Promise<{ id:
         <div>
           <Link href="/settings" style={{ color: 'var(--primary-color)', textDecoration: 'none', marginBottom: '0.5rem', display: 'inline-block', fontSize: '0.875rem', fontWeight: 600 }}>&larr; Retour aux Paramètres</Link>
           <h1 className="page-title">Édition du Rôle : <span style={{ color: 'var(--primary-color)' }}>{role.name}</span></h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Cochez les permissions pour accorder l'accès.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Cochez les permissions pour accorder l&apos;accès.</p>
         </div>
       </div>
 
@@ -69,7 +69,7 @@ export default async function RolePermissionsPage(props: { params: Promise<{ id:
           <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Nouvelle Permission</h2>
           <form action={createPermission}>
             <div className="form-group">
-              <label className="form-label">Nom de l'Action (ex: VIEW_FINANCE)</label>
+              <label className="form-label">Nom de l&apos;Action (ex: VIEW_FINANCE)</label>
               <input type="text" name="name" className="form-input" placeholder="NOM_DE_LA_PERMISSION" required />
             </div>
             <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Créer la permission</button>

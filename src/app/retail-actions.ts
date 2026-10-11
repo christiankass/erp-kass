@@ -2,13 +2,10 @@
 
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getActiveCompanyId } from "@/lib/session"
 
-async function getSessionCompanyId() {
-  const session = await getServerSession(authOptions)
-  return (session?.user as any)?.companyId as string | undefined
-}
+// Licence expirée = actions bloquées côté serveur
+const getSessionCompanyId = getActiveCompanyId
 
 export async function getRetailProducts() {
   const companyId = await getSessionCompanyId()
@@ -101,70 +98,5 @@ export async function getRetailDashboardMetrics() {
     invoiceCount: todaysInvoices.length,
     lowStockProducts,
     totalProducts
-  }
-}
-
-export async function processRetailSale(cart: any[], paymentMethod: string) {
-  const companyId = await getSessionCompanyId()
-  if (!companyId) return { success: false, message: "Non autorisé" }
-
-  if (cart.length === 0) return { success: false, message: "Panier vide" }
-
-  const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-  
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      const invoice = await tx.invoice.create({
-        data: {
-          reference: `TICKET-${Date.now().toString().slice(-6)}`,
-          companyId,
-          total,
-          status: 'PAID',
-          lines: {
-            create: cart.map(item => ({
-              productId: item.id,
-              quantity: item.quantity,
-              unitPrice: item.price,
-              total: item.price * item.quantity
-            }))
-          }
-        }
-      })
-
-      // Décrémenter les stocks
-      for (const item of cart) {
-        // Find a STORE or DEPOT location with stock
-        const stocks = await tx.stock.findMany({
-          where: { productId: item.id, location: { type: { in: ['STORE', 'DEPOT'] } } },
-          orderBy: { quantity: 'desc' }
-        })
-
-        let remainingToDeduct = item.quantity
-        for (const stock of stocks) {
-          if (remainingToDeduct <= 0) break
-          const deduct = Math.min(stock.quantity, remainingToDeduct)
-          await tx.stock.update({
-            where: { id: stock.id },
-            data: { quantity: { decrement: deduct } }
-          })
-          remainingToDeduct -= deduct
-        }
-
-        // MAJ stock global
-        await tx.product.update({
-          where: { id: item.id },
-          data: { stock: { decrement: item.quantity } }
-        })
-      }
-
-      return invoice
-    })
-
-    revalidatePath('/retail/dashboard')
-    revalidatePath('/retail/stocks')
-    return { success: true, invoiceId: result.id, reference: result.reference }
-  } catch (error) {
-    console.error("Erreur d'encaissement:", error)
-    return { success: false, message: "Erreur lors de l'encaissement" }
   }
 }

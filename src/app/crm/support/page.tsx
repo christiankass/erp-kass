@@ -2,10 +2,13 @@
 
 import { useState, useEffect } from "react"
 
+type SupportMessage = { id: string, sender: string, text: string }
+type SupportSession = { id: string, visitorName: string | null, messages: SupportMessage[] }
+
 export default function SupportChatPage() {
-  const [sessions, setSessions] = useState<any[]>([])
+  const [sessions, setSessions] = useState<SupportSession[]>([])
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
-  const [messages, setMessages] = useState<any[]>([])
+  const [messages, setMessages] = useState<SupportMessage[]>([])
   const [replyText, setReplyText] = useState("")
 
   const fetchSessions = async () => {
@@ -33,6 +36,7 @@ export default function SupportChatPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement réseau, setState après await
     fetchSessions()
     const interval = setInterval(fetchSessions, 5000)
     return () => clearInterval(interval)
@@ -40,6 +44,7 @@ export default function SupportChatPage() {
 
   useEffect(() => {
     if (activeSessionId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement réseau, setState après await
       fetchMessages(activeSessionId)
       const interval = setInterval(() => fetchMessages(activeSessionId), 3000)
       return () => clearInterval(interval)

@@ -1,10 +1,12 @@
 "use server"
 
 import { prisma } from "@/lib/db"
+import type { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import crypto from "crypto"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { getAdminCompanyId, isMainCompanySession } from "@/lib/session"
 import bcrypt from "bcryptjs"
 import { promises as fs } from "fs"
 import path from "path"
@@ -12,7 +14,7 @@ import path from "path"
 
 async function getSessionCompanyId() {
   const session = await getServerSession(authOptions)
-  return (session?.user as any)?.companyId as string | undefined
+  return session?.user?.companyId as string | undefined
 }
 
 export async function getApiTokens() {
@@ -25,7 +27,7 @@ export async function getApiTokens() {
 }
 
 export async function createApiToken(formData: FormData) {
-  const companyId = await getSessionCompanyId()
+  const companyId = await getAdminCompanyId()
   if (!companyId) return
 
   const name = formData.get('name') as string
@@ -42,7 +44,7 @@ export async function createApiToken(formData: FormData) {
 }
 
 export async function revokeApiToken(id: string) {
-  const companyId = await getSessionCompanyId()
+  const companyId = await getAdminCompanyId()
   if (!companyId) return
   await prisma.apiToken.deleteMany({
     where: { id, companyId }
@@ -70,6 +72,7 @@ export async function getAllPermissions() {
 }
 
 export async function createPermission(formData: FormData) {
+  if (!(await isMainCompanySession())) return
   const name = formData.get('name') as string
   if (!name) return
 
@@ -77,15 +80,14 @@ export async function createPermission(formData: FormData) {
     await prisma.permission.create({
       data: { name: name.toUpperCase().replace(/\s+/g, '_') }
     })
-  } catch (e) {
+  } catch {
     // Ignore duplicate keys
   }
   revalidatePath('/settings/roles/[id]', 'page')
 }
 
 export async function toggleRolePermission(roleId: string, permissionId: string, hasPermission: boolean) {
-  const companyId = await getSessionCompanyId()
-  if (!companyId) return
+  if (!(await isMainCompanySession())) return
 
   if (hasPermission) {
     // Remove
@@ -115,7 +117,7 @@ export async function getUsers() {
 }
 
 export async function updateUserRole(userId: string, roleId: string) {
-  const companyId = await getSessionCompanyId()
+  const companyId = await getAdminCompanyId()
   if (!companyId) return
   await prisma.user.updateMany({
     where: { id: userId, companyId },
@@ -133,7 +135,7 @@ export async function getCompanyInfo() {
 }
 
 export async function updateCompanyInfo(formData: FormData) {
-  const companyId = await getSessionCompanyId()
+  const companyId = await getAdminCompanyId()
   if (!companyId) return
 
   const name = formData.get('name') as string
@@ -157,6 +159,8 @@ export async function updateCompanyInfo(formData: FormData) {
 // ─── LICENCES / MODULES ──────────────────────────────────────────────────────
 
 export async function toggleModule(moduleId: string, isActive: boolean) {
+  // Les modules font partie de la licence : seule l'équipe kassOne peut les changer
+  if (!(await isMainCompanySession())) return
   const companyId = await getSessionCompanyId()
   if (!companyId) return
 
@@ -186,7 +190,7 @@ export async function toggleModule(moduleId: string, isActive: boolean) {
 
 export async function updateUserProfile(formData: FormData) {
   const session = await getServerSession(authOptions)
-  const userId = (session?.user as any)?.id as string
+  const userId = session?.user?.id as string
   if (!userId) return { error: "Non autorisé" }
 
   const name = formData.get('name') as string
@@ -225,7 +229,7 @@ export async function updateUserProfile(formData: FormData) {
   }
 
   try {
-    const dataToUpdate: any = { name, email, phone }
+    const dataToUpdate: Prisma.UserUpdateInput = { name, email, phone }
     if (avatarUrl) {
       dataToUpdate.avatarUrl = avatarUrl
     }
@@ -237,9 +241,9 @@ export async function updateUserProfile(formData: FormData) {
     revalidatePath('/settings/profile')
     revalidatePath('/', 'layout') // Pour mettre à jour la topbar partout
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Profile update error:", error)
-    if (error?.code === 'P2002') {
+    if ((error as { code?: string })?.code === 'P2002') {
       return { error: "L'adresse email est peut-être déjà utilisée." }
     }
     return { error: "Une erreur est survenue lors de la sauvegarde." }
@@ -248,7 +252,7 @@ export async function updateUserProfile(formData: FormData) {
 
 export async function updateUserPassword(formData: FormData) {
   const session = await getServerSession(authOptions)
-  const userId = (session?.user as any)?.id as string
+  const userId = session?.user?.id as string
   if (!userId) return { error: "Non autorisé" }
 
   const newPassword = formData.get('newPassword') as string

@@ -17,7 +17,7 @@ type QuoteFormProps = {
 export default function QuoteForm({ customers, products }: QuoteFormProps) {
   const router = useRouter()
   const [customerId, setCustomerId] = useState(customers[0]?.id || "")
-  const [lines, setLines] = useState([{ id: Date.now(), productId: "", quantity: 1, unitPrice: 0 }])
+  const [lines, setLines] = useState(() => [{ id: Date.now(), productId: "", quantity: 1, unitPrice: 0 }])
   const [loading, setLoading] = useState(false)
 
   const handleProductChange = (index: number, productId: string) => {

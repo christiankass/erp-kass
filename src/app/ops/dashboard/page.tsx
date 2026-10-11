@@ -14,7 +14,7 @@ const projectStatus: Record<string, { label: string; badge: string }> = {
 
 export default async function OpsDashboard() {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
   if (!companyId) redirect("/login")
 
   const [activeProjects, tasksTodo, tasksInProgress, tasksDone, assets, projects] = await Promise.all([

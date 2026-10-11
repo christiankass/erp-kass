@@ -6,8 +6,11 @@ import { deleteCompany } from "@/app/actions"
 import toast from "react-hot-toast"
 
 import { APPS_CONFIG } from "@/lib/modules"
+import type { getCompanyDetails } from "@/app/admin-actions"
 
-export default function CompanyManager({ company }: { company: any }) {
+type CompanyDetails = NonNullable<Awaited<ReturnType<typeof getCompanyDetails>>>
+
+export default function CompanyManager({ company }: { company: CompanyDetails }) {
   const availableModules = APPS_CONFIG
 
   const activeModules = company.activeModules || []
@@ -15,7 +18,7 @@ export default function CompanyManager({ company }: { company: any }) {
     company.licenseValidUntil ? new Date(company.licenseValidUntil).toISOString().split('T')[0] : ""
   )
 
-  const handleTypeChange = (e: any) => {
+  const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const type = e.target.value;
     const now = new Date();
     if (type === 'TRIAL') now.setDate(now.getDate() + 7);
@@ -31,12 +34,12 @@ export default function CompanyManager({ company }: { company: any }) {
       {/* Panneau Licence */}
       <div className="card">
         <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1.5rem', color: 'var(--primary-dark)' }}>
-          Gestion de l'Abonnement
+          Gestion de l&apos;Abonnement
         </h2>
         {company.isMainCompany ? (
           <div style={{ padding: '1.5rem', background: '#f0fdf4', color: '#166534', borderRadius: '8px', border: '1px solid #bbf7d0', textAlign: 'center' }}>
             <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Licence Super-Admin</div>
-            <div style={{ fontSize: '0.9rem' }}>Votre entreprise principale dispose d'un accès illimité et permanent (à vie) à toutes les fonctionnalités du système. Aucune expiration ne s'applique.</div>
+            <div style={{ fontSize: '0.9rem' }}>Votre entreprise principale dispose d&apos;un accès illimité et permanent (à vie) à toutes les fonctionnalités du système. Aucune expiration ne s&apos;applique.</div>
           </div>
         ) : (
           <form action={async (formData) => {
@@ -46,13 +49,13 @@ export default function CompanyManager({ company }: { company: any }) {
               await updateCompanyLicense(company.id, type, date)
               toast.success("Abonnement mis à jour avec succès !")
               window.location.reload()
-            } catch (e: any) {
-              toast.error(e.message || "Une erreur est survenue")
+            } catch (e) {
+              toast.error((e as Error).message || "Une erreur est survenue")
             }
           }} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             
             <div>
-              <label className="erp-label">Type d'abonnement</label>
+              <label className="erp-label">Type d&apos;abonnement</label>
               <select name="licenseType" className="erp-input" defaultValue={company.licenseType} onChange={handleTypeChange}>
                 <option value="TRIAL">Essai Gratuit (+7 jours)</option>
                 <option value="MONTHLY">Mensuel (+1 mois)</option>
@@ -62,12 +65,12 @@ export default function CompanyManager({ company }: { company: any }) {
             </div>
 
             <div>
-              <label className="erp-label">Date d'expiration</label>
+              <label className="erp-label">Date d&apos;expiration</label>
               <input type="date" name="validUntil" className="erp-input" value={validUntil} onChange={e => setValidUntil(e.target.value)} />
             </div>
 
             <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', justifyContent: 'center' }}>
-              Mettre à jour l'abonnement
+              Mettre à jour l&apos;abonnement
             </button>
           </form>
         )}
@@ -91,8 +94,8 @@ export default function CompanyManager({ company }: { company: any }) {
                     await toggleCompanyModule(company.id, module.id, !isActive)
                     toast.success(`Module ${isActive ? 'désactivé' : 'activé'} avec succès !`)
                     window.location.reload()
-                  } catch (e: any) {
-                    toast.error(e.message || "Une erreur est survenue")
+                  } catch (e) {
+                    toast.error((e as Error).message || "Une erreur est survenue")
                   }
                 }}>
                   <button type="submit" className={`btn ${isActive ? 'btn-danger' : 'btn-primary'}`} style={{ padding: '0.25rem 1rem', fontSize: '0.85rem' }}>
@@ -112,20 +115,20 @@ export default function CompanyManager({ company }: { company: any }) {
             Zone de Danger
           </h2>
           <p style={{ color: '#7f1d1d', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
-            Attention : la suppression d'une entreprise est irréversible. Toutes les agences, utilisateurs, et données liés à cette entreprise seront détruits.
+            Attention : la suppression d&apos;une entreprise est irréversible. Toutes les agences, utilisateurs, et données liés à cette entreprise seront détruits.
           </p>
           <form action={async () => {
             if (confirm(`Êtes-vous ABSOLUMENT certain de vouloir supprimer ${company.name} ? Cette action est irréversible.`)) {
               try {
                 await deleteCompany(company.id)
                 window.location.href = "/companies"
-              } catch (e: any) {
-                toast.error(e.message || "Erreur lors de la suppression")
+              } catch (e) {
+                toast.error((e as Error).message || "Erreur lors de la suppression")
               }
             }
           }}>
             <button type="submit" className="btn btn-danger" style={{ fontWeight: 600 }}>
-              Supprimer définitivement l'entreprise
+              Supprimer définitivement l&apos;entreprise
             </button>
           </form>
         </div>

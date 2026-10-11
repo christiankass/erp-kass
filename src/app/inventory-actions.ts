@@ -1,14 +1,12 @@
 "use server"
 
 import { prisma } from "@/lib/db"
+import type { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getActiveCompanyId } from "@/lib/session"
 
-async function getSessionCompanyId() {
-  const session = await getServerSession(authOptions)
-  return (session?.user as any)?.companyId as string | undefined
-}
+// Licence expirée = actions bloquées côté serveur
+const getSessionCompanyId = getActiveCompanyId
 
 // ─── Lieux de stockage (Locations) ────────────────────────────────────────────
 
@@ -55,7 +53,7 @@ export async function getStocks(locationId?: string, productType?: string) {
   const companyId = await getSessionCompanyId()
   if (!companyId) return []
 
-  const whereClause: any = { location: { companyId } }
+  const whereClause: Prisma.StockWhereInput = { location: { companyId } }
   if (locationId) {
     whereClause.locationId = locationId
   }
@@ -88,6 +86,15 @@ export async function transferStock(formData: FormData) {
 
   if (!productId || !toLocationId || isNaN(quantity) || quantity <= 0) {
     throw new Error("Données invalides")
+  }
+
+  // Le produit et les emplacements doivent appartenir à l'entreprise connectée
+  const [ownedProduct, ownedLocations] = await Promise.all([
+    prisma.product.findFirst({ where: { id: productId, companyId }, select: { id: true } }),
+    prisma.location.count({ where: { id: { in: [toLocationId, fromLocationId].filter(Boolean) }, companyId } })
+  ])
+  if (!ownedProduct || ownedLocations !== new Set([toLocationId, fromLocationId].filter(Boolean)).size) {
+    throw new Error("Produit ou emplacement introuvable")
   }
 
   try {
@@ -160,8 +167,8 @@ export async function transferStock(formData: FormData) {
     revalidatePath('/pharmacy/transfers')
     revalidatePath('/pharmacy/products')
     revalidatePath('/retail/products')
-  } catch (err: any) {
+  } catch (err) {
     console.error(err)
-    throw new Error(err.message || "Erreur lors du transfert")
+    throw new Error((err as Error).message || "Erreur lors du transfert")
   }
 }

@@ -1,5 +1,7 @@
 "use client"
 
+import type { Dictionary } from "@/lib/i18n/getDictionary"
+
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import Image from "next/image"
@@ -9,7 +11,6 @@ import {
   Building2, 
   Package, 
   ShoppingCart, 
-  Store,
   Box,
   Truck, 
   Receipt,
@@ -32,7 +33,7 @@ import {
   Server
 } from "lucide-react"
 
-export default function Sidebar({ activeModules = [], isMainCompany = false, dict }: { activeModules?: string[], isMainCompany?: boolean, dict: any }) {
+export default function Sidebar({ activeModules = [], isMainCompany = false, dict }: { activeModules?: string[], isMainCompany?: boolean, dict: Dictionary }) {
   const pathname = usePathname()
 
   const sections = [

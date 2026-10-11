@@ -2,10 +2,8 @@
 
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { safeUploadName } from "@/lib/uploads"
-import { getSessionCompanyId } from "./actions"
-import { promises as fs } from 'fs'
-import path from 'path'
+import { savePrescriptionFile } from "@/lib/uploads"
+import { getActiveCompanyId as getSessionCompanyId } from "@/lib/session"
 
 // ==========================================
 // MÉDICAMENTS (PRODUCTS)
@@ -133,21 +131,7 @@ export async function createPrescription(formData: FormData) {
 
   let fileUrl = null
   if (file && file.size > 0) {
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
-
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'prescriptions')
-    try {
-      await fs.access(uploadDir)
-    } catch {
-      await fs.mkdir(uploadDir, { recursive: true })
-    }
-
-    const uniqueName = `${Date.now()}-${safeUploadName(file.name)}`
-    const filePath = path.join(uploadDir, uniqueName)
-    
-    await fs.writeFile(filePath, buffer)
-    fileUrl = `/uploads/prescriptions/${uniqueName}`
+    fileUrl = await savePrescriptionFile(file)
   }
 
   await prisma.prescription.create({
@@ -182,76 +166,4 @@ export async function getPharmacyStocks() {
     },
     orderBy: { expirationDate: 'asc' }
   })
-}
-
-// ==========================================
-// CAISSE (POS)
-// ==========================================
-
-export async function processPosSale(cart: { productId: string, quantity: number, unitPrice: number }[], paymentMethod: string, customerId?: string) {
-  const companyId = await getSessionCompanyId()
-  if (!companyId) throw new Error("Non authentifié")
-  if (cart.length === 0) throw new Error("Panier vide")
-
-  const total = cart.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0)
-
-  // Transaction : 1. Créer facture 2. Lignes 3. Déduire stock (simplifié : on déduit le premier stock disponible)
-  const createdInvoice = await prisma.$transaction(async (tx) => {
-    // 1. Facture
-    const invoice = await tx.invoice.create({
-      data: {
-        reference: `POS-PHARM-${Date.now()}`,
-        customerId: customerId || null,
-        total,
-        status: 'PAID',
-        source: 'POS',
-        paymentMethod,
-        companyId,
-        lines: {
-          create: cart.map(item => ({
-            productId: item.productId,
-            quantity: item.quantity,
-            unitPrice: item.unitPrice
-          }))
-        }
-      }
-    })
-
-    // 2. Déduire stock
-    for (const item of cart) {
-      // Trouver un stock pour ce produit
-      const stock = await tx.stock.findFirst({
-        where: { productId: item.productId, quantity: { gte: item.quantity } },
-        orderBy: { expirationDate: 'asc' } // On déduit le lot qui expire le plus tôt (FEFO)
-      })
-
-      if (stock) {
-        await tx.stock.update({
-          where: { id: stock.id },
-          data: { quantity: stock.quantity - item.quantity }
-        })
-
-        // Log transaction
-        await tx.inventoryTransaction.create({
-          data: {
-            productId: item.productId,
-            quantity: -item.quantity,
-            type: 'SALE',
-            fromLocationId: stock.locationId,
-            description: `Vente caisse #${invoice.reference}`
-          }
-        })
-      } else {
-        // Optionnel: autoriser stock négatif ou lever une erreur
-        // throw new Error(`Stock insuffisant pour le produit ID: ${item.productId}`)
-      }
-    }
-    return invoice
-  })
-
-  revalidatePath('/pharmacy/pos')
-  revalidatePath('/pharmacy/dashboard')
-  revalidatePath('/pharmacy/stocks')
-
-  return createdInvoice
 }

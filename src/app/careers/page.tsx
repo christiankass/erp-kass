@@ -1,3 +1,4 @@
+import Link from "next/link";
 export default function CareersPage() {
   return (
     <>
@@ -35,13 +36,13 @@ export default function CareersPage() {
       `}} />
       
       <header className="navbar">
-        <a href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></a>
-        <a href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l'accueil</a>
+        <Link href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></Link>
+        <Link href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l&apos;accueil</Link>
       </header>
       
       <div className="hero-banner">
-        <h1 className="hero-title">Rejoignez l'Aventure</h1>
-        <p className="hero-subtitle">Nous construisons le futur de la gestion d'entreprise. Venez nous aider à créer des outils qui ont un impact réel.</p>
+        <h1 className="hero-title">Rejoignez l&apos;Aventure</h1>
+        <p className="hero-subtitle">Nous construisons le futur de la gestion d&apos;entreprise. Venez nous aider à créer des outils qui ont un impact réel.</p>
       </div>
       
       <main className="page-container">
@@ -80,19 +81,19 @@ export default function CareersPage() {
           </div>
           <div>
             <h4>Solution</h4>
-            <a href="/#modules">Modules</a>
-            <a href="/#tarifs">Tarifs</a>
+            <Link href="/#modules">Modules</Link>
+            <Link href="/#tarifs">Tarifs</Link>
           </div>
           <div>
             <h4>Entreprise</h4>
-            <a href="/about">À propos</a>
-            <a href="/partners">Partenaires</a>
-            <a href="/careers">Carrières</a>
+            <Link href="/about">À propos</Link>
+            <Link href="/partners">Partenaires</Link>
+            <Link href="/careers">Carrières</Link>
           </div>
           <div>
             <h4>Support</h4>
-            <a href="/#contact">Contact</a>
-            <a href="/privacy">Confidentialité</a>
+            <Link href="/#contact">Contact</Link>
+            <Link href="/privacy">Confidentialité</Link>
           </div>
         </div>
       </footer>

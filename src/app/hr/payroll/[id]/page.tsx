@@ -155,7 +155,7 @@ export default async function PayslipDetailPage({ params }: { params: Promise<{ 
                 <div>
                   <label className="form-label" style={{ color: '#10b981' }}>Primes & Avantages (€)</label>
                   <input type="number" name="bonuses" className="form-input" defaultValue={payslip.bonuses} min="0" step="0.01" />
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>Ex: Prime d'ancienneté, transport...</p>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>Ex: Prime d&apos;ancienneté, transport...</p>
                 </div>
 
                 <div>

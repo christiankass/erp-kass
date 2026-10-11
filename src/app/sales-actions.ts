@@ -2,16 +2,13 @@
 
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { safeUploadName } from "@/lib/uploads"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { savePrescriptionFile } from "@/lib/uploads"
+import { getActiveCompanyId } from "@/lib/session"
 import { generateReference } from "@/lib/reference"
 
 
-async function getSessionCompanyId() {
-  const session = await getServerSession(authOptions)
-  return (session?.user as any)?.companyId
-}
+// Licence expirée = actions bloquées côté serveur
+const getSessionCompanyId = getActiveCompanyId
 
 // --- CRM : Prospects (Leads) ---
 export async function getLeads() {
@@ -168,15 +165,29 @@ export async function saveQuote(payload: { customerId: string, lines: { productI
   const companyId = await getSessionCompanyId()
   if (!companyId) throw new Error("Non autorisé")
 
+  const lines = payload.lines || []
+  if (lines.length === 0 || lines.some(l => !l.productId || !Number.isInteger(l.quantity) || l.quantity <= 0 || !(l.unitPrice >= 0))) {
+    throw new Error("Lignes de devis invalides")
+  }
+  const [customer, productCount] = await Promise.all([
+    prisma.customer.findFirst({ where: { id: payload.customerId, companyId }, select: { id: true } }),
+    prisma.product.count({ where: { id: { in: lines.map(l => l.productId) }, companyId } })
+  ])
+  if (!customer || productCount !== new Set(lines.map(l => l.productId)).size) {
+    throw new Error("Client ou produit introuvable")
+  }
+  // Le total est recalculé côté serveur, jamais repris du navigateur
+  const total = lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
+
   const quote = await prisma.quotation.create({
     data: {
       reference: generateReference('DEV'),
       customerId: payload.customerId,
-      total: payload.total,
+      total,
       status: 'DRAFT',
       companyId,
       lines: {
-        create: payload.lines.map(line => ({
+        create: lines.map(line => ({
           productId: line.productId,
           quantity: line.quantity,
           unitPrice: line.unitPrice
@@ -200,29 +211,33 @@ export async function convertQuoteToInvoice(quoteId: string) {
   })
   
   if (!quote) throw new Error("Devis introuvable")
+  if (quote.status === 'INVOICED') throw new Error("Ce devis a déjà été facturé")
 
-  // Création de la facture
-  const invoice = await prisma.invoice.create({
-    data: {
-      reference: generateReference('FAC'),
-      customerId: quote.customerId,
-      total: quote.total,
-      status: 'DRAFT',
-      companyId,
-      lines: {
-        create: quote.lines.map(line => ({
-          productId: line.productId,
-          quantity: line.quantity,
-          unitPrice: line.unitPrice
-        }))
+  const invoice = await prisma.$transaction(async (tx) => {
+    // Verrou : un seul appel peut passer le devis en INVOICED (évite la double facturation)
+    const claimed = await tx.quotation.updateMany({
+      where: { id: quoteId, companyId, status: { not: 'INVOICED' } },
+      data: { status: 'INVOICED' }
+    })
+    if (claimed.count === 0) throw new Error("Ce devis a déjà été facturé")
+
+    // Création de la facture
+    return await tx.invoice.create({
+      data: {
+        reference: generateReference('FAC'),
+        customerId: quote.customerId,
+        total: quote.total,
+        status: 'DRAFT',
+        companyId,
+        lines: {
+          create: quote.lines.map(line => ({
+            productId: line.productId,
+            quantity: line.quantity,
+            unitPrice: line.unitPrice
+          }))
+        }
       }
-    }
-  })
-
-  // Mettre à jour le devis pour éviter les doublons de facturation
-  await prisma.quotation.update({
-    where: { id: quoteId },
-    data: { status: 'INVOICED' }
+    })
   })
 
   revalidatePath('/finance/invoices')
@@ -231,8 +246,6 @@ export async function convertQuoteToInvoice(quoteId: string) {
 }
 
 // --- PHARMACIE : Ordonnances ---
-import { writeFile, mkdir } from 'fs/promises'
-import { join } from 'path'
 
 export async function uploadPrescription(customerId: string, formData: FormData) {
   const companyId = await getSessionCompanyId()
@@ -248,22 +261,11 @@ export async function uploadPrescription(customerId: string, formData: FormData)
   let fileUrl = null
 
   if (file && file.size > 0) {
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
-
-    // Save to public/uploads/prescriptions
-    const uploadDir = join(process.cwd(), 'public', 'uploads', 'prescriptions')
     try {
-      await mkdir(uploadDir, { recursive: true })
+      fileUrl = await savePrescriptionFile(file)
     } catch (e) {
-      // Ignore if exists
+      return { success: false, message: (e as Error).message }
     }
-
-    const uniqueFilename = `${Date.now()}-${safeUploadName(file.name)}`
-    const filePath = join(uploadDir, uniqueFilename)
-    
-    await writeFile(filePath, buffer)
-    fileUrl = `/uploads/prescriptions/${uniqueFilename}`
   }
 
   await prisma.prescription.create({

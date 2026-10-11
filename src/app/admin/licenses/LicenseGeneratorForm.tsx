@@ -16,8 +16,8 @@ export default function LicenseGeneratorForm() {
     try {
       const res = await generateLicenseCode(formData)
       setResult(res)
-    } catch (e: any) {
-      setResult({ error: e.message })
+    } catch (e) {
+      setResult({ error: (e as Error).message })
     }
     setLoading(false)
   }
@@ -41,13 +41,13 @@ export default function LicenseGeneratorForm() {
       )}
 
       <div>
-        <label className="erp-label">Nom de l'entreprise cliente</label>
+        <label className="erp-label">Nom de l&apos;entreprise cliente</label>
         <input type="text" name="companyName" className="erp-input" placeholder="Ex: Pharmacie Centrale" required />
         <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>Le client devra avoir exactement ce nom pour utiliser le code.</p>
       </div>
 
       <div>
-        <label className="erp-label">Durée de l'abonnement</label>
+        <label className="erp-label">Durée de l&apos;abonnement</label>
         <select name="durationDays" className="erp-select" required>
           <option value="7">Essai Gratuit (7 Jours)</option>
           <option value="30">Mensuel (30 Jours)</option>

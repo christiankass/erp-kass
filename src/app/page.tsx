@@ -5,7 +5,6 @@ import { getDictionary } from "@/lib/i18n/getDictionary"
 import Link from "next/link"
 import { 
   ShoppingCart, 
-  Users, 
   Landmark, 
   Briefcase, 
   Pill, 
@@ -18,7 +17,7 @@ export const dynamic = "force-dynamic"
 
 export default async function AppHub() {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
   const { dict } = await getDictionary()
 
   if (!companyId) return <div>{dict.dashboard.welcomeTitle}</div>
@@ -152,7 +151,7 @@ export default async function AppHub() {
       
       {activeApps.length === 0 && (
         <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-          <p>Aucune application n'est activée pour votre entreprise.</p>
+          <p>Aucune application n&apos;est activée pour votre entreprise.</p>
         </div>
       )}
     </div>

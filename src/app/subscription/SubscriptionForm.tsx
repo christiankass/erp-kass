@@ -20,8 +20,8 @@ export default function SubscriptionForm() {
           window.location.href = '/'
         }, 2000)
       }
-    } catch (e: any) {
-      setResult({ error: e.message })
+    } catch (e) {
+      setResult({ error: (e as Error).message })
     }
     setLoading(false)
   }
@@ -37,12 +37,12 @@ export default function SubscriptionForm() {
       {result?.success && (
         <div style={{ padding: '1rem', background: '#f0fdf4', color: '#166534', borderRadius: '8px', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <ShieldCheck size={20} />
-          <span>Licence activée ! Valide jusqu'au {result.newValidUntil}. Redirection...</span>
+          <span>Licence activée ! Valide jusqu&apos;au {result.newValidUntil}. Redirection...</span>
         </div>
       )}
 
       <div>
-        <label className="erp-label">Code d'activation</label>
+        <label className="erp-label">Code d&apos;activation</label>
         <input 
           type="text" 
           name="code" 

@@ -7,7 +7,7 @@ import Image from "next/image";
 import { Camera } from "lucide-react";
 
 interface ProfileFormProps {
-  user: any;
+  user: { name: string; email: string; phone: string | null; avatarUrl: string | null } | null;
 }
 
 export default function ProfileForm({ user }: ProfileFormProps) {

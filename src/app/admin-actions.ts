@@ -9,7 +9,7 @@ import { redirect } from "next/navigation"
 
 async function checkSuperAdmin() {
   const session = await getServerSession(authOptions)
-  const isMainCompany = (session?.user as any)?.isMainCompany
+  const isMainCompany = session?.user?.isMainCompany
   if (!isMainCompany) {
     redirect("/login")
   }
@@ -51,8 +51,8 @@ export async function generateLicenseCode(formData: FormData) {
     })
     revalidatePath('/admin/licenses')
     return { success: true, code }
-  } catch (err: any) {
-    return { error: err.message || "Erreur lors de la génération du code." }
+  } catch (err) {
+    return { error: (err as Error).message || "Erreur lors de la génération du code." }
   }
 }
 

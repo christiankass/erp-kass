@@ -74,7 +74,7 @@ export async function activateLicenseCode(formData: FormData) {
     revalidatePath('/admin/licenses')
     revalidatePath('/companies')
     return { success: true, newValidUntil: newValidUntil.toLocaleDateString('fr-FR') }
-  } catch (err: any) {
-    return { error: "Erreur lors de l'activation : " + err.message }
+  } catch (err) {
+    return { error: "Erreur lors de l'activation : " + (err as Error).message }
   }
 }

@@ -5,7 +5,7 @@ import { Plus, X } from "lucide-react"
 import { receiveStock } from "@/app/warehouse-actions"
 import toast from "react-hot-toast"
 
-export default function ReceiveStockModal({ products, locations }: { products: any[], locations: any[] }) {
+export default function ReceiveStockModal({ products, locations }: { products: { id: string, name: string, reference: string | null }[], locations: { id: string, name: string, type: string }[] }) {
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
 
@@ -18,8 +18,8 @@ export default function ReceiveStockModal({ products, locations }: { products: a
       await receiveStock(formData)
       toast.success("Marchandises reçues avec succès !")
       setIsOpen(false)
-    } catch (error: any) {
-      toast.error(error.message || "Erreur lors de la réception")
+    } catch (error) {
+      toast.error((error as Error).message || "Erreur lors de la réception")
     } finally {
       setLoading(false)
     }

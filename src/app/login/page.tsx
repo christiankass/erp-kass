@@ -36,7 +36,7 @@ export default function LoginPage() {
         router.push("/")
         router.refresh()
       }
-    } catch (err) {
+    } catch {
       setError("Une erreur est survenue lors de la connexion.")
     } finally {
       setLoading(false)
