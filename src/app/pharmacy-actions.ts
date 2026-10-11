@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
+import { safeUploadName } from "@/lib/uploads"
 import { getSessionCompanyId } from "./actions"
 import { promises as fs } from 'fs'
 import path from 'path'
@@ -127,6 +128,8 @@ export async function createPrescription(formData: FormData) {
   const file = formData.get('file') as File | null
 
   if (!customerId) throw new Error("Patient requis")
+  const customer = await prisma.customer.findFirst({ where: { id: customerId, companyId } })
+  if (!customer) throw new Error("Patient introuvable")
 
   let fileUrl = null
   if (file && file.size > 0) {
@@ -140,7 +143,7 @@ export async function createPrescription(formData: FormData) {
       await fs.mkdir(uploadDir, { recursive: true })
     }
 
-    const uniqueName = `${Date.now()}-${file.name.replace(/\s+/g, '_')}`
+    const uniqueName = `${Date.now()}-${safeUploadName(file.name)}`
     const filePath = path.join(uploadDir, uniqueName)
     
     await fs.writeFile(filePath, buffer)

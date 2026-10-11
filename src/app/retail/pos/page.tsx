@@ -8,15 +8,14 @@ export default async function PosPage() {
   const products = allProducts.filter(p => p.type === 'GOODS' || p.type === 'SERVICE')
   const { dict } = await getDictionary()
 
-  const handleCheckout = async (cart: any[], paymentMethod: string) => {
-    "use server";
-    // Convert cart to CartItem format expected by processPosSale
-    const mappedCart = cart.map(item => ({
-      productId: item.id,
+  const handleCheckout = async (cart: { productId: string, quantity: number }[], paymentMethod: string) => {
+    "use server"
+    // Le prix est relu côté serveur dans processPosSale
+    return await processPosSale(cart.map(item => ({
+      productId: item.productId,
       quantity: item.quantity,
-      unitPrice: item.price
-    }))
-    return await processPosSale(mappedCart, paymentMethod);
+      unitPrice: 0
+    })), paymentMethod)
   }
 
   return (

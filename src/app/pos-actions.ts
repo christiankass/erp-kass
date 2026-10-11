@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { generateReference } from "@/lib/reference"
 
 async function getSessionCompanyId() {
   const session = await getServerSession(authOptions)
@@ -28,7 +29,24 @@ type CartItem = {
 
 export async function processPosSale(cartItems: CartItem[], paymentMethod: string) {
   const companyId = await getSessionCompanyId()
-  if (!companyId || cartItems.length === 0) return { success: false, message: "Panier vide ou session invalide" }
+  if (!companyId || !Array.isArray(cartItems) || cartItems.length === 0) return { success: false, message: "Panier vide ou session invalide" }
+
+  if (cartItems.some(item => !item.productId || !Number.isInteger(item.quantity) || item.quantity <= 0)) {
+    return { success: false, message: "Panier invalide" }
+  }
+
+  // Les prix viennent de la base (jamais du navigateur) et les produits doivent appartenir à l'entreprise
+  const dbProducts = await prisma.product.findMany({
+    where: { id: { in: cartItems.map(item => item.productId) }, companyId }
+  })
+  if (cartItems.some(item => !dbProducts.find(p => p.id === item.productId))) {
+    return { success: false, message: "Produit introuvable" }
+  }
+  cartItems = cartItems.map(item => ({
+    productId: item.productId,
+    quantity: item.quantity,
+    unitPrice: dbProducts.find(p => p.id === item.productId)!.price
+  }))
 
   let total = 0
   for (const item of cartItems) {
@@ -36,7 +54,7 @@ export async function processPosSale(cartItems: CartItem[], paymentMethod: strin
   }
 
   // Générer une référence de ticket unique
-  const ref = `TK-${new Date().getFullYear()}${(new Date().getMonth()+1).toString().padStart(2, '0')}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`
+  const ref = generateReference('TK')
 
   try {
     // Transaction Prisma pour s'assurer que tout se crée en même temps
@@ -71,8 +89,8 @@ export async function processPosSale(cartItems: CartItem[], paymentMethod: strin
       for (const item of cartItems) {
         const product = productsInDB.find(p => p.id === item.productId)
         
-        // On ne déduit le stock QUE si c'est un bien matériel (GOODS)
-        if (product && product.type === 'GOODS') {
+        // On déduit le stock pour tout bien physique (GOODS, MEDICINE...), pas pour les services
+        if (product && product.type !== 'SERVICE') {
           
           // ---- ALGORITHME FEFO (First Expired, First Out) ----
           let remainingToDeduct = item.quantity;
@@ -146,12 +164,16 @@ export async function processPosSale(cartItems: CartItem[], paymentMethod: strin
       return newInvoice
     })
 
-    revalidatePath('/sales/pos')
-    revalidatePath('/sales/products')
+    revalidatePath('/retail/pos')
+    revalidatePath('/retail/stocks')
+    revalidatePath('/retail/dashboard')
+    revalidatePath('/pharmacy/pos')
+    revalidatePath('/pharmacy/stocks')
+    revalidatePath('/pharmacy/dashboard')
     revalidatePath('/finance/invoices')
     revalidatePath('/inventory/transactions')
 
-    return { success: true, invoiceId: invoice.id, reference: invoice.reference }
+    return { success: true, invoiceId: invoice.id, reference: invoice.reference, total: invoice.total, createdAt: invoice.createdAt.toISOString() }
 
   } catch (error: any) {
     console.error("Erreur POS:", error)

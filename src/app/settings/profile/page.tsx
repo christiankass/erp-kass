@@ -1,10 +1,9 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/db";
 import ProfileForm from "./ProfileForm";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
-const prisma = new PrismaClient();
 
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions);

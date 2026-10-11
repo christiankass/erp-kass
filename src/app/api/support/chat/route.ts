@@ -6,7 +6,8 @@ import { authOptions } from '@/lib/auth'
 export async function GET(request: Request) {
   const session = await getServerSession(authOptions)
   
-  if (!session) {
+  // Les conversations du site public appartiennent à l'équipe kassOne (entreprise Super-Admin)
+  if (!session || !(session.user as any)?.isMainCompany) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   }
 
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const authSession = await getServerSession(authOptions)
   
-  if (!authSession) {
+  if (!authSession || !(authSession.user as any)?.isMainCompany) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
   }
 
