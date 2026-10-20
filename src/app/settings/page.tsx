@@ -10,7 +10,7 @@ export default async function SettingsPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Paramètres de l'Entreprise</h1>
+          <h1 className="page-title">Paramètres de l&apos;Entreprise</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Configuration de votre espace et des informations légales</p>
         </div>
       </div>
@@ -19,10 +19,10 @@ export default async function SettingsPage() {
 
         {/* Profil entreprise & Facturation */}
         <div className="card" style={{ gridColumn: 'span 2' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Profil de l'entreprise (Facturation)</h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Profil de l&apos;entreprise (Facturation)</h2>
           <form action={updateCompanyInfo} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
             <div style={{ gridColumn: 'span 2' }}>
-              <label className="form-label">Nom de l'entreprise *</label>
+              <label className="form-label">Nom de l&apos;entreprise *</label>
               <input type="text" name="name" className="form-input" defaultValue={company?.name} required />
             </div>
             

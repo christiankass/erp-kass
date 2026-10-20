@@ -7,7 +7,7 @@ import { Building2, Users, Calendar, ShieldCheck, Key } from "lucide-react"
 
 export default async function CompaniesPage() {
   const session = await getServerSession(authOptions)
-  const isMainCompany = (session?.user as any)?.isMainCompany
+  const isMainCompany = session?.user?.isMainCompany
 
   if (!isMainCompany) {
     redirect('/')
@@ -59,11 +59,11 @@ export default async function CompaniesPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', color: 'var(--text-primary)' }}>
                 <Users size={16} style={{ color: 'var(--text-secondary)' }} />
-                <span>{(company as any)._count?.users || 0} utilisateur(s)</span>
+                <span>{company._count?.users || 0} utilisateur(s)</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', color: 'var(--text-primary)' }}>
                 <Calendar size={16} style={{ color: 'var(--text-secondary)' }} />
-                <span>Inscrit le {new Date((company as any).createdAt).toLocaleDateString('fr-FR')}</span>
+                <span>Inscrit le {new Date(company.createdAt).toLocaleDateString('fr-FR')}</span>
               </div>
               
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', color: company.licenseValidUntil && new Date(company.licenseValidUntil) < new Date() ? '#ef4444' : 'var(--text-primary)' }}>
@@ -77,7 +77,7 @@ export default async function CompaniesPage() {
             </div>
 
             <Link href={`/companies/${company.id}`} className="btn btn-primary" style={{ width: '100%' }}>
-              Gérer l'entreprise
+              Gérer l&apos;entreprise
             </Link>
           </div>
         ))}

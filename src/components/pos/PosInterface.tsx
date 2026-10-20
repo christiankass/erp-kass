@@ -17,11 +17,14 @@ type Product = {
 
 type CartItem = Product & { quantity: number }
 
-export default function PosInterface({ products, onCheckout }: { products: Product[], onCheckout: (cart: any[], paymentMethod: string) => Promise<any> }) {
+export type CheckoutItem = { productId: string, quantity: number, unitPrice: number, name: string }
+export type CheckoutResult = { success: boolean, message?: string, invoiceId?: string, reference?: string, total?: number, createdAt?: string }
+
+export default function PosInterface({ products, onCheckout }: { products: Product[], onCheckout: (cart: CheckoutItem[], paymentMethod: string) => Promise<CheckoutResult> }) {
   const [search, setSearch] = useState("")
   const [cart, setCart] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(false)
-  const [successTicket, setSuccessTicket] = useState<{ id: string, ref: string, total: number, date: string, lines: any[] } | null>(null)
+  const [successTicket, setSuccessTicket] = useState<{ id: string, ref: string, total: number, date: string, lines: CheckoutItem[] } | null>(null)
 
   // Filtrer les produits
   const filteredProducts = useMemo(() => {
@@ -81,17 +84,17 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
       setCart([])
       
       setSuccessTicket({ 
-        id: result.invoiceId, 
-        ref: result.reference,
-        total: result.total,
-        date: new Date(result.createdAt).toLocaleString('fr-FR'),
+        id: result.invoiceId ?? "", 
+        ref: result.reference ?? "",
+        total: result.total ?? 0,
+        date: new Date(result.createdAt ?? Date.now()).toLocaleString('fr-FR'),
         lines: itemsToSave
       })
       
       // Auto-hide after 15 seconds instead of 5 so user has time to print
       setTimeout(() => setSuccessTicket(null), 15000)
-    } catch (e: any) {
-      toast.error(e.message || "Erreur lors de l'encaissement")
+    } catch (e) {
+      toast.error((e as Error).message || "Erreur lors de l'encaissement")
     } finally {
       setLoading(false)
     }
@@ -219,7 +222,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
           ))}
           {filteredProducts.length === 0 && (
             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '4rem 0', color: 'var(--text-secondary)' }}>
-              Aucun produit ne correspond à "{search}"
+              Aucun produit ne correspond à &quot;{search}&quot;
             </div>
           )}
         </div>
@@ -268,7 +271,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
             <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 0', borderBottom: '1px solid #f1f5f9' }}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, color: 'var(--primary-dark)' }}>{item.name}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{formatCurrency(item.price)} l'unité</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{formatCurrency(item.price)} l&apos;unité</div>
               </div>
               
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>

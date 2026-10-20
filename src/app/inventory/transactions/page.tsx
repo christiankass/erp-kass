@@ -68,7 +68,7 @@ export default async function InventoryTransactionsPage() {
           <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Nouvel Ajustement</h2>
           {products.length === 0 ? (
             <div style={{ padding: '1rem', background: '#fef9c3', borderRadius: '8px', color: '#713f12', fontSize: '0.9rem' }}>
-              ⚠️ Aucun produit dans votre catalogue. Ajoutez-en d'abord dans <strong>Ventes → Produits</strong>.
+              ⚠️ Aucun produit dans votre catalogue. Ajoutez-en d&apos;abord dans <strong>Ventes → Produits</strong>.
             </div>
           ) : (
             <form action={createInventoryTransaction} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

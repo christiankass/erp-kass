@@ -10,7 +10,7 @@ export default async function RolesPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Gestion des Rôles & Permissions</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Configurez les accès granulaires pour chaque type d'utilisateur</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Configurez les accès granulaires pour chaque type d&apos;utilisateur</p>
         </div>
       </div>
 

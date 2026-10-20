@@ -8,7 +8,7 @@ import Link from "next/link"
 export default async function EditEmployeePage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId as string | undefined
+  const companyId = session?.user?.companyId as string | undefined
 
   if (!companyId) return notFound()
 
@@ -21,7 +21,7 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
   async function updateEmployee(formData: FormData) {
     "use server"
     const session = await getServerSession(authOptions)
-    const companyId = (session?.user as any)?.companyId
+    const companyId = session?.user?.companyId
     if (!companyId) return
 
     const firstName = formData.get('firstName') as string
@@ -53,7 +53,7 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
               Retour
             </Link>
           </div>
-          <h1 className="page-title">Modifier l'employé</h1>
+          <h1 className="page-title">Modifier l&apos;employé</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Mise à jour des informations de {employee.firstName} {employee.lastName}</p>
         </div>
       </div>
@@ -86,7 +86,7 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
           <div style={{ padding: '1.5rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: '#0f172a' }}>Contact & Personnels</h3>
             <div>
-              <label className="form-label">Contact d'urgence (Nom et Numéro)</label>
+              <label className="form-label">Contact d&apos;urgence (Nom et Numéro)</label>
               <input type="text" name="emergencyContact" className="form-input" defaultValue={employee.emergencyContact || ''} placeholder="Ex: Jean Martin - 06 12 34 56 78" />
             </div>
           </div>
@@ -105,7 +105,7 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
                 </select>
               </div>
               <div>
-                <label className="form-label">Date d'embauche</label>
+                <label className="form-label">Date d&apos;embauche</label>
                 <input type="date" name="hireDate" className="form-input" defaultValue={employee.hireDate.toISOString().split('T')[0]} />
               </div>
             </div>

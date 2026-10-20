@@ -2,14 +2,11 @@
 
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getActiveCompanyId } from "@/lib/session"
 
 
-async function getSessionCompanyId() {
-  const session = await getServerSession(authOptions)
-  return (session?.user as any)?.companyId as string | undefined
-}
+// Licence expirée = actions bloquées côté serveur
+const getSessionCompanyId = getActiveCompanyId
 
 export async function getInventoryLocations() {
   const companyId = await getSessionCompanyId()
@@ -50,6 +47,15 @@ export async function receiveStock(formData: FormData) {
 
   if (!productId || !locationId || isNaN(quantity) || quantity <= 0) {
     throw new Error("Données invalides")
+  }
+
+  // Le produit et les emplacements doivent appartenir à l'entreprise connectée
+  const [ownedProduct, ownedLocations] = await Promise.all([
+    prisma.product.findFirst({ where: { id: productId, companyId }, select: { id: true } }),
+    prisma.location.count({ where: { id: { in: [locationId] }, companyId } })
+  ])
+  if (!ownedProduct || ownedLocations !== new Set([locationId]).size) {
+    throw new Error("Produit ou emplacement introuvable")
   }
 
   await prisma.$transaction(async (tx) => {
@@ -106,6 +112,15 @@ export async function transferStock(formData: FormData) {
 
   if (fromLocationId === toLocationId) {
     throw new Error("L'emplacement de départ et d'arrivée doivent être différents")
+  }
+
+  // Le produit et les emplacements doivent appartenir à l'entreprise connectée
+  const [ownedProduct, ownedLocations] = await Promise.all([
+    prisma.product.findFirst({ where: { id: productId, companyId }, select: { id: true } }),
+    prisma.location.count({ where: { id: { in: [fromLocationId, toLocationId] }, companyId } })
+  ])
+  if (!ownedProduct || ownedLocations !== new Set([fromLocationId, toLocationId]).size) {
+    throw new Error("Produit ou emplacement introuvable")
   }
 
   await prisma.$transaction(async (tx) => {

@@ -16,7 +16,7 @@ const quoteStatus: Record<string, { label: string; badge: string }> = {
 
 export default async function SalesDashboard() {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
   if (!companyId) redirect("/login")
 
   const startOfMonth = new Date()

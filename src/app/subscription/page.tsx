@@ -40,7 +40,7 @@ export default async function SubscriptionPage() {
         <SubscriptionForm />
 
         <div style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.85rem', color: '#94a3b8' }}>
-          Besoin d'aide ? Contactez votre administrateur système.
+          Besoin d&apos;aide ? Contactez votre administrateur système.
         </div>
       </div>
     </div>

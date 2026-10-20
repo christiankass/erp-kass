@@ -115,7 +115,7 @@ export default async function QuoteDetailPage({ params }: { params: { id: string
           ) : (
             <>
               <p>Merci pour votre confiance.</p>
-              <p>Devis valable 30 jours à compter de sa date d'émission.</p>
+              <p>Devis valable 30 jours à compter de sa date d&apos;émission.</p>
             </>
           )}
         </div>

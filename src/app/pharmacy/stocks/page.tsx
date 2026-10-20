@@ -57,7 +57,7 @@ export default async function StocksPage({ searchParams }: { searchParams: Promi
             <tbody>
               {stocks.map(stock => {
                 const isExpired = stock.expirationDate && new Date(stock.expirationDate) < new Date();
-                const isWarning = stock.expirationDate && new Date(stock.expirationDate) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) && !isExpired;
+                const isWarning = stock.expirationDate && new Date(stock.expirationDate) < new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000) && !isExpired;
                 
                 return (
                   <tr key={stock.id} style={{ backgroundColor: isExpired ? '#fef2f2' : isWarning ? '#fffbeb' : 'transparent' }}>

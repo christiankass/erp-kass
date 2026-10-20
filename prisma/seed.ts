@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
@@ -40,7 +41,6 @@ async function main() {
   console.log('Created roles')
 
   // 4. Create an initial Super Admin user
-  const bcrypt = require('bcryptjs')
   const hashedPassword = await bcrypt.hash('password123', 10)
   const adminUser = await prisma.user.create({
     data: {

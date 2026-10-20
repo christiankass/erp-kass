@@ -79,7 +79,7 @@ export default async function PurchaseOrdersPage() {
           <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Nouveau Bon de Commande</h2>
           {suppliers.length === 0 ? (
             <div style={{ padding: '1rem', background: '#fef9c3', borderRadius: '8px', color: '#713f12', fontSize: '0.9rem' }}>
-              ⚠️ Ajoutez d'abord un <Link href="/purchases/suppliers" style={{ color: 'var(--primary-color)', fontWeight: 600 }}>fournisseur</Link> avant de créer un bon de commande.
+              ⚠️ Ajoutez d&apos;abord un <Link href="/purchases/suppliers" style={{ color: 'var(--primary-color)', fontWeight: 600 }}>fournisseur</Link> avant de créer un bon de commande.
             </div>
           ) : (
             <form action={async (formData: FormData) => {

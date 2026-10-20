@@ -15,7 +15,7 @@ export default async function NewQuotePage() {
             <ArrowLeft size={16} /> Retour aux devis
           </Link>
           <h1 className="page-title">Nouveau Devis</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Création d'une nouvelle proposition commerciale</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Création d&apos;une nouvelle proposition commerciale</p>
         </div>
       </div>
 

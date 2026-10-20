@@ -8,7 +8,7 @@ import { createPrescription } from "@/app/pharmacy-actions"
 export default async function NewPrescriptionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: customerId } = await params
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
 
   const customer = await prisma.customer.findUnique({
     where: { id: customerId, companyId }
@@ -52,13 +52,13 @@ export default async function NewPrescriptionPage({ params }: { params: Promise<
           </div>
 
           <div className="form-group">
-            <label className="form-label">Fichier de l'ordonnance (PDF ou Photo) *</label>
+            <label className="form-label">Fichier de l&apos;ordonnance (PDF ou Photo) *</label>
             <input type="file" name="file" className="form-input" accept="image/*,.pdf" style={{ padding: '0.5rem' }} />
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
             <Link href={`/pharmacy/patients`} className="btn">Annuler</Link>
-            <button type="submit" className="btn btn-primary">Enregistrer l'ordonnance</button>
+            <button type="submit" className="btn btn-primary">Enregistrer l&apos;ordonnance</button>
           </div>
 
         </form>

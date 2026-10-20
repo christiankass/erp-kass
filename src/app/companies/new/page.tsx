@@ -21,8 +21,8 @@ export default function NewCompanyPage() {
       toast.success("Nouvelle entreprise enregistrée avec succès !")
       router.push("/companies")
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message || "Erreur lors de la création de l'entreprise.")
+    } catch (err) {
+      toast.error((err as Error).message || "Erreur lors de la création de l'entreprise.")
       setLoading(false)
     }
   }
@@ -44,21 +44,21 @@ export default function NewCompanyPage() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Building2 size={16} /> Nom de l'entreprise
+              <Building2 size={16} /> Nom de l&apos;entreprise
             </label>
             <input type="text" name="companyName" required className="form-input" placeholder="Ex: KassOne SuperStore" />
           </div>
 
           <div>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <User size={16} /> Nom de l'Administrateur
+              <User size={16} /> Nom de l&apos;Administrateur
             </label>
             <input type="text" name="userName" required className="form-input" placeholder="Ex: Jean Dupont" />
           </div>
 
           <div>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Mail size={16} /> Email de l'Administrateur (Identifiant)
+              <Mail size={16} /> Email de l&apos;Administrateur (Identifiant)
             </label>
             <input type="email" name="email" required className="form-input" placeholder="admin@exemple.com" />
           </div>

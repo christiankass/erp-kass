@@ -26,7 +26,7 @@ export function RevenueBarChart({ data }: { data: { name: string, revenus: numbe
           <YAxis axisLine={false} tickLine={false} tick={{fill: 'var(--text-secondary)', fontSize: '0.8rem'}} tickFormatter={(value) => `${value / 1000}k`} />
           <Tooltip 
             contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}
-            formatter={(value: any) => [`${value?.toLocaleString()} €`, 'Revenus']}
+            formatter={(value) => [`${Number(value).toLocaleString()} €`, 'Revenus']}
           />
           <Bar dataKey="revenus" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
         </BarChart>

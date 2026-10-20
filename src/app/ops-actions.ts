@@ -2,13 +2,10 @@
 
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getActiveCompanyId } from "@/lib/session"
 
-async function getSessionCompanyId() {
-  const session = await getServerSession(authOptions)
-  return (session?.user as any)?.companyId as string | undefined
-}
+// Licence expirée = actions bloquées côté serveur
+const getSessionCompanyId = getActiveCompanyId
 
 // ─── Projets ──────────────────────────────────────────────────────────────────
 

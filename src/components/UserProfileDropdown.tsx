@@ -2,14 +2,16 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { User, Settings, LogOut, KeyRound } from "lucide-react";
+import { User, LogOut, KeyRound } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
+import type { Session } from "next-auth";
+import type { Dictionary } from "@/lib/i18n/getDictionary";
 
 interface UserProfileDropdownProps {
-  session: any;
+  session: Session | null;
   companyName: string;
-  dict: any;
+  dict: Dictionary;
   avatarUrl?: string | null;
 }
 

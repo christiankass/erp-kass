@@ -7,7 +7,7 @@ import { redirect } from "next/navigation"
 export default async function CustomerDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
 
   const customer = await prisma.customer.findUnique({
     where: { id },
@@ -89,7 +89,7 @@ export default async function CustomerDetailsPage({ params }: { params: Promise<
             </div>
             <div style={{ display: 'flex', gap: '1rem' }}>
               <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Client depuis</span>
-              <span style={{ fontWeight: 500 }}>{new Date((customer as any).createdAt).toLocaleDateString('fr-FR')}</span>
+              <span style={{ fontWeight: 500 }}>{new Date(customer.createdAt).toLocaleDateString('fr-FR')}</span>
             </div>
           </div>
         </div>

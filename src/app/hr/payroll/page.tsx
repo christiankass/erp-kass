@@ -78,7 +78,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '3rem' }}>
                     Aucune fiche de paie générée pour {monthNames[currentMonth - 1]} {currentYear}.<br/>
-                    Cliquez sur "Générer les Fiches" pour préparer la paie de ce mois.
+                    Cliquez sur &quot;Générer les Fiches&quot; pour préparer la paie de ce mois.
                   </td>
                 </tr>
               )}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState } from "react"
 
 export default function LandingPage() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -62,7 +62,7 @@ export default function LandingPage() {
         if (data && data.length > 0) {
           setChatMessages([
             { sender: 'bot', text: "Bonjour ! Comment puis-je vous aider aujourd'hui ?" },
-            ...data.map((m: any) => ({
+            ...data.map((m: { sender: string, text: string }) => ({
               sender: m.sender === 'VISITOR' ? 'user' : 'bot',
               text: m.text
             }))
@@ -84,6 +84,7 @@ export default function LandingPage() {
     if (typeof window !== 'undefined') {
       const savedSession = localStorage.getItem('chatSessionId')
       if (savedSession) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage n'existe qu'après le montage
         setSessionId(savedSession)
         fetchChatMessages(savedSession)
       }
@@ -1415,7 +1416,7 @@ export default function LandingPage() {
 
                     <div className="metric-grid">
                       <div className="metric">
-                        <small>Chiffre d'affaires</small>
+                        <small>Chiffre d&apos;affaires</small>
                         <strong>48 750 $</strong>
                       </div>
                       <div className="metric">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 export default function PrivacyPage() {
   return (
     <>
@@ -31,8 +32,8 @@ export default function PrivacyPage() {
       `}} />
       
       <header className="navbar">
-        <a href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></a>
-        <a href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l'accueil</a>
+        <Link href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></Link>
+        <Link href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l&apos;accueil</Link>
       </header>
       
       <div className="hero-banner">
@@ -60,7 +61,7 @@ export default function PrivacyPage() {
 
           <h2 style={{ fontSize: '1.6rem', color: 'var(--dark)', marginBottom: '15px' }}>3. Protection des données</h2>
           <p style={{ lineHeight: 1.8, color: 'var(--text)' }}>
-            Nous mettons en œuvre une variété de mesures de sécurité pour préserver la sécurité de vos informations personnelles. Nous utilisons un cryptage à la pointe de la technologie pour protéger les informations sensibles transmises en ligne. Nous protégeons également vos informations hors ligne. Seuls les employés qui ont besoin d'effectuer un travail spécifique ont accès aux informations personnelles identifiables.
+            Nous mettons en œuvre une variété de mesures de sécurité pour préserver la sécurité de vos informations personnelles. Nous utilisons un cryptage à la pointe de la technologie pour protéger les informations sensibles transmises en ligne. Nous protégeons également vos informations hors ligne. Seuls les employés qui ont besoin d&apos;effectuer un travail spécifique ont accès aux informations personnelles identifiables.
           </p>
         </div>
       </main>
@@ -73,19 +74,19 @@ export default function PrivacyPage() {
           </div>
           <div>
             <h4>Solution</h4>
-            <a href="/#modules">Modules</a>
-            <a href="/#tarifs">Tarifs</a>
+            <Link href="/#modules">Modules</Link>
+            <Link href="/#tarifs">Tarifs</Link>
           </div>
           <div>
             <h4>Entreprise</h4>
-            <a href="/about">À propos</a>
-            <a href="/partners">Partenaires</a>
-            <a href="/careers">Carrières</a>
+            <Link href="/about">À propos</Link>
+            <Link href="/partners">Partenaires</Link>
+            <Link href="/careers">Carrières</Link>
           </div>
           <div>
             <h4>Support</h4>
-            <a href="/#contact">Contact</a>
-            <a href="/privacy">Confidentialité</a>
+            <Link href="/#contact">Contact</Link>
+            <Link href="/privacy">Confidentialité</Link>
           </div>
         </div>
       </footer>

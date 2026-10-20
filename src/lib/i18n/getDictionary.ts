@@ -3,8 +3,9 @@ import { fr } from './dictionaries/fr'
 import { en } from './dictionaries/en'
 
 export type Locale = 'fr' | 'en'
+export type Dictionary = typeof fr
 
-const dictionaries = {
+const dictionaries: Record<Locale, Dictionary> = {
   fr,
   en,
 }

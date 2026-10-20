@@ -7,7 +7,7 @@ import LicenseGeneratorForm from "./LicenseGeneratorForm"
 
 export default async function AdminLicensesPage() {
   const session = await getServerSession(authOptions)
-  const isMainCompany = (session?.user as any)?.isMainCompany
+  const isMainCompany = session?.user?.isMainCompany
 
   if (!isMainCompany) {
     redirect('/')
@@ -20,7 +20,7 @@ export default async function AdminLicensesPage() {
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h1 className="page-title">Gestion des Licences (Super-Admin)</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Supervisez les abonnements et générez des codes d'activation</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Supervisez les abonnements et générez des codes d&apos;activation</p>
         </div>
       </div>
 

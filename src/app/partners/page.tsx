@@ -1,3 +1,4 @@
+import Link from "next/link";
 export default function PartnersPage() {
   return (
     <>
@@ -35,13 +36,13 @@ export default function PartnersPage() {
       `}} />
       
       <header className="navbar">
-        <a href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></a>
-        <a href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l'accueil</a>
+        <Link href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></Link>
+        <Link href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l&apos;accueil</Link>
       </header>
       
       <div className="hero-banner">
         <h1 className="hero-title">Programme Partenaires</h1>
-        <p className="hero-subtitle">Rejoignez l'écosystème kassOne. Devenez revendeur ou intégrateur et générez de nouveaux revenus récurrents.</p>
+        <p className="hero-subtitle">Rejoignez l&apos;écosystème kassOne. Devenez revendeur ou intégrateur et générez de nouveaux revenus récurrents.</p>
       </div>
       
       <main className="page-container">
@@ -50,25 +51,25 @@ export default function PartnersPage() {
           <div className="premium-card">
             <div style={{ width: 60, height: 60, background: 'var(--light)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', marginBottom: '20px' }}>💼</div>
             <h3 style={{ fontSize: '1.5rem', color: 'var(--dark)', marginBottom: '15px' }}>Revendeurs</h3>
-            <p style={{ lineHeight: 1.6, marginBottom: '25px', color: 'var(--text)' }}>Distribuez nos solutions à vos clients et gagnez des marges importantes (jusqu'à 30%) sur les abonnements récurrents.</p>
+            <p style={{ lineHeight: 1.6, marginBottom: '25px', color: 'var(--text)' }}>Distribuez nos solutions à vos clients et gagnez des marges importantes (jusqu&apos;à 30%) sur les abonnements récurrents.</p>
             <ul style={{ paddingLeft: '20px', marginBottom: '30px', color: 'var(--muted)', lineHeight: 1.8 }}>
               <li>Support dédié VIP</li>
               <li>Outils marketing fournis</li>
               <li>Formation gratuite de vos équipes</li>
             </ul>
-            <a href="/#contact" className="btn-primary">Devenir Revendeur</a>
+            <Link href="/#contact" className="btn-primary">Devenir Revendeur</Link>
           </div>
 
           <div className="premium-card">
             <div style={{ width: 60, height: 60, background: 'var(--light)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', marginBottom: '20px' }}>🛠️</div>
             <h3 style={{ fontSize: '1.5rem', color: 'var(--dark)', marginBottom: '15px' }}>Intégrateurs & Agences</h3>
-            <p style={{ lineHeight: 1.6, marginBottom: '25px', color: 'var(--text)' }}>Accompagnez les entreprises dans le déploiement de kassOne et facturez vos propres services d'intégration experte.</p>
+            <p style={{ lineHeight: 1.6, marginBottom: '25px', color: 'var(--text)' }}>Accompagnez les entreprises dans le déploiement de kassOne et facturez vos propres services d&apos;intégration experte.</p>
             <ul style={{ paddingLeft: '20px', marginBottom: '30px', color: 'var(--muted)', lineHeight: 1.8 }}>
               <li>Accès API & Webhooks exclusif</li>
               <li>Mise en relation clients</li>
               <li>Programme de certification kassOne</li>
             </ul>
-            <a href="/#contact" className="btn-primary" style={{ background: 'var(--dark)' }}>Devenir Intégrateur</a>
+            <Link href="/#contact" className="btn-primary" style={{ background: 'var(--dark)' }}>Devenir Intégrateur</Link>
           </div>
 
         </div>
@@ -82,19 +83,19 @@ export default function PartnersPage() {
           </div>
           <div>
             <h4>Solution</h4>
-            <a href="/#modules">Modules</a>
-            <a href="/#tarifs">Tarifs</a>
+            <Link href="/#modules">Modules</Link>
+            <Link href="/#tarifs">Tarifs</Link>
           </div>
           <div>
             <h4>Entreprise</h4>
-            <a href="/about">À propos</a>
-            <a href="/partners">Partenaires</a>
-            <a href="/careers">Carrières</a>
+            <Link href="/about">À propos</Link>
+            <Link href="/partners">Partenaires</Link>
+            <Link href="/careers">Carrières</Link>
           </div>
           <div>
             <h4>Support</h4>
-            <a href="/#contact">Contact</a>
-            <a href="/privacy">Confidentialité</a>
+            <Link href="/#contact">Contact</Link>
+            <Link href="/privacy">Confidentialité</Link>
           </div>
         </div>
       </footer>

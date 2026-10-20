@@ -84,7 +84,7 @@ export default async function LeadsPage() {
               <input type="text" name="name" className="form-input" placeholder="Jean Martin" required />
             </div>
             <div>
-              <label className="form-label">Nom de l'entreprise</label>
+              <label className="form-label">Nom de l&apos;entreprise</label>
               <input type="text" name="companyName" className="form-input" placeholder="Entreprise SARL" />
             </div>
             <div>

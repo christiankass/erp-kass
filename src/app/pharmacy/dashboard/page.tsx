@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"
 
 export default async function PharmacyDashboard() {
   const session = await getServerSession(authOptions)
-  const companyId = (session?.user as any)?.companyId
+  const companyId = session?.user?.companyId
   const { dict } = await getDictionary()
 
   if (!companyId) return <div>{dict.pharmacy.pleaseReconnect}</div>
