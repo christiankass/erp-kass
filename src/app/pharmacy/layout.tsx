@@ -2,6 +2,7 @@ import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { modulesActifs } from "@/lib/modules"
 
 export default async function PharmacyLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
@@ -9,7 +10,7 @@ export default async function PharmacyLayout({ children }: { children: React.Rea
 
   if (companyId) {
     const company = await prisma.company.findUnique({ where: { id: companyId } })
-    if (!company?.activeModules.includes("PHARMACY")) {
+    if (!modulesActifs(company).includes("PHARMACY")) {
       redirect("/")
     }
   }

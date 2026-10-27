@@ -40,6 +40,7 @@ export const metadata: Metadata = {
 import LayoutWrapper from "@/components/LayoutWrapper";
 
 import { prisma } from "@/lib/db";
+import { modulesActifs } from "@/lib/modules";
 
 export default async function RootLayout({
   children,
@@ -67,7 +68,7 @@ export default async function RootLayout({
     const company = await prisma.company.findUnique({ where: { id: companyId }});
     if (company) {
       companyName = company.name;
-      activeModules = company.activeModules;
+      activeModules = modulesActifs(company);
       
       if (company.isMainCompany) {
         isExpired = false;
