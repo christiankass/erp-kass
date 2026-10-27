@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import Link from "next/link"
+import LandingPage from "@/components/LandingPage"
 import { 
   ShoppingCart, 
   Landmark, 
@@ -18,9 +19,10 @@ export const dynamic = "force-dynamic"
 export default async function AppHub() {
   const session = await getServerSession(authOptions)
   const companyId = session?.user?.companyId
-  const { dict } = await getDictionary()
+  // Visiteur non connecté : page de présentation de kassOne
+  if (!companyId) return <LandingPage />
 
-  if (!companyId) return <div>{dict.dashboard.welcomeTitle}</div>
+  const { dict } = await getDictionary()
 
   const company = await prisma.company.findUnique({ where: { id: companyId } })
   const activeModules = company?.activeModules || []
