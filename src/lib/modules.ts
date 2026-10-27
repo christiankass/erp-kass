@@ -10,3 +10,9 @@ export const APPS_CONFIG = [
   { id: "SALES", title: "Commercial & Ventes" },
   { id: "OPS", title: "Opérations & Projets" },
 ]
+
+// L'entreprise principale (Super-Admin) a toujours accès à toutes les applications
+export function modulesActifs(company: { isMainCompany: boolean; activeModules: string[] } | null | undefined): string[] {
+  if (!company) return []
+  return company.isMainCompany ? APPS_CONFIG.map(app => app.id) : company.activeModules
+}

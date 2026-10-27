@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db"
+import { modulesActifs } from "@/lib/modules"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -25,7 +26,7 @@ export default async function AppHub() {
   const { dict } = await getDictionary()
 
   const company = await prisma.company.findUnique({ where: { id: companyId } })
-  const activeModules = company?.activeModules || []
+  const activeModules = modulesActifs(company)
 
   const availableApps = [
     {
