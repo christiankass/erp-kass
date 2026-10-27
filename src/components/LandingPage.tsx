@@ -1143,6 +1143,139 @@ export default function LandingPage() {
           }
         }
 
+        /* Téléphone : textes à la taille habituelle des sites mobiles, moins de vide */
+        @media (max-width: 660px) {
+          html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+          }
+
+          body {
+            line-height: 1.55;
+          }
+
+          .section {
+            padding: 56px 0;
+          }
+
+          .hero {
+            padding: 104px 0 56px;
+          }
+
+          .badge {
+            font-size: .78rem;
+            margin-bottom: 16px;
+          }
+
+          .hero h1 {
+            font-size: 2rem;
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+          }
+
+          .hero-text {
+            font-size: 1rem;
+            margin-bottom: 24px;
+          }
+
+          .hero-actions .btn {
+            flex: 1 1 100%;
+          }
+
+          .hero-proof {
+            gap: 8px 18px;
+            font-size: .86rem;
+          }
+
+          .section-heading {
+            margin-bottom: 34px;
+          }
+
+          .section-heading span {
+            font-size: .76rem;
+          }
+
+          .section-heading h2,
+          .content-copy h2,
+          .cta-box h2,
+          .contact-info h2,
+          .faq-section .section-header h2 {
+            font-size: 1.6rem !important;
+            line-height: 1.2;
+          }
+
+          .section-heading p,
+          .faq-section .section-header p {
+            font-size: .97rem !important;
+          }
+
+          .split,
+          .contact-grid {
+            gap: 36px;
+          }
+
+          .feature-card,
+          .price-card,
+          .testimonial,
+          .contact-form {
+            padding: 22px;
+          }
+
+          .feature-card h3 {
+            font-size: 1.05rem;
+          }
+
+          .feature-card p,
+          .check-item span {
+            font-size: .92rem;
+          }
+
+          .stats {
+            padding: 48px 0;
+          }
+
+          .stat strong {
+            font-size: 1.8rem;
+          }
+
+          .stat span {
+            font-size: .88rem;
+          }
+
+          .price {
+            font-size: 1.8rem;
+            margin: 16px 0;
+          }
+
+          .faq-section {
+            padding: 56px 0 !important;
+          }
+
+          .faq-section button {
+            padding: 16px !important;
+            font-size: .97rem !important;
+          }
+
+          footer {
+            padding: 48px 0 20px;
+            font-size: .9rem;
+          }
+
+          .footer-grid {
+            gap: 28px;
+            margin-bottom: 32px;
+          }
+
+          .form-grid {
+            gap: 0;
+          }
+
+          .form-group {
+            margin-bottom: 14px;
+          }
+        }
+
         /* Chat Widget */
         .chat-widget {
           position: fixed;
