@@ -12,7 +12,7 @@ export default async function QuotesPage() {
     SENT:     { label: dict.finance.statusSent,    badge: 'badge-info' },
     ACCEPTED: { label: dict.status.accepted,   badge: 'badge-success' },
     REJECTED: { label: dict.status.rejected,    badge: 'badge-danger' },
-    INVOICED: { label: dict.finance.statusPaid,   badge: 'badge-primary' }, // We use Paid/Invoiced similarly here
+    INVOICED: { label: dict.finance.statusInvoiced, badge: 'badge-primary' },
   }
 
   return (

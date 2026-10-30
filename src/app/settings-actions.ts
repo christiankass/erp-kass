@@ -10,6 +10,7 @@ import { getAdminCompanyId, isMainCompanySession } from "@/lib/session"
 import bcrypt from "bcryptjs"
 import { promises as fs } from "fs"
 import path from "path"
+import { CURRENCIES } from "@/lib/invoicing"
 
 
 async function getSessionCompanyId() {
@@ -143,17 +144,25 @@ export async function updateCompanyInfo(formData: FormData) {
   const siret = formData.get('siret') as string
   const iban = formData.get('iban') as string
   const invoiceNotes = formData.get('invoiceNotes') as string
+  const currency = formData.get('currency') as string
+  const defaultTaxRate = parseFloat(formData.get('defaultTaxRate') as string)
 
   if (!name) return
 
   await prisma.company.update({
     where: { id: companyId },
-    data: { name, address, siret, iban, invoiceNotes }
+    data: {
+      name, address, siret, iban, invoiceNotes,
+      // Les nouvelles factures prennent cette devise ; les factures existantes gardent la leur
+      currency: CURRENCIES.some(c => c.code === currency) ? currency : undefined,
+      defaultTaxRate: defaultTaxRate >= 0 && defaultTaxRate <= 100 ? defaultTaxRate : undefined
+    }
   })
   
   revalidatePath('/settings')
   revalidatePath('/sales/quotes/[id]', 'page')
   revalidatePath('/finance/invoices/[id]', 'page')
+  revalidatePath('/finance/invoices')
 }
 
 // ─── LICENCES / MODULES ──────────────────────────────────────────────────────

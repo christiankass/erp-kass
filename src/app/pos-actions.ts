@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import { getActiveCompanyId } from "@/lib/session"
 import { generateReference } from "@/lib/reference"
+import { ACCOUNTS, getOrCreateAccount, paymentAccount } from "@/lib/accounting"
 
 // Licence expirée = actions bloquées côté serveur
 const getSessionCompanyId = getActiveCompanyId
@@ -50,6 +51,8 @@ export async function processPosSale(cartItems: CartItem[], paymentMethod: strin
     total += item.quantity * item.unitPrice
   }
 
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { currency: true } })
+
   // Générer une référence de ticket unique
   const ref = generateReference('TK')
 
@@ -61,7 +64,11 @@ export async function processPosSale(cartItems: CartItem[], paymentMethod: strin
       const newInvoice = await tx.invoice.create({
         data: {
           reference: ref,
+          subtotal: total,
           total,
+          amountPaid: total,
+          currency: company?.currency || 'CDF',
+          issuedAt: new Date(),
           status: 'PAID',
           source: 'POS',
           paymentMethod,
@@ -132,16 +139,8 @@ export async function processPosSale(cartItems: CartItem[], paymentMethod: strin
 
       // 3. Écriture Comptable Automatique (Journal de Ventes & Caisse)
       // Récupérer ou créer les comptes par défaut
-      const getOrCreateAccount = async (code: string, name: string, type: string) => {
-        let acc = await tx.account.findFirst({ where: { code, companyId } })
-        if (!acc) {
-          acc = await tx.account.create({ data: { code, name, type, companyId } })
-        }
-        return acc.id
-      }
-
-      const cashAccountId = await getOrCreateAccount(paymentMethod === 'CASH' ? '531' : '512', paymentMethod === 'CASH' ? 'Caisse' : 'Banque', 'ASSET')
-      const salesAccountId = await getOrCreateAccount('701', 'Ventes de marchandises', 'REVENUE')
+      const cashAccountId = await getOrCreateAccount(tx, companyId, paymentAccount(paymentMethod))
+      const salesAccountId = await getOrCreateAccount(tx, companyId, ACCOUNTS.salesGoods)
 
       await tx.journalEntry.create({
         data: {
