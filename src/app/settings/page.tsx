@@ -1,6 +1,7 @@
 import { getRoles, createRole } from "@/app/actions"
 import { getCompanyInfo, updateCompanyInfo } from "@/app/settings-actions"
 import Link from "next/link"
+import { CURRENCIES } from "@/lib/invoicing"
 
 export default async function SettingsPage() {
   const roles = await getRoles()
@@ -39,6 +40,18 @@ export default async function SettingsPage() {
             <div>
               <label className="form-label">Coordonnées Bancaires (IBAN)</label>
               <input type="text" name="iban" className="form-input" defaultValue={company?.iban || ''} placeholder="FR76 1234 5678 9012 3456 7890 123" />
+            </div>
+
+            <div>
+              <label className="form-label">Devise de facturation</label>
+              <select name="currency" className="form-select" defaultValue={company?.currency || 'CDF'}>
+                {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label className="form-label">Taux de TVA par défaut (%)</label>
+              <input type="number" name="defaultTaxRate" className="form-input" min="0" max="100" step="0.01" defaultValue={company?.defaultTaxRate ?? 16} />
             </div>
 
             <div style={{ gridColumn: 'span 2' }}>

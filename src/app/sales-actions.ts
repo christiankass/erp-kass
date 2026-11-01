@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { savePrescriptionFile } from "@/lib/uploads"
 import { getActiveCompanyId } from "@/lib/session"
 import { generateReference } from "@/lib/reference"
+import { invoiceTotals } from "@/lib/invoicing"
 
 
 // Licence expirée = actions bloquées côté serveur
@@ -153,9 +154,11 @@ export async function getQuoteById(id: string) {
 export async function updateQuoteStatus(id: string, status: string) {
   const companyId = await getSessionCompanyId()
   if (!companyId) return
+  // INVOICED est posé uniquement par convertQuoteToInvoice
+  if (!['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED'].includes(status)) return
 
   await prisma.quotation.updateMany({
-    where: { id, companyId },
+    where: { id, companyId, status: { not: 'INVOICED' } },
     data: { status }
   })
   revalidatePath('/sales/quotes')
@@ -213,6 +216,15 @@ export async function convertQuoteToInvoice(quoteId: string) {
   if (!quote) throw new Error("Devis introuvable")
   if (quote.status === 'INVOICED') throw new Error("Ce devis a déjà été facturé")
 
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true } })
+  // Les prix du devis sont HT : on applique le taux de TVA par défaut (modifiable tant que la facture est en brouillon)
+  const lines = quote.lines.map(line => ({
+    productId: line.productId,
+    quantity: line.quantity,
+    unitPrice: line.unitPrice,
+    taxRate: company?.defaultTaxRate ?? 0
+  }))
+
   const invoice = await prisma.$transaction(async (tx) => {
     // Verrou : un seul appel peut passer le devis en INVOICED (évite la double facturation)
     const claimed = await tx.quotation.updateMany({
@@ -221,21 +233,18 @@ export async function convertQuoteToInvoice(quoteId: string) {
     })
     if (claimed.count === 0) throw new Error("Ce devis a déjà été facturé")
 
-    // Création de la facture
+    // Création de la facture en brouillon (numéro définitif attribué à la validation)
     return await tx.invoice.create({
       data: {
-        reference: generateReference('FAC'),
+        reference: generateReference('BR'),
         customerId: quote.customerId,
-        total: quote.total,
+        ...invoiceTotals(lines),
+        currency: company?.currency || 'CDF',
         status: 'DRAFT',
+        source: 'QUOTE',
+        quotationId: quote.id,
         companyId,
-        lines: {
-          create: quote.lines.map(line => ({
-            productId: line.productId,
-            quantity: line.quantity,
-            unitPrice: line.unitPrice
-          }))
-        }
+        lines: { create: lines }
       }
     })
   })

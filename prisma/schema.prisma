@@ -14,6 +14,8 @@ model Company {
   siret     String?
   iban      String?
   invoiceNotes String?
+  currency       String @default("CDF") // Devise de facturation (CDF, USD, XOF, XAF, EUR...)
+  defaultTaxRate Float  @default(16)    // Taux de TVA par défaut en % (RDC : 16)
   type      String?
   rccm      String?
   idNat     String?
@@ -177,6 +179,7 @@ model Quotation {
 
   customer Customer        @relation(fields: [customerId], references: [id])
   lines    QuotationLine[]
+  invoice  Invoice?
 }
 
 model QuotationLine {
@@ -191,19 +194,32 @@ model QuotationLine {
 }
 
 model Invoice {
-  id            String   @id @default(uuid())
-  reference     String   @unique
+  id            String    @id @default(uuid())
+  reference     String
   customerId    String?
-  total         Float    @default(0)
-  status        String   @default("DRAFT") // DRAFT, SENT, PAID, CANCELLED
-  source        String   @default("MANUAL") // MANUAL, POS
-  paymentMethod String?  // CASH, CARD, MOBILE_MONEY
+  subtotal      Float     @default(0) // Total HT
+  taxTotal      Float     @default(0) // Total TVA
+  total         Float     @default(0) // Total TTC
+  amountPaid    Float     @default(0)
+  currency      String    @default("CDF")
+  status        String    @default("DRAFT") // DRAFT, SENT, PARTIALLY_PAID, PAID, CANCELLED
+  source        String    @default("MANUAL") // MANUAL, QUOTE, POS
+  paymentMethod String?   // CASH, BANK, MOBILE_MONEY (dernier mode de règlement)
+  issuedAt      DateTime? // Date de validation : numéro définitif + écriture de vente
+  dueDate       DateTime?
+  notes         String?
+  quotationId   String?   @unique
   companyId     String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  customer Customer?     @relation(fields: [customerId], references: [id])
-  lines    InvoiceLine[]
+  customer  Customer?        @relation(fields: [customerId], references: [id])
+  quotation Quotation?       @relation(fields: [quotationId], references: [id])
+  lines     InvoiceLine[]
+  payments  InvoicePayment[]
+
+  // Numérotation propre à chaque entreprise (FAC-2026-00001)
+  @@unique([companyId, reference])
 }
 
 model InvoiceLine {
@@ -211,10 +227,35 @@ model InvoiceLine {
   invoiceId String
   productId String
   quantity  Int    @default(1)
-  unitPrice Float  @default(0)
+  unitPrice Float  @default(0) // Prix unitaire HT
+  taxRate   Float  @default(0) // TVA en %
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
+}
+
+model InvoicePayment {
+  id        String   @id @default(uuid())
+  invoiceId String
+  amount    Float
+  method    String   // CASH, BANK, MOBILE_MONEY
+  reference String?  // N° de transaction mobile money, chèque, virement...
+  date      DateTime @default(now())
+  companyId String?
+  createdAt DateTime @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+// Compteurs de numérotation continue (une suite par entreprise, préfixe et année)
+model DocumentSequence {
+  id         String @id @default(uuid())
+  companyId  String
+  prefix     String
+  year       Int
+  lastNumber Int    @default(0)
+
+  @@unique([companyId, prefix, year])
 }
 
 // ==========================================

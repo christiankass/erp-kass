@@ -1,9 +1,13 @@
 import React from 'react'
 import { getJournalEntries, createJournalEntry, getAccounts } from "@/app/finance-actions"
+import { getCompanyInfo } from "@/app/settings-actions"
+import { formatMoney } from "@/lib/invoicing"
 
 export default async function JournalPage() {
   const entries = await getJournalEntries()
   const accounts = await getAccounts()
+  const company = await getCompanyInfo()
+  const money = (n: number) => formatMoney(n, company?.currency || 'CDF')
 
   return (
     <div>
@@ -44,10 +48,10 @@ export default async function JournalPage() {
                           <span style={{ fontFamily: 'monospace', color: 'var(--text-secondary)' }}>[{line.account.code}]</span> {line.account.name}
                         </td>
                         <td style={{ textAlign: 'right', color: line.debit > 0 ? '#166534' : 'inherit', fontWeight: line.debit > 0 ? 600 : 400 }}>
-                          {line.debit > 0 ? line.debit.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }) : '—'}
+                          {line.debit > 0 ? money(line.debit) : '—'}
                         </td>
                         <td style={{ textAlign: 'right', color: line.credit > 0 ? '#991b1b' : 'inherit', fontWeight: line.credit > 0 ? 600 : 400 }}>
-                          {line.credit > 0 ? line.credit.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }) : '—'}
+                          {line.credit > 0 ? money(line.credit) : '—'}
                         </td>
                       </tr>
                     ))}
