@@ -85,6 +85,12 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Double authentification (TOTP, application Google Authenticator, Authy...)
+  twoFactorEnabled       Boolean  @default(false)
+  twoFactorSecret        String?  // secret base32 ; présent mais non activé = configuration en cours
+  twoFactorRecoveryCodes String[] @default([]) // codes de secours hachés (bcrypt), usage unique
+  twoFactorLastStep      Int?     // dernier pas TOTP accepté, empêche de réutiliser un code
+
   role    Role     @relation(fields: [roleId], references: [id])
   company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
   branch  Branch?  @relation(fields: [branchId], references: [id])
