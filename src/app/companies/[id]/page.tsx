@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import CompanyManager from "./CompanyManager"
+import CompanyUsers from "./CompanyUsers"
 
 export default async function CompanyDetailsPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -30,6 +31,8 @@ export default async function CompanyDetailsPage(props: { params: Promise<{ id: 
           {company.isMainCompany && <span className="badge badge-warning">Super-Admin</span>}
         </div>
       </div>
+
+      <CompanyUsers company={company} />
 
       <CompanyManager company={company} />
 

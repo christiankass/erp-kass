@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import crypto from "crypto"
+import bcrypt from "bcryptjs"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
@@ -13,6 +14,7 @@ async function checkSuperAdmin() {
   if (!isMainCompany) {
     redirect("/login")
   }
+  return session
 }
 
 // ─── Gestion des Licences et Entreprises ───────────────────────────────────────
@@ -62,11 +64,93 @@ export async function getCompanyDetails(id: string) {
     where: { id },
     include: {
       branches: true,
+      // Ne jamais envoyer le hash du mot de passe au navigateur.
       users: {
-        include: { role: true }
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          createdAt: true,
+          role: { select: { name: true } }
+        },
+        orderBy: { createdAt: 'asc' }
       }
     }
   })
+}
+
+// ─── Comptes utilisateurs d'une entreprise (Super-Admin) ───────────────────────
+
+function generateTemporaryPassword() {
+  // Sans caractères ambigus (0/O, 1/l/I) pour pouvoir le dicter au client.
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
+  const bytes = crypto.randomBytes(10)
+  let out = ""
+  for (const b of bytes) out += alphabet[b % alphabet.length]
+  return out
+}
+
+async function getUserOfCompany(companyId: string, userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } })
+  if (!user || user.companyId !== companyId) {
+    throw new Error("Utilisateur introuvable dans cette entreprise.")
+  }
+  return user
+}
+
+export async function resetCompanyUserPassword(companyId: string, userId: string) {
+  const session = await checkSuperAdmin()
+  const user = await getUserOfCompany(companyId, userId)
+
+  const temporaryPassword = generateTemporaryPassword()
+  const hashedPassword = await bcrypt.hash(temporaryPassword, 10)
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { password: hashedPassword }
+  })
+
+  await prisma.auditLog.create({
+    data: {
+      action: "SUPERADMIN_RESET_PASSWORD",
+      userId: session?.user?.id ?? null,
+      details: `Mot de passe réinitialisé pour ${user.email} (entreprise ${companyId})`
+    }
+  })
+
+  return { success: true, email: user.email, temporaryPassword }
+}
+
+export async function updateCompanyUserEmail(companyId: string, userId: string, newEmail: string) {
+  const session = await checkSuperAdmin()
+  const user = await getUserOfCompany(companyId, userId)
+
+  const email = (newEmail || "").trim()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Adresse email invalide.")
+  }
+  if (email === user.email) {
+    return { success: true, email: user.email }
+  }
+
+  const existing = await prisma.user.findUnique({ where: { email } })
+  if (existing) {
+    throw new Error("Cet email est déjà utilisé par un autre compte.")
+  }
+
+  await prisma.user.update({ where: { id: user.id }, data: { email } })
+
+  await prisma.auditLog.create({
+    data: {
+      action: "SUPERADMIN_UPDATE_EMAIL",
+      userId: session?.user?.id ?? null,
+      details: `Email modifié de ${user.email} vers ${email} (entreprise ${companyId})`
+    }
+  })
+
+  revalidatePath(`/companies/${companyId}`)
+  return { success: true, email }
 }
 
 export async function updateCompanyLicense(id: string, licenseType: string, validUntilStr: string) {
@@ -106,7 +190,6 @@ export async function toggleCompanyModule(id: string, moduleId: string, active: 
   revalidatePath(`/companies/${id}`)
 }
 
-import bcrypt from "bcryptjs"
 
 export async function createCompanyAsAdmin(formData: FormData) {
   await checkSuperAdmin()
