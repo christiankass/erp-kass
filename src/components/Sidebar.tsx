@@ -30,7 +30,9 @@ import {
   Clock,
   HandCoins,
   MessageSquare,
-  Server
+  Server,
+  Repeat,
+  Layers
 } from "lucide-react"
 
 export default function Sidebar({ activeModules = [], isMainCompany = false, dict }: { activeModules?: string[], isMainCompany?: boolean, dict: Dictionary }) {
@@ -100,6 +102,17 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
         { href: "/finance/invoices", label: dict.sidebar.invoices, icon: <FileText size={18} /> },
         { href: "/finance/accounts", label: dict.sidebar.chartOfAccounts, icon: <Landmark size={18} /> },
         { href: "/finance/journal", label: dict.sidebar.journal, icon: <BookOpenCheck size={18} /> },
+      ]
+    },
+    {
+      title: dict.sidebar.billingApp,
+      moduleId: "BILLING",
+      links: [
+        { href: "/billing/dashboard", label: dict.sidebar.dashboard, icon: <LayoutDashboard size={18} /> },
+        { href: "/billing/subscriptions", label: dict.sidebar.customerSubscriptions, icon: <Repeat size={18} /> },
+        { href: "/billing/invoices", label: dict.sidebar.invoices, icon: <FileText size={18} /> },
+        { href: "/billing/customers", label: dict.sidebar.customers, icon: <Users size={18} /> },
+        { href: "/billing/plans", label: dict.sidebar.billingPlans, icon: <Layers size={18} /> },
       ]
     },
     {

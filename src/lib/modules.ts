@@ -9,6 +9,7 @@ export const APPS_CONFIG = [
   { id: "HR", title: "Ressources Humaines" },
   { id: "SALES", title: "Commercial & Ventes" },
   { id: "OPS", title: "Opérations & Projets" },
+  { id: "BILLING", title: "Facturation & Abonnements" },
 ]
 
 // L'entreprise principale (Super-Admin) a toujours accès à toutes les applications

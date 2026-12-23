@@ -6,7 +6,7 @@ export function StatCard({ title, value, color, sub }: { title: string; value: R
       <div className="stat-card-header">
         <span className="stat-card-title">{title}</span>
       </div>
-      <div className="stat-value">
+      <div className="stat-value" style={{ overflowWrap: "anywhere" }}>
         {value}
         {sub && <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginLeft: '0.5rem' }}>{sub}</span>}
       </div>

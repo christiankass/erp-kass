@@ -124,6 +124,7 @@ model Customer {
   quotations    Quotation[]
   invoices      Invoice[]
   prescriptions Prescription[]
+  subscriptions Subscription[]
 }
 
 model ProductCategory {
@@ -165,6 +166,7 @@ model Product {
   purchaseOrderLines    PurchaseOrderLine[]
   inventoryTransactions InventoryTransaction[]
   stocks                Stock[]
+  subscriptionPlans     SubscriptionPlan[]
 }
 
 model Quotation {
@@ -203,23 +205,29 @@ model Invoice {
   amountPaid    Float     @default(0)
   currency      String    @default("CDF")
   status        String    @default("DRAFT") // DRAFT, SENT, PARTIALLY_PAID, PAID, CANCELLED
-  source        String    @default("MANUAL") // MANUAL, QUOTE, POS
+  source        String    @default("MANUAL") // MANUAL, QUOTE, POS, SUBSCRIPTION
   paymentMethod String?   // CASH, BANK, MOBILE_MONEY (dernier mode de règlement)
   issuedAt      DateTime? // Date de validation : numéro définitif + écriture de vente
   dueDate       DateTime?
   notes         String?
   quotationId   String?   @unique
+  subscriptionId String?  // Facture générée par un abonnement (application Facturation)
+  periodStart   DateTime? // Période couverte par la facture d'abonnement
+  periodEnd     DateTime?
   companyId     String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   customer  Customer?        @relation(fields: [customerId], references: [id])
-  quotation Quotation?       @relation(fields: [quotationId], references: [id])
+  quotation    Quotation?       @relation(fields: [quotationId], references: [id])
+  subscription Subscription?    @relation(fields: [subscriptionId], references: [id])
   lines     InvoiceLine[]
   payments  InvoicePayment[]
 
   // Numérotation propre à chaque entreprise (FAC-2026-00001)
   @@unique([companyId, reference])
+  // Une seule facture par abonnement et par période
+  @@unique([subscriptionId, periodStart])
 }
 
 model InvoiceLine {
@@ -256,6 +264,58 @@ model DocumentSequence {
   lastNumber Int    @default(0)
 
   @@unique([companyId, prefix, year])
+}
+
+// ==========================================
+// APPLICATION FACTURATION : ABONNEMENTS
+// ==========================================
+
+// Formule d'abonnement vendue aux clients (ex. « Maintenance mensuelle »)
+model SubscriptionPlan {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  productId   String   // Service facturé sur chaque ligne de facture
+  price       Float    @default(0) // Prix HT par période
+  taxRate     Float    @default(0) // TVA en %
+  interval    String   @default("MONTHLY") // MONTHLY, QUARTERLY, SEMIANNUAL, ANNUAL
+  active      Boolean  @default(true)
+  companyId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  product       Product        @relation(fields: [productId], references: [id])
+  subscriptions Subscription[]
+}
+
+// Abonnement d'un client : une facture est générée à chaque échéance
+model Subscription {
+  id              String    @id @default(uuid())
+  reference       String    // ABO-2026-00001
+  customerId      String
+  planId          String
+  quantity        Int       @default(1)
+  unitPrice       Float     @default(0) // Prix HT par période (repris de la formule, modifiable)
+  taxRate         Float     @default(0)
+  startDate       DateTime
+  endDate         DateTime? // Fin de l'abonnement : aucune période ne commence à cette date ou après
+  nextBillingDate DateTime? // Début de la prochaine période à facturer (null = plus rien à facturer)
+  cyclesDone      Int       @default(0) // Périodes écoulées : facturées, ou sautées pendant une suspension
+  paymentTermDays Int       @default(15) // Échéance des factures, en jours
+  autoIssue       Boolean   @default(true) // Valider automatiquement les factures générées
+  status          String    @default("ACTIVE") // ACTIVE, PAUSED, CANCELLED, ENDED
+  notes           String?
+  cancelledAt     DateTime?
+  companyId       String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  customer Customer         @relation(fields: [customerId], references: [id])
+  plan     SubscriptionPlan @relation(fields: [planId], references: [id])
+  invoices Invoice[]
+
+  @@unique([companyId, reference])
+  @@index([companyId, status, nextBillingDate])
 }
 
 // ==========================================

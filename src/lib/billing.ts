@@ -1,0 +1,58 @@
+// Application Facturation : périodicités et calcul des périodes d'abonnement (serveur et navigateur)
+import { round2 } from "@/lib/invoicing"
+
+export const BILLING_INTERVALS: Record<string, { label: string; months: number }> = {
+  MONTHLY: { label: "Mensuel", months: 1 },
+  QUARTERLY: { label: "Trimestriel", months: 3 },
+  SEMIANNUAL: { label: "Semestriel", months: 6 },
+  ANNUAL: { label: "Annuel", months: 12 },
+}
+
+export const SUBSCRIPTION_STATUSES: Record<string, { label: string; badge: string }> = {
+  ACTIVE: { label: "Actif", badge: "badge-success" },
+  PAUSED: { label: "Suspendu", badge: "badge-warning" },
+  CANCELLED: { label: "Résilié", badge: "badge-danger" },
+  ENDED: { label: "Terminé", badge: "badge-info" },
+}
+
+export function intervalMonths(interval: string) {
+  return BILLING_INTERVALS[interval]?.months || 1
+}
+
+// Les dates d'abonnement sont des jours calendaires, stockés à minuit UTC
+export function toDay(date: Date) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))
+}
+
+export function today() {
+  const now = new Date()
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
+}
+
+export function addDays(date: Date, days: number) {
+  return new Date(date.getTime() + days * 86_400_000)
+}
+
+// Ajoute des mois en gardant le jour d'ancrage (31 janv. + 1 mois = 28/29 févr.)
+export function addMonths(date: Date, months: number) {
+  const y = date.getUTCFullYear()
+  const m = date.getUTCMonth() + months
+  const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  return new Date(Date.UTC(y, m, Math.min(date.getUTCDate(), lastDay)))
+}
+
+// Période n (0 = première) : toujours calculée depuis la date de début, sans dérive
+export function billingPeriod(startDate: Date, interval: string, cycle: number) {
+  const months = intervalMonths(interval)
+  const start = addMonths(toDay(startDate), cycle * months)
+  const next = addMonths(toDay(startDate), (cycle + 1) * months)
+  return { start, end: addDays(next, -1), next }
+}
+
+// Revenu mensuel récurrent (HT) d'un abonnement
+export function monthlyValue(sub: { quantity: number; unitPrice: number; interval: string }) {
+  return round2(sub.quantity * sub.unitPrice / intervalMonths(sub.interval))
+}
+
+export const formatDay = (d: Date | null | undefined) =>
+  d ? d.toLocaleDateString("fr-FR", { timeZone: "UTC" }) : "—"

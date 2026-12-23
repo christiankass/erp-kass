@@ -39,6 +39,16 @@ Ensuite, utilise uniquement `prisma migrate deploy`.
 - Les ordonnances vont dans `storage/uploads/prescriptions` (ou `UPLOAD_DIR`). Elles ne sont servies qu'aux utilisateurs de l'entreprise, via `/api/files/prescriptions/<id>`.
 - Les anciennes ordonnances de `public/uploads/prescriptions` restent lisibles par la nouvelle route. Déplace-les dans `storage/uploads/prescriptions` pour qu'elles ne soient plus publiques.
 
+## Application Facturation : facturation automatique des abonnements
+
+Les abonnements clients génèrent une facture au début de chaque période. Depuis l'application, le bouton « Facturer les échéances » du tableau de bord le fait à la demande. Pour que ce soit automatique, définis `BILLING_CRON_SECRET` dans l'environnement et appelle la route une fois par jour (cron du serveur, par exemple à 6 h) :
+
+```bash
+curl -X POST -H "Authorization: Bearer $BILLING_CRON_SECRET" https://ton-domaine/api/billing/run
+```
+
+Seules les entreprises dont la licence est valide et qui ont l'application Facturation sont facturées.
+
 ## Docker
 
 Crée un fichier `.env` à côté de `docker-compose.yml` :

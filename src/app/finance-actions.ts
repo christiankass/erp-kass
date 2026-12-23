@@ -2,11 +2,11 @@
 
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import type { Prisma } from "@prisma/client"
 import { getActiveCompanyId } from "@/lib/session"
 import { generateReference } from "@/lib/reference"
-import { ACCOUNTS, getOrCreateAccount, nextSequenceNumber, paymentAccount } from "@/lib/accounting"
-import { invoiceTotals, lineAmounts, round2, PAYMENT_METHODS } from "@/lib/invoicing"
+import { ACCOUNTS, bookSale, getOrCreateAccount, issueDraftInvoice, paymentAccount } from "@/lib/accounting"
+import { invoiceTotals, round2, PAYMENT_METHODS } from "@/lib/invoicing"
+import { billingPeriod } from "@/lib/billing"
 
 // Licence expirée = actions bloquées côté serveur
 const getSessionCompanyId = getActiveCompanyId
@@ -98,6 +98,7 @@ function revalidateInvoices(id?: string) {
   revalidatePath('/finance/invoices')
   revalidatePath('/finance/dashboard')
   revalidatePath('/finance/journal')
+  revalidatePath('/billing', 'layout')
   if (id) revalidatePath(`/finance/invoices/${id}`)
 }
 
@@ -119,6 +120,7 @@ export async function getInvoiceById(id: string) {
     include: {
       customer: true,
       quotation: { select: { id: true, reference: true } },
+      subscription: { select: { id: true, reference: true } },
       lines: { include: { product: true } },
       payments: { orderBy: { date: 'asc' } }
     }
@@ -219,6 +221,16 @@ export async function deleteDraftInvoice(id: string): Promise<ActionResult> {
 
   await prisma.$transaction(async (tx) => {
     await tx.invoice.delete({ where: { id } })
+    // Brouillon d'abonnement supprimé : sa période, si c'est la dernière, redevient à facturer
+    if (invoice.subscriptionId && invoice.periodStart) {
+      const sub = await tx.subscription.findFirst({ where: { id: invoice.subscriptionId, companyId }, include: { plan: { select: { interval: true } } } })
+      if (sub && sub.cyclesDone > 0 && (sub.status === 'ACTIVE' || sub.status === 'ENDED')) {
+        const last = billingPeriod(sub.startDate, sub.plan.interval, sub.cyclesDone - 1)
+        if (last.start.getTime() === invoice.periodStart.getTime()) {
+          await tx.subscription.update({ where: { id: sub.id }, data: { cyclesDone: sub.cyclesDone - 1, nextBillingDate: last.start, status: 'ACTIVE' } })
+        }
+      }
+    }
     // Le devis d'origine redevient facturable
     if (invoice.quotationId) {
       await tx.quotation.updateMany({ where: { id: invoice.quotationId, companyId, status: 'INVOICED' }, data: { status: 'ACCEPTED' } })
@@ -229,60 +241,13 @@ export async function deleteDraftInvoice(id: string): Promise<ActionResult> {
   return { ok: true }
 }
 
-// Écriture de vente : 411 au débit (TTC), 701/706 (HT) et 4431 (TVA) au crédit
-async function bookSale(tx: Prisma.TransactionClient, companyId: string, invoiceId: string, reference: string, date: Date) {
-  const lines = await tx.invoiceLine.findMany({ where: { invoiceId }, include: { product: { select: { type: true } } } })
-  let goods = 0, services = 0, tax = 0
-  for (const line of lines) {
-    const a = lineAmounts(line)
-    if (line.product.type === 'SERVICE') services += a.subtotal
-    else goods += a.subtotal
-    tax += a.tax
-  }
-  goods = round2(goods); services = round2(services); tax = round2(tax)
-  const total = round2(goods + services + tax)
-  if (total <= 0) return
-
-  const entryLines: { accountId: string; debit: number; credit: number }[] = [
-    { accountId: await getOrCreateAccount(tx, companyId, ACCOUNTS.customers), debit: total, credit: 0 }
-  ]
-  if (goods > 0) entryLines.push({ accountId: await getOrCreateAccount(tx, companyId, ACCOUNTS.salesGoods), debit: 0, credit: goods })
-  if (services > 0) entryLines.push({ accountId: await getOrCreateAccount(tx, companyId, ACCOUNTS.salesServices), debit: 0, credit: services })
-  if (tax > 0) entryLines.push({ accountId: await getOrCreateAccount(tx, companyId, ACCOUNTS.vatCollected), debit: 0, credit: tax })
-
-  await tx.journalEntry.create({
-    data: {
-      reference,
-      description: `Facture ${reference}`,
-      date,
-      companyId,
-      lines: { create: entryLines }
-    }
-  })
-}
-
 // Validation : numéro définitif continu, statut « émise » et écriture de vente
 export async function issueInvoice(id: string): Promise<ActionResult> {
   const companyId = await getSessionCompanyId()
   if (!companyId) return { ok: false, error: "Non autorisé" }
 
   try {
-    await prisma.$transaction(async (tx) => {
-      const invoice = await tx.invoice.findFirst({ where: { id, companyId, status: 'DRAFT' }, include: { _count: { select: { lines: true } } } })
-      if (!invoice) throw new Error("Seul un brouillon peut être validé")
-      if (!invoice.customerId) throw new Error("La facture n'a pas de client")
-      if (invoice._count.lines === 0) throw new Error("La facture n'a aucune ligne")
-
-      const issuedAt = new Date()
-      const reference = await nextSequenceNumber(tx, companyId, 'FAC', issuedAt)
-      // Verrou : un seul appel peut valider ce brouillon
-      const claimed = await tx.invoice.updateMany({
-        where: { id, companyId, status: 'DRAFT' },
-        data: { status: 'SENT', reference, issuedAt }
-      })
-      if (claimed.count === 0) throw new Error("Seul un brouillon peut être validé")
-      await bookSale(tx, companyId, id, reference, issuedAt)
-    })
+    await prisma.$transaction(tx => issueDraftInvoice(tx, companyId, id))
   } catch (e) {
     return { ok: false, error: (e as Error).message || "Erreur lors de la validation" }
   }
