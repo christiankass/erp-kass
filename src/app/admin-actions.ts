@@ -72,6 +72,7 @@ export async function getCompanyDetails(id: string) {
           email: true,
           phone: true,
           createdAt: true,
+          twoFactorEnabled: true,
           role: { select: { name: true } }
         },
         orderBy: { createdAt: 'asc' }
@@ -120,6 +121,28 @@ export async function resetCompanyUserPassword(companyId: string, userId: string
   })
 
   return { success: true, email: user.email, temporaryPassword }
+}
+
+/** Pour un utilisateur qui a perdu son téléphone et ses codes de secours. */
+export async function disableCompanyUserTwoFactor(companyId: string, userId: string) {
+  const session = await checkSuperAdmin()
+  const user = await getUserOfCompany(companyId, userId)
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { twoFactorEnabled: false, twoFactorSecret: null, twoFactorRecoveryCodes: [], twoFactorLastStep: null }
+  })
+
+  await prisma.auditLog.create({
+    data: {
+      action: "SUPERADMIN_DISABLE_2FA",
+      userId: session?.user?.id ?? null,
+      details: `Double authentification désactivée pour ${user.email} (entreprise ${companyId})`
+    }
+  })
+
+  revalidatePath(`/companies/${companyId}`)
+  return { success: true }
 }
 
 export async function updateCompanyUserEmail(companyId: string, userId: string, newEmail: string) {

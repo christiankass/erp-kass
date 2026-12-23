@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import toast from "react-hot-toast"
-import { KeyRound, Mail, Copy, Pencil, X, Check } from "lucide-react"
-import { resetCompanyUserPassword, updateCompanyUserEmail } from "@/app/admin-actions"
+import { KeyRound, Mail, Copy, Pencil, X, Check, ShieldCheck, ShieldOff } from "lucide-react"
+import { resetCompanyUserPassword, updateCompanyUserEmail, disableCompanyUserTwoFactor } from "@/app/admin-actions"
 import type { getCompanyDetails } from "@/app/admin-actions"
 
 type CompanyDetails = NonNullable<Awaited<ReturnType<typeof getCompanyDetails>>>
@@ -15,6 +15,7 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
   const [draftEmail, setDraftEmail] = useState(user.email)
   const [busy, setBusy] = useState(false)
   const [tempPassword, setTempPassword] = useState<string | null>(null)
+  const [twoFactor, setTwoFactor] = useState(user.twoFactorEnabled)
 
   const isAdmin = user.role?.name === "ADMIN"
 
@@ -27,6 +28,20 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
       toast.success("Mot de passe réinitialisé")
     } catch (e) {
       toast.error((e as Error).message || "Erreur lors de la réinitialisation")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleDisable2fa = async () => {
+    if (!confirm(`Désactiver la double authentification de ${email} ?\nÀ utiliser seulement si l'utilisateur a perdu son téléphone et ses codes de secours.`)) return
+    setBusy(true)
+    try {
+      await disableCompanyUserTwoFactor(companyId, user.id)
+      setTwoFactor(false)
+      toast.success("Double authentification désactivée")
+    } catch (e) {
+      toast.error((e as Error).message || "Erreur")
     } finally {
       setBusy(false)
     }
@@ -62,6 +77,15 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
           <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             {user.name}
             <span className={`badge ${isAdmin ? 'badge-info' : 'badge-success'}`}>{user.role?.name || "—"}</span>
+            {twoFactor ? (
+              <span className="badge badge-success" title="Double authentification activée" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                <ShieldCheck size={12} /> 2FA
+              </span>
+            ) : (
+              <span className="badge" title="Double authentification non activée" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', background: '#f1f5f9', color: '#64748b' }}>
+                <ShieldOff size={12} /> Sans 2FA
+              </span>
+            )}
           </div>
 
           {editing ? (
@@ -95,10 +119,18 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
           )}
         </div>
 
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={handleReset} style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-          <KeyRound size={16} />
-          Réinitialiser le mot de passe
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {twoFactor && (
+            <button type="button" className="btn btn-danger" disabled={busy} onClick={handleDisable2fa} style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+              <ShieldOff size={16} />
+              Désactiver la 2FA
+            </button>
+          )}
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={handleReset} style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <KeyRound size={16} />
+            Réinitialiser le mot de passe
+          </button>
+        </div>
       </div>
 
       {tempPassword && (
