@@ -16,6 +16,7 @@ type InvoiceFormProps = {
   products: Product[]
   currency: string
   defaultTaxRate: number
+  basePath?: string
   invoiceId?: string
   initial?: {
     customerId: string
@@ -32,7 +33,7 @@ const defaultDueDate = () => {
   return d.toISOString().slice(0, 10)
 }
 
-export default function InvoiceForm({ customers, products, currency, defaultTaxRate, invoiceId, initial }: InvoiceFormProps) {
+export default function InvoiceForm({ customers, products, currency, defaultTaxRate, basePath = '/finance/invoices', invoiceId, initial }: InvoiceFormProps) {
   const router = useRouter()
   const [customerId, setCustomerId] = useState(initial?.customerId || "")
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? defaultDueDate())
@@ -83,7 +84,7 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
       return
     }
     toast.success('Brouillon enregistré')
-    router.push(`/finance/invoices/${result.id}`)
+    router.push(`${basePath}/${result.id}`)
     router.refresh()
   }
 

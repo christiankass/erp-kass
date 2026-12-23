@@ -12,7 +12,8 @@ import {
   Pill, 
   Store, 
   Package, 
-  UserCircle 
+  UserCircle,
+  ReceiptText
 } from "lucide-react"
 
 export const dynamic = "force-dynamic"
@@ -73,6 +74,15 @@ export default async function AppHub() {
       href: "/finance/dashboard",
       color: "#fff1f2",
       borderColor: "#fecdd3"
+    },
+    {
+      id: "BILLING",
+      title: dict.sidebar.billingApp,
+      description: "Gérez vos abonnements clients et vos factures récurrentes.",
+      icon: <ReceiptText size={32} style={{ color: '#0d9488' }}/>,
+      href: "/billing/dashboard",
+      color: "#f0fdfa",
+      borderColor: "#99f6e4"
     },
     {
       id: "HR",

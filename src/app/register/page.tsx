@@ -22,6 +22,7 @@ export default function RegisterPage() {
     { id: "INVENTORY", label: dict.sidebar.inventoryApp },
     { id: "SALES", label: dict.sidebar.salesApp },
     { id: "FINANCE", label: dict.sidebar.financeApp },
+    { id: "BILLING", label: dict.sidebar.billingApp },
     { id: "HR", label: dict.sidebar.hrApp },
     { id: "OPS", label: dict.sidebar.opsApp },
   ]

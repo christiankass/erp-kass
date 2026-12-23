@@ -1634,6 +1634,12 @@ export default function LandingPage() {
               </article>
 
               <article className="feature-card">
+                <div className="icon">🧾</div>
+                <h3>Facturation & Abonnements</h3>
+                <p>Abonnements clients, factures récurrentes générées à chaque échéance, relances et suivi des impayés.</p>
+              </article>
+
+              <article className="feature-card">
                 <div className="icon">📦</div>
                 <h3>Stocks & Entrepôts</h3>
                 <p>Suivi des mouvements, inventaires, alertes de rupture, lots et gestion multi-entrepôts.</p>

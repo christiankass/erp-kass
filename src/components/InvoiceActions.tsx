@@ -12,11 +12,12 @@ type Props = {
   status: string
   balance: number
   currency: string
+  basePath?: string
 }
 
 type Result = { ok: true; id?: string } | { ok: false; error: string }
 
-export default function InvoiceActions({ invoiceId, status, balance, currency }: Props) {
+export default function InvoiceActions({ invoiceId, status, balance, currency, basePath = '/finance/invoices' }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [amount, setAmount] = useState(balance)
@@ -47,10 +48,10 @@ export default function InvoiceActions({ invoiceId, status, balance, currency }:
                 run(() => issueInvoice(invoiceId), 'Facture validée')}>
               ✓ Valider la facture
             </button>
-            <Link href={`/finance/invoices/${invoiceId}/edit`} className="btn">Modifier</Link>
+            <Link href={`${basePath}/${invoiceId}/edit`} className="btn">Modifier</Link>
             <button className="btn" disabled={busy} style={{ background: '#fee2e2', color: '#991b1b' }}
               onClick={() => confirm('Supprimer ce brouillon ?') &&
-                run(() => deleteDraftInvoice(invoiceId), 'Brouillon supprimé', () => { router.push('/finance/invoices'); router.refresh() })}>
+                run(() => deleteDraftInvoice(invoiceId), 'Brouillon supprimé', () => { router.push(basePath); router.refresh() })}>
               Supprimer le brouillon
             </button>
           </>
