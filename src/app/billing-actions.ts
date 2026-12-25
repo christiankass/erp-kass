@@ -42,7 +42,7 @@ export async function getPlans() {
   if (!companyId) return []
   return prisma.subscriptionPlan.findMany({
     where: { companyId },
-    include: { _count: { select: { subscriptions: { where: { status: "ACTIVE" } } } } },
+    include: { subscriptions: { select: { status: true } } },
     orderBy: [{ active: "desc" }, { name: "asc" }],
   })
 }
@@ -109,24 +109,16 @@ export async function createPlan(formData: FormData): Promise<ActionResult> {
   const companyId = await getActiveCompanyId()
   if (!companyId) return { ok: false, error: "Non autorisé" }
 
-  const name = text(formData.get("name"))
-  const description = text(formData.get("description")) || null
-  const price = num(formData.get("price"))
-  const taxRate = num(formData.get("taxRate"))
-  const interval = text(formData.get("interval"))
-  if (!name) return { ok: false, error: "Le nom de la formule est obligatoire" }
-  if (!Number.isFinite(price) || price < 0) return { ok: false, error: "Prix invalide" }
-  if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) return { ok: false, error: "Taux de TVA invalide" }
-  if (!BILLING_INTERVALS[interval]) return { ok: false, error: "Périodicité invalide" }
+  const parsed = readPlanForm(formData)
+  if ("error" in parsed) return { ok: false, error: parsed.error }
+  const data = parsed.data
 
   // Chaque formule est facturée comme un service (compte 706)
   const plan = await prisma.$transaction(async (tx) => {
     const product = await tx.product.create({
-      data: { name: `Abonnement ${name}`, type: "SERVICE", price: round2(price), companyId },
+      data: { name: `Abonnement ${data.name}`, type: "SERVICE", price: data.price, companyId },
     })
-    return tx.subscriptionPlan.create({
-      data: { name, description, price: round2(price), taxRate: round2(taxRate), interval, productId: product.id, companyId },
-    })
+    return tx.subscriptionPlan.create({ data: { ...data, productId: product.id, companyId } })
   })
   revalidateBilling()
   return { ok: true, id: plan.id }
@@ -137,6 +129,83 @@ export async function setPlanActive(id: string, active: boolean): Promise<Action
   if (!companyId) return { ok: false, error: "Non autorisé" }
   const res = await prisma.subscriptionPlan.updateMany({ where: { id, companyId }, data: { active } })
   if (res.count === 0) return { ok: false, error: "Formule introuvable" }
+  revalidateBilling()
+  return { ok: true }
+}
+
+// Champs communs à la création et à la modification d'une formule
+function readPlanForm(formData: FormData): { error: string } | { data: { name: string; description: string | null; price: number; taxRate: number; interval: string } } {
+  const name = text(formData.get("name"))
+  const description = text(formData.get("description")) || null
+  const price = num(formData.get("price"))
+  const taxRate = num(formData.get("taxRate"))
+  const interval = text(formData.get("interval"))
+  if (!name) return { error: "Le nom de la formule est obligatoire" }
+  if (!Number.isFinite(price) || price < 0) return { error: "Prix invalide" }
+  if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) return { error: "Taux de TVA invalide" }
+  if (!BILLING_INTERVALS[interval]) return { error: "Périodicité invalide" }
+  return { data: { name, description, price: round2(price), taxRate: round2(taxRate), interval } }
+}
+
+/**
+ * Modifie une formule. Les abonnements existants gardent leur prix et leur TVA
+ * (copiés à la souscription) : seuls les nouveaux abonnements prennent les nouvelles valeurs.
+ * La périodicité ne change plus dès qu'un abonnement utilise la formule, car elle sert
+ * à calculer les périodes déjà facturées.
+ */
+export async function updatePlan(id: string, formData: FormData): Promise<ActionResult> {
+  const companyId = await getActiveCompanyId()
+  if (!companyId) return { ok: false, error: "Non autorisé" }
+  const parsed = readPlanForm(formData)
+  if ("error" in parsed) return { ok: false, error: parsed.error }
+  const data = parsed.data
+
+  const plan = await prisma.subscriptionPlan.findFirst({
+    where: { id, companyId },
+    include: { _count: { select: { subscriptions: true } } },
+  })
+  if (!plan) return { ok: false, error: "Formule introuvable" }
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { taxEnabled: true } })
+  if (company?.taxEnabled === false) data.taxRate = 0
+  if (data.interval !== plan.interval && plan._count.subscriptions > 0) {
+    return { ok: false, error: "La périodicité ne peut pas changer : des abonnements utilisent déjà cette formule. Créez plutôt une nouvelle formule." }
+  }
+
+  await prisma.$transaction([
+    prisma.subscriptionPlan.update({ where: { id }, data }),
+    prisma.product.update({ where: { id: plan.productId }, data: { name: `Abonnement ${data.name}`, price: data.price } }),
+  ])
+  revalidateBilling()
+  return { ok: true }
+}
+
+/**
+ * Supprime une formule qui n'a jamais servi. Une formule liée à des abonnements
+ * (même terminés) est conservée pour ne pas casser leur historique : il faut l'archiver.
+ */
+export async function deletePlan(id: string): Promise<ActionResult> {
+  const companyId = await getActiveCompanyId()
+  if (!companyId) return { ok: false, error: "Non autorisé" }
+  const plan = await prisma.subscriptionPlan.findFirst({
+    where: { id, companyId },
+    include: { _count: { select: { subscriptions: true } } },
+  })
+  if (!plan) return { ok: false, error: "Formule introuvable" }
+  if (plan._count.subscriptions > 0) {
+    return { ok: false, error: "Cette formule est utilisée par des abonnements : archivez-la pour la retirer de la vente." }
+  }
+
+  // Le service créé avec la formule est supprimé aussi s'il n'apparaît sur aucun document
+  const product = await prisma.product.findUnique({
+    where: { id: plan.productId },
+    include: { _count: { select: { quoteLines: true, invoiceLines: true, purchaseOrderLines: true, inventoryTransactions: true, stocks: true, subscriptionPlans: true } } },
+  })
+  const productUnused = product && Object.entries(product._count).every(([key, n]) => (key === "subscriptionPlans" ? n <= 1 : n === 0))
+
+  await prisma.$transaction(async (tx) => {
+    await tx.subscriptionPlan.delete({ where: { id } })
+    if (productUnused) await tx.product.delete({ where: { id: plan.productId } })
+  })
   revalidateBilling()
   return { ok: true }
 }
