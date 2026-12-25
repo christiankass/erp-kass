@@ -89,7 +89,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
         id: result.invoiceId ?? "", 
         ref: result.reference ?? "",
         total: result.total ?? 0,
-        date: new Date(result.createdAt ?? Date.now()).toLocaleString('fr-FR'),
+        date: (result.createdAt ? new Date(result.createdAt) : new Date()).toLocaleString('fr-FR'),
         lines: itemsToSave
       })
       

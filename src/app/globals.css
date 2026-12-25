@@ -7,12 +7,12 @@
  *   (bg-primary, text-muted, border-line, rounded-card, shadow-card, w-sidebar…).
  * - Les éléments d'interface réutilisables sont des composants React dans
  *   src/components/ui (Button, Card, Badge, Input, Table, PageHeader…).
- * - src/styles/legacy.css contient les anciennes classes maison (.card, .btn,
- *   .form-input…) réécrites avec les jetons du thème, le temps de convertir
- *   tous les écrans. Il sera supprimé à la fin de la conversion.
+ * - Les documents imprimables (facture, devis, bulletin) utilisent
+ *   src/components/documents, les pages publiques src/components/public.
+ * - Pas de CSS maison ni de style={{…}} : seulement pour une valeur calculée
+ *   à l'exécution (couleur d'un indicateur, rotation suivant la souris…).
  */
 @import "tailwindcss";
-@import "../styles/legacy.css";
 
 @theme {
   /* Polices */

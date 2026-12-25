@@ -87,8 +87,7 @@ export default function LayoutWrapper({
           </button>
         )}
         {topbar}
-        {/* « erp-content » : repère des règles de rattrapage mobile de src/styles/legacy.css (supprimé en fin de conversion) */}
-        <main className="erp-content flex-1 overflow-y-auto p-4 md:p-6 lg:p-10 print:overflow-visible print:p-0">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-10 print:overflow-visible print:p-0">
           {children}
         </main>
       </div>
