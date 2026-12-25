@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react"
 import { Search, ShoppingCart, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, CheckCircle } from "lucide-react"
 import toast from "react-hot-toast"
+import { formatMoney } from "@/lib/invoicing"
 import { Button, Input } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
@@ -22,7 +23,7 @@ type CartItem = Product & { quantity: number }
 export type CheckoutItem = { productId: string, quantity: number, unitPrice: number, name: string }
 export type CheckoutResult = { success: boolean, message?: string, invoiceId?: string, reference?: string, total?: number, createdAt?: string }
 
-export default function PosInterface({ products, onCheckout }: { products: Product[], onCheckout: (cart: CheckoutItem[], paymentMethod: string) => Promise<CheckoutResult> }) {
+export default function PosInterface({ products, currency, onCheckout }: { products: Product[], currency: string, onCheckout: (cart: CheckoutItem[], paymentMethod: string) => Promise<CheckoutResult> }) {
   const [search, setSearch] = useState("")
   const [cart, setCart] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(false)
@@ -150,9 +151,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
     }, 250);
   }
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount)
-  }
+  const formatCurrency = (amount: number) => formatMoney(amount, currency)
 
   const payments = [
     { method: 'CASH', label: 'ESPÈCES', Icon: Banknote },

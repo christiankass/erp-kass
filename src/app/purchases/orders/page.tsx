@@ -1,6 +1,8 @@
 import { getSuppliers, getPurchaseOrders, updatePurchaseOrderStatus } from "@/app/purchases-actions"
 import Link from "next/link"
 import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, SplitLayout, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 const statusMap: Record<string, { label: string; badge: BadgeTone }> = {
   DRAFT:    { label: 'Brouillon', badge: 'warning' },
@@ -9,6 +11,7 @@ const statusMap: Record<string, { label: string; badge: BadgeTone }> = {
 }
 
 export default async function PurchaseOrdersPage() {
+  const currency = await getCompanyCurrency()
   const orders = await getPurchaseOrders()
   const suppliers = await getSuppliers()
 
@@ -74,7 +77,7 @@ export default async function PurchaseOrdersPage() {
                   <Tr key={order.id}>
                     <Td className="font-semibold whitespace-nowrap">{order.reference}</Td>
                     <Td>{order.supplier.name}</Td>
-                    <Td className="whitespace-nowrap">{order.total.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                    <Td className="whitespace-nowrap">{formatMoney(order.total, currency)}</Td>
                     <Td><Badge tone={s.badge}>{s.label}</Badge></Td>
                     <Td className="text-[0.85rem] whitespace-nowrap text-muted">{new Date(order.createdAt).toLocaleDateString('fr-FR')}</Td>
                     <Td>

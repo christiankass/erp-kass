@@ -66,11 +66,13 @@ export function taxBreakdown(lines: TaxedLine[]) {
   return [...byRate.entries()].sort((a, b) => a[0] - b[0]).map(([rate, v]) => ({ rate, ...v }))
 }
 
-export function formatMoney(amount: number, currency = "CDF") {
+// decimals : nombre maximal de décimales (0 pour les chiffres arrondis des tableaux de bord)
+export function formatMoney(amount: number, currency = "CDF", decimals?: number) {
+  const digits = decimals === undefined ? {} : { minimumFractionDigits: 0, maximumFractionDigits: decimals }
   try {
-    return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(amount)
+    return new Intl.NumberFormat("fr-FR", { style: "currency", currency, ...digits }).format(amount)
   } catch {
-    return `${amount.toLocaleString("fr-FR")} ${currency}`
+    return `${amount.toLocaleString("fr-FR", digits)} ${currency}`
   }
 }
 

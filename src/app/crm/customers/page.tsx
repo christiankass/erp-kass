@@ -1,8 +1,11 @@
 import { getCustomers } from "@/app/sales-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import { ButtonLink, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function CustomersPage() {
+  const currency = await getCompanyCurrency()
   const customers = await getCustomers()
   const { dict } = await getDictionary()
 
@@ -30,7 +33,7 @@ export default async function CustomersPage() {
                 <Td className="font-medium">{customer.name}</Td>
                 <Td>{customer.email || '-'}</Td>
                 <Td className="whitespace-nowrap">{customer.phone || '-'}</Td>
-                <Td className="whitespace-nowrap">{customer.creditLimit.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                <Td className="whitespace-nowrap">{formatMoney(customer.creditLimit, currency)}</Td>
                 <Td>
                   <ButtonLink href={`/crm/customers/${customer.id}`} variant="secondary" size="sm">{dict.crm.btnView}</ButtonLink>
                 </Td>

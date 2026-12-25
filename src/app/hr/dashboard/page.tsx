@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { Badge } from "@/components/ui"
 import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow, formatCurrency } from "@/components/dashboard/StatCard"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export const dynamic = "force-dynamic"
 
@@ -11,6 +12,7 @@ export default async function HrDashboard() {
   const session = await getServerSession(authOptions)
   const companyId = session?.user?.companyId
   if (!companyId) redirect("/login")
+  const currency = await getCompanyCurrency()
 
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -40,7 +42,7 @@ export default async function HrDashboard() {
         <StatCard title="Employés" value={employeesCount} color="#06b6d4" />
         <StatCard title="Présents aujourd'hui" value={presentToday} sub={absentToday > 0 ? `(${absentToday} absent${absentToday > 1 ? "s" : ""})` : undefined} color="#10b981" />
         <StatCard title="En congé aujourd'hui" value={onLeaveToday} color="#f59e0b" />
-        <StatCard title="Masse salariale (base)" value={formatCurrency(payroll._sum.baseSalary || 0)} color="#8b5cf6" />
+        <StatCard title="Masse salariale (base)" value={formatCurrency(payroll._sum.baseSalary || 0, currency)} color="#8b5cf6" />
       </StatGrid>
 
       <PanelGrid>
@@ -59,7 +61,7 @@ export default async function HrDashboard() {
           <ListRow
             primary={`${pendingAdvances._count} demande${pendingAdvances._count > 1 ? "s" : ""} en attente`}
             secondary="À valider dans « Avances Salaires »"
-            right={<span className="font-bold whitespace-nowrap">{formatCurrency(pendingAdvances._sum.amount || 0)}</span>}
+            right={<span className="font-bold whitespace-nowrap">{formatCurrency(pendingAdvances._sum.amount || 0, currency)}</span>}
           />
         </ListCard>
       </PanelGrid>

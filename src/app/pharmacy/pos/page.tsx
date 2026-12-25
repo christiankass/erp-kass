@@ -1,9 +1,11 @@
 import { PageHeader } from "@/components/ui"
 import { getPosProducts, processPosSale } from "@/app/pos-actions"
 import PosInterface from "@/components/pos/PosInterface"
+import { getCompanyCurrency } from "@/lib/company-currency"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
 export default async function PosPage() {
+  const currency = await getCompanyCurrency()
   const allProducts = await getPosProducts()
   // Pharmacy uses MEDICINE type (or anything if they sell accessories, but let's just use all available)
   const products = allProducts.filter(p => p.type === 'MEDICINE' || p.type === 'GOODS')
@@ -23,7 +25,7 @@ export default async function PosPage() {
     <div className="lg:px-4">
       <PageHeader className="mb-0 md:mb-0" title={dict.pharmacy.posTitle} subtitle={dict.pharmacy.posSubtitle} />
 
-      <PosInterface products={products} onCheckout={handleCheckout} />
+      <PosInterface products={products} currency={currency} onCheckout={handleCheckout} />
     </div>
   )
 }

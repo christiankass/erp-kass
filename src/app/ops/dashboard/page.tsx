@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow, formatCurrency } from "@/components/dashboard/StatCard"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export const dynamic = "force-dynamic"
 
@@ -16,6 +17,7 @@ export default async function OpsDashboard() {
   const session = await getServerSession(authOptions)
   const companyId = session?.user?.companyId
   if (!companyId) redirect("/login")
+  const currency = await getCompanyCurrency()
 
   const [activeProjects, tasksTodo, tasksInProgress, tasksDone, assets, projects] = await Promise.all([
     prisma.project.count({ where: { companyId, status: "ACTIVE" } }),
@@ -39,7 +41,7 @@ export default async function OpsDashboard() {
         <StatCard title="Projets actifs" value={activeProjects} color="#6366f1" />
         <StatCard title="Tâches à faire" value={tasksTodo} color="#f59e0b" />
         <StatCard title="Tâches en cours" value={tasksInProgress} sub={`(${tasksDone} terminées)`} color="#3b82f6" />
-        <StatCard title="Matériel" value={assets._count} sub={`(${formatCurrency(assets._sum.value || 0)})`} color="#10b981" />
+        <StatCard title="Matériel" value={assets._count} sub={`(${formatCurrency(assets._sum.value || 0, currency)})`} color="#10b981" />
       </StatGrid>
 
       <PanelGrid>

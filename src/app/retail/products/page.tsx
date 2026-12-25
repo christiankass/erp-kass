@@ -2,8 +2,11 @@ import { Badge, Button, Card, Field, Input, PageHeader, Select, SplitLayout, Tab
 import { cn } from "@/lib/cn"
 import { getRetailProducts, createRetailProduct } from "@/app/retail-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function ProductsPage() {
+  const currency = await getCompanyCurrency()
   const products = await getRetailProducts()
   const { dict } = await getDictionary()
 
@@ -29,7 +32,7 @@ export default async function ProductsPage() {
                   <option value="SERVICE">{dict.retail.typeService}</option>
                 </Select>
               </Field>
-              <Field label={dict.retail.formPrice} htmlFor="rp-price">
+              <Field label={`${dict.retail.formPrice} (${currency})`} htmlFor="rp-price">
                 <Input id="rp-price" type="number" step="0.01" name="price" required />
               </Field>
               <Field label={dict.retail.formMinStock} htmlFor="rp-min">
@@ -62,7 +65,7 @@ export default async function ProductsPage() {
                       {product.type === 'SERVICE' ? dict.retail.typeService : dict.retail.typeArticle}
                     </Badge>
                   </Td>
-                  <Td className="whitespace-nowrap">{product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                  <Td className="whitespace-nowrap">{formatMoney(product.price, currency)}</Td>
                   <Td>
                     {product.type === 'SERVICE' ? (
                       <span className="text-muted">—</span>

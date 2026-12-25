@@ -276,7 +276,7 @@ export const fr = {
     formRef: "Référence (Code Barre / SKU)",
     formType: "Type",
     formMaterial: "Article Matériel",
-    formPrice: "Prix de vente (€)",
+    formPrice: "Prix de vente",
     formMinStock: "Seuil d'alerte stock (Min)",
     btnAdd: "Ajouter au catalogue",
     stocksTitle: "État des Stocks (Boutique)",
@@ -369,7 +369,7 @@ export const fr = {
     phDosage: "Ex: 500mg, 1g",
     formManufacturer: "Fabricant / Laboratoire",
     phManufacturer: "Ex: Sanofi",
-    formPrice: "Prix de vente (€)",
+    formPrice: "Prix de vente",
     formMinStockAlert: "Alerte Stock Minimum",
     btnAddMedication: "Ajouter le médicament",
     stocksTitle: "État des Stocks",
@@ -569,7 +569,7 @@ export const fr = {
     phNameModel: "Ex: MacBook Pro 16",
     formCategory: "Catégorie",
     phCategory: "Informatique, Mobilier...",
-    formPurchaseValueRequired: "Valeur d'achat (€) *",
+    formPurchaseValueRequired: "Valeur d'achat",
     phPurchaseValue: "0.00",
     btnSaveAsset: "Enregistrer l'équipement"
   }

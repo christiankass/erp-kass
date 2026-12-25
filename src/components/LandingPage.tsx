@@ -22,7 +22,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     const events = [
-      { title: "Nouvelle facture payée", desc: "TechCorp a réglé 1 200€", time: "À l'instant" },
+      { title: "Nouvelle facture payée", desc: "TechCorp a réglé 1 200 000 FC", time: "À l'instant" },
       { title: "Alerte de Stock", desc: "Produit A réapprovisionné", time: "Il y a 2 min" },
       { title: "Nouveau devis signé", desc: "Devis #DEV-2024 validé", time: "Il y a 5 min" },
       { title: "Nouveau client", desc: "Pharmacie Plus s'est inscrite", time: "Il y a 10 min" }

@@ -2,8 +2,11 @@ import { Avatar, Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Selec
 import Link from "next/link"
 import { getEmployees, createEmployee, deleteEmployee } from "@/app/hr-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function EmployeesPage() {
+  const currency = await getCompanyCurrency()
   const employees = await getEmployees()
   const { dict } = await getDictionary()
 
@@ -48,7 +51,7 @@ export default async function EmployeesPage() {
               <Field label={dict.hr.monthlySalary} htmlFor="emp-salary">
                 <div className="flex items-center gap-2">
                   <Input id="emp-salary" type="number" name="baseSalary" placeholder="2500" min="0" step="100" className="flex-1" />
-                  <span className="font-semibold text-muted">€</span>
+                  <span className="font-semibold text-muted">{currency}</span>
                 </div>
               </Field>
               <Button type="submit" className="w-full">{dict.hr.btnSaveEmployee}</Button>
@@ -86,7 +89,7 @@ export default async function EmployeesPage() {
                     <Badge tone={e.contractType === 'CDI' ? 'success' : 'warning'}>{e.contractType || 'CDI'}</Badge>
                   </Td>
                   <Td className="font-medium whitespace-nowrap">
-                    {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(e.baseSalary || 0)}
+                    {formatMoney(e.baseSalary || 0, currency, 0)}
                   </Td>
                   <Td>
                     <div className="flex items-center gap-3 text-[0.85rem] font-semibold">
