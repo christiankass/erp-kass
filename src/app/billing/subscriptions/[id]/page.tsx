@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { billSubscriptionNow, cancelSubscription, getBillingSettings, getSubscriptionById, pauseSubscription, resumeSubscription } from "@/app/billing-actions"
 import ActionButton from "@/components/billing/ActionButton"
+import DeleteSubscriptionButton from "@/components/billing/DeleteSubscriptionButton"
 import { BILLING_INTERVALS, SUBSCRIPTION_STATUSES, billingPeriod, formatDay } from "@/lib/billing"
 import { INVOICE_STATUSES, formatMoney, invoiceTotals, round2 } from "@/lib/invoicing"
 import { Badge, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
@@ -63,6 +64,14 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
               Résilier
             </ActionButton>
           )}
+          <DeleteSubscriptionButton
+            subscriptionId={sub.id}
+            reference={sub.reference}
+            customerName={sub.customer.name}
+            invoiceCount={sub.invoices.length}
+            ongoing={sub.status === "ACTIVE" || sub.status === "PAUSED"}
+            redirectTo="/billing/subscriptions"
+          />
         </>}
       />
 
