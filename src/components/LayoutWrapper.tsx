@@ -48,13 +48,13 @@ export default function LayoutWrapper({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-canvas">
+    <div className="flex h-screen overflow-hidden bg-canvas print:block print:h-auto print:overflow-visible print:bg-white">
       {sidebar && (
         <div
           className={cn(
             // Ordinateur : barre latérale fixe. Téléphone et tablette : tiroir qui glisse depuis la gauche.
             "fixed inset-y-0 left-0 z-[1100] w-[min(var(--spacing-sidebar),85vw)] -translate-x-full transition-transform duration-250 ease-out",
-            "lg:static lg:z-10 lg:w-sidebar lg:translate-x-0 lg:transition-none",
+            "lg:static lg:z-10 lg:w-sidebar lg:translate-x-0 lg:transition-none print:hidden",
             menuOpen && "translate-x-0 shadow-[8px_0_30px_rgb(15_23_42/0.25)]",
           )}
         >
@@ -64,19 +64,19 @@ export default function LayoutWrapper({
       {sidebar && (
         <div
           className={cn(
-            "fixed inset-0 z-[1050] bg-slate-900/45 transition-opacity duration-250 lg:hidden",
+            "fixed inset-0 z-[1050] bg-slate-900/45 transition-opacity duration-250 lg:hidden print:hidden",
             menuOpen ? "opacity-100" : "pointer-events-none opacity-0",
           )}
           onClick={() => setMenuOpen(false)}
           aria-hidden="true"
         />
       )}
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
         {sidebar && (
           <button
             type="button"
             className={cn(
-              "absolute top-[calc((var(--spacing-topbar)-44px)/2)] left-2 z-[6] flex size-11 cursor-pointer items-center justify-center rounded-control text-ink active:bg-slate-100 lg:hidden",
+              "absolute top-[calc((var(--spacing-topbar)-44px)/2)] left-2 z-[6] flex size-11 cursor-pointer items-center justify-center rounded-control text-ink active:bg-slate-100 lg:hidden print:hidden",
               menuOpen && "fixed left-[calc(min(var(--spacing-sidebar),85vw)+0.5rem)] z-[1101] text-white active:bg-white/10",
             )}
             onClick={() => setMenuOpen(!menuOpen)}
@@ -88,7 +88,7 @@ export default function LayoutWrapper({
         )}
         {topbar}
         {/* « erp-content » : repère des règles de rattrapage mobile de src/styles/legacy.css (supprimé en fin de conversion) */}
-        <main className="erp-content flex-1 overflow-y-auto p-4 md:p-6 lg:p-10">
+        <main className="erp-content flex-1 overflow-y-auto p-4 md:p-6 lg:p-10 print:overflow-visible print:p-0">
           {children}
         </main>
       </div>

@@ -1,9 +1,12 @@
 "use client"
 
+import { Printer } from "lucide-react"
+import { Button } from "@/components/ui"
+
 export default function PrintButton() {
   return (
-    <button onClick={() => window.print()} className="btn btn-primary no-print" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-      🖨️ Imprimer / PDF
-    </button>
+    <Button onClick={() => window.print()} className="print:hidden">
+      <Printer size={16} /> Imprimer / PDF
+    </Button>
   )
 }

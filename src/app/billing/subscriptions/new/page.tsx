@@ -1,11 +1,10 @@
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
 import { prisma } from "@/lib/db"
 import { getActiveCompanyId } from "@/lib/session"
 import { createSubscription } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
 import { BILLING_INTERVALS, today } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
+import { ButtonLink, Card, Checkbox, Field, Input, PageHeader, Select, Textarea } from "@/components/ui"
 
 export default async function NewSubscriptionPage({ searchParams }: { searchParams: Promise<{ customerId?: string }> }) {
   const { customerId } = await searchParams
@@ -19,74 +18,63 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
 
   return (
     <div>
-      <div className="page-header" style={{ marginBottom: "1.5rem" }}>
-        <div>
-          <Link href="/billing/subscriptions" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "var(--text-secondary)", textDecoration: "none", marginBottom: "0.5rem", fontSize: "0.9rem", fontWeight: 500 }}>
-            <ArrowLeft size={16} /> Retour aux abonnements
-          </Link>
-          <h1 className="page-title">Nouvel abonnement</h1>
-          <p style={{ color: "var(--text-secondary)" }}>Si la date de début est aujourd&apos;hui ou passée, la première facture est générée tout de suite.</p>
-        </div>
-      </div>
+      <PageHeader
+        back={{ href: "/billing/subscriptions", label: "Retour aux abonnements" }}
+        title="Nouvel abonnement"
+        subtitle="Si la date de début est aujourd'hui ou passée, la première facture est générée tout de suite."
+        className="md:mb-6"
+      />
 
       {plans.length === 0 || customers.length === 0 ? (
-        <div className="card">
-          <p style={{ marginBottom: "1rem" }}>Pour créer un abonnement, il faut au moins un client et une formule en vente.</p>
-          <div style={{ display: "flex", gap: "0.75rem" }}>
-            {customers.length === 0 && <Link href="/billing/customers" className="btn btn-primary">Ajouter un client</Link>}
-            {plans.length === 0 && <Link href="/billing/plans" className="btn btn-primary">Créer une formule</Link>}
+        <Card>
+          <p className="mb-4">Pour créer un abonnement, il faut au moins un client et une formule en vente.</p>
+          <div className="flex flex-wrap gap-3">
+            {customers.length === 0 && <ButtonLink href="/billing/customers">Ajouter un client</ButtonLink>}
+            {plans.length === 0 && <ButtonLink href="/billing/plans">Créer une formule</ButtonLink>}
           </div>
-        </div>
+        </Card>
       ) : (
-        <ActionForm action={createSubscription} success="Abonnement créé" submitLabel="Créer l'abonnement" redirectBase="/billing/subscriptions" style={{ maxWidth: "760px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem" }}>
-            <div className="form-group">
-              <label className="form-label">Client *</label>
-              <select name="customerId" className="form-select" required defaultValue={customers.some(c => c.id === customerId) ? customerId : ""}>
+        <ActionForm action={createSubscription} success="Abonnement créé" submitLabel="Créer l'abonnement" redirectBase="/billing/subscriptions" className="max-w-[760px]">
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <Field label="Client *" htmlFor="sub-customer">
+              <Select id="sub-customer" name="customerId" required defaultValue={customers.some(c => c.id === customerId) ? customerId : ""}>
                 <option value="" disabled>-- Sélectionner un client --</option>
                 {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label">Formule *</label>
-              <select name="planId" className="form-select" required defaultValue="">
+              </Select>
+            </Field>
+            <Field label="Formule *" htmlFor="sub-plan">
+              <Select id="sub-plan" name="planId" required defaultValue="">
                 <option value="" disabled>-- Sélectionner une formule --</option>
                 {plans.map(p => (
                   <option key={p.id} value={p.id}>{p.name} — {formatMoney(p.price, currency)} HT / {BILLING_INTERVALS[p.interval]?.label.toLowerCase()}</option>
                 ))}
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label">Quantité</label>
-              <input name="quantity" type="number" min="1" step="1" defaultValue={1} className="form-input" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Prix HT négocié ({currency})</label>
-              <input name="unitPrice" type="number" min="0" step="0.01" className="form-input" placeholder="Prix de la formule" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Date de début *</label>
-              <input name="startDate" type="date" required defaultValue={today().toISOString().slice(0, 10)} className="form-input" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Date de fin (facultatif)</label>
-              <input name="endDate" type="date" className="form-input" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Délai de paiement (jours)</label>
-              <input name="paymentTermDays" type="number" min="0" max="365" defaultValue={15} className="form-input" />
-            </div>
+              </Select>
+            </Field>
+            <Field label="Quantité" htmlFor="sub-qty">
+              <Input id="sub-qty" name="quantity" type="number" min="1" step="1" defaultValue={1} />
+            </Field>
+            <Field label={`Prix HT négocié (${currency})`} htmlFor="sub-price">
+              <Input id="sub-price" name="unitPrice" type="number" min="0" step="0.01" placeholder="Prix de la formule" />
+            </Field>
+            <Field label="Date de début *" htmlFor="sub-start">
+              <Input id="sub-start" name="startDate" type="date" required defaultValue={today().toISOString().slice(0, 10)} />
+            </Field>
+            <Field label="Date de fin (facultatif)" htmlFor="sub-end">
+              <Input id="sub-end" name="endDate" type="date" />
+            </Field>
+            <Field label="Délai de paiement (jours)" htmlFor="sub-term">
+              <Input id="sub-term" name="paymentTermDays" type="number" min="0" max="365" defaultValue={15} />
+            </Field>
           </div>
-          <div className="form-group">
-            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center", cursor: "pointer" }}>
-              <input name="autoIssue" type="checkbox" defaultChecked />
-              Valider automatiquement les factures (numéro définitif et écriture comptable). Décochez pour les relire en brouillon.
-            </label>
-          </div>
-          <div className="form-group">
-            <label className="form-label">Notes internes</label>
-            <textarea name="notes" className="form-input" rows={2} />
-          </div>
+          <Checkbox
+            name="autoIssue"
+            defaultChecked
+            className="mb-5 items-start"
+            label="Valider automatiquement les factures (numéro définitif et écriture comptable). Décochez pour les relire en brouillon."
+          />
+          <Field label="Notes internes" htmlFor="sub-notes">
+            <Textarea id="sub-notes" name="notes" rows={2} className="min-h-0" />
+          </Field>
         </ActionForm>
       )}
     </div>

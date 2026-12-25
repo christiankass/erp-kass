@@ -21,12 +21,12 @@ export const PAYMENT_METHODS: Record<string, string> = {
   MOBILE_MONEY: "Mobile Money",
 }
 
-export const INVOICE_STATUSES: Record<string, { label: string; badge: string }> = {
-  DRAFT: { label: "Brouillon", badge: "badge-warning" },
-  SENT: { label: "Émise", badge: "badge-info" },
-  PARTIALLY_PAID: { label: "Partiellement payée", badge: "badge-warning" },
-  PAID: { label: "Payée", badge: "badge-success" },
-  CANCELLED: { label: "Annulée", badge: "badge-danger" },
+export const INVOICE_STATUSES: Record<string, { label: string; tone: "success" | "info" | "warning" | "danger" }> = {
+  DRAFT: { label: "Brouillon", tone: "warning" },
+  SENT: { label: "Émise", tone: "info" },
+  PARTIALLY_PAID: { label: "Partiellement payée", tone: "warning" },
+  PAID: { label: "Payée", tone: "success" },
+  CANCELLED: { label: "Annulée", tone: "danger" },
 }
 
 // Arrondi au centime : évite les écarts de virgule flottante dans les totaux

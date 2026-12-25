@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { getActiveCompanyId } from "@/lib/session"
 import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow } from "@/components/dashboard/StatCard"
-import { ButtonLink, buttonClasses } from "@/components/ui"
+import { ButtonLink } from "@/components/ui"
 import ActionButton from "@/components/billing/ActionButton"
 import { runBillingNow } from "@/app/billing-actions"
 import { formatMoney, isOverdue, round2 } from "@/lib/invoicing"
@@ -51,7 +51,7 @@ export default async function BillingDashboard() {
         title="Tableau de bord Facturation"
         subtitle="Abonnements clients, factures récurrentes et encaissements"
         actions={<>
-          <ActionButton action={runBillingNow} success="Facturation effectuée" className={buttonClasses()}
+          <ActionButton action={runBillingNow} success="Facturation effectuée" variant="primary"
             confirmText={dueCount > 0 ? `Générer les factures des ${dueCount} abonnement(s) arrivé(s) à échéance ?` : undefined}>
             Facturer les échéances{dueCount > 0 ? ` (${dueCount})` : ""}
           </ActionButton>

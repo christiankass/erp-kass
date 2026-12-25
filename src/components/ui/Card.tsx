@@ -6,14 +6,14 @@ type CardProps = ComponentProps<"div"> & {
   flush?: boolean
 }
 
+/** Classes d'une carte, pour donner l'apparence d'une carte à un autre élément (ex. un formulaire). */
+export const cardClasses =
+  "rounded-card border border-line/80 bg-surface p-5 shadow-card transition-shadow duration-200 hover:shadow-card-hover md:p-7"
+
 export function Card({ className, flush, ...props }: CardProps) {
   return (
     <div
-      className={cn(
-        "rounded-card border border-line/80 bg-surface shadow-card transition-shadow duration-200 hover:shadow-card-hover",
-        !flush && "p-5 md:p-7",
-        className,
-      )}
+      className={cn(cardClasses, flush && "p-0 md:p-0", className)}
       {...props}
     />
   )

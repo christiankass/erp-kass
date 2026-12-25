@@ -1,18 +1,20 @@
 "use client"
 
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
+import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui"
 
 type Result = { ok: true; id?: string; message?: string } | { ok: false; error: string }
 
 // Bouton qui déclenche une action serveur (avec confirmation facultative)
-export default function ActionButton({ action, success, confirmText, children, className = "btn", style }: {
+export default function ActionButton({ action, success, confirmText, children, variant = "outline", size, className }: {
   action: () => Promise<Result>
   success: string
   confirmText?: string
+  variant?: ButtonVariant
+  size?: ButtonSize
   className?: string
-  style?: CSSProperties
   children: ReactNode
 }) {
   const router = useRouter()
@@ -28,5 +30,5 @@ export default function ActionButton({ action, success, confirmText, children, c
     router.refresh()
   }
 
-  return <button type="button" className={className} style={style} disabled={busy} onClick={onClick}>{children}</button>
+  return <Button variant={variant} size={size} className={className} disabled={busy} onClick={onClick}>{children}</Button>
 }

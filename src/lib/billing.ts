@@ -8,11 +8,11 @@ export const BILLING_INTERVALS: Record<string, { label: string; months: number }
   ANNUAL: { label: "Annuel", months: 12 },
 }
 
-export const SUBSCRIPTION_STATUSES: Record<string, { label: string; badge: string }> = {
-  ACTIVE: { label: "Actif", badge: "badge-success" },
-  PAUSED: { label: "Suspendu", badge: "badge-warning" },
-  CANCELLED: { label: "Résilié", badge: "badge-danger" },
-  ENDED: { label: "Terminé", badge: "badge-info" },
+export const SUBSCRIPTION_STATUSES: Record<string, { label: string; tone: "success" | "info" | "warning" | "danger" }> = {
+  ACTIVE: { label: "Actif", tone: "success" },
+  PAUSED: { label: "Suspendu", tone: "warning" },
+  CANCELLED: { label: "Résilié", tone: "danger" },
+  ENDED: { label: "Terminé", tone: "info" },
 }
 
 export function intervalMonths(interval: string) {

@@ -1,6 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { ArrowLeft } from "lucide-react"
+import { Button, Input, PageHeader } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
 type SupportMessage = { id: string, sender: string, text: string }
 type SupportSession = { id: string, visitorName: string | null, messages: SupportMessage[] }
@@ -73,88 +76,77 @@ export default function SupportChatPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <h1 className="page-title">Support Client en Ligne</h1>
-      </div>
+      <PageHeader title="Support Client en Ligne" className="md:mb-6" />
 
-      <div style={{ display: 'flex', height: 'calc(100vh - 160px)', background: 'white', borderRadius: '12px', border: '1px solid var(--border)', overflow: 'hidden' }}>
-        {/* Sidebar Sessions */}
-        <div style={{ width: '300px', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ padding: '16px', borderBottom: '1px solid var(--border)', fontWeight: 'bold' }}>
-            Conversations Actives
-          </div>
-          <div style={{ flex: 1, overflowY: 'auto' }}>
+      <div className="flex h-[calc(100dvh-160px)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-line bg-white md:flex-row">
+        {/* Liste des conversations */}
+        <div className={cn("flex min-h-0 flex-col border-line md:w-[300px] md:border-r", activeSessionId ? "hidden md:flex" : "flex flex-1 md:flex-none")}>
+          <div className="border-b border-line p-4 font-bold">Conversations Actives</div>
+          <div className="flex-1 overflow-y-auto">
             {sessions.map(s => (
-              <div 
-                key={s.id} 
+              <button
+                type="button"
+                key={s.id}
                 onClick={() => setActiveSessionId(s.id)}
-                style={{ 
-                  padding: '16px', 
-                  borderBottom: '1px solid var(--border)', 
-                  cursor: 'pointer',
-                  background: activeSessionId === s.id ? 'var(--light)' : 'white'
-                }}
+                className={cn(
+                  "block w-full cursor-pointer border-b border-line p-4 text-left transition-colors hover:bg-slate-50",
+                  activeSessionId === s.id && "bg-slate-100",
+                )}
               >
-                <div style={{ fontWeight: '500', marginBottom: '4px' }}>
-                  {s.visitorName || "Visiteur Anonyme"}
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div className="mb-1 font-medium">{s.visitorName || "Visiteur Anonyme"}</div>
+                <div className="truncate text-xs text-muted">
                   {s.messages && s.messages.length > 0 ? s.messages[0].text : 'Nouvelle session'}
                 </div>
-              </div>
+              </button>
             ))}
             {sessions.length === 0 && (
-              <div style={{ padding: '20px', textAlign: 'center', color: 'var(--muted)' }}>
-                Aucune conversation active
-              </div>
+              <div className="p-5 text-center text-muted">Aucune conversation active</div>
             )}
           </div>
         </div>
 
-        {/* Chat Area */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--light)' }}>
+        {/* Zone de discussion */}
+        <div className={cn("min-h-0 flex-1 flex-col bg-slate-50", activeSessionId ? "flex" : "hidden md:flex")}>
           {activeSessionId ? (
             <>
-              <div style={{ padding: '16px', borderBottom: '1px solid var(--border)', background: 'white', fontWeight: 'bold' }}>
+              <div className="flex items-center gap-2 border-b border-line bg-white p-4 font-bold">
+                <button type="button" onClick={() => setActiveSessionId(null)} className="cursor-pointer rounded-md p-1 text-muted hover:bg-slate-100 md:hidden" aria-label="Retour aux conversations">
+                  <ArrowLeft size={18} />
+                </button>
                 Conversation avec le visiteur
               </div>
-              <div style={{ flex: 1, padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-5">
                 {messages.map((m, i) => {
                   const isAgent = m.sender === 'AGENT'
                   return (
-                    <div key={i} style={{ 
-                      maxWidth: '70%', 
-                      padding: '12px 16px', 
-                      borderRadius: '16px',
-                      alignSelf: isAgent ? 'flex-end' : 'flex-start',
-                      background: isAgent ? 'var(--primary)' : 'white',
-                      color: isAgent ? 'white' : 'var(--text)',
-                      border: isAgent ? 'none' : '1px solid var(--border)',
-                      borderBottomRightRadius: isAgent ? '4px' : '16px',
-                      borderBottomLeftRadius: !isAgent ? '4px' : '16px',
-                    }}>
+                    <div
+                      key={i}
+                      className={cn(
+                        "max-w-[85%] rounded-2xl px-4 py-3 md:max-w-[70%]",
+                        isAgent ? "self-end rounded-br-sm bg-primary text-white" : "self-start rounded-bl-sm border border-line bg-white text-ink",
+                      )}
+                    >
                       {m.text}
                     </div>
                   )
                 })}
               </div>
-              <div style={{ padding: '16px', background: 'white', borderTop: '1px solid var(--border)' }}>
-                <form onSubmit={handleSendReply} style={{ display: 'flex', gap: '10px' }}>
-                  <input 
-                    type="text" 
+              <div className="border-t border-line bg-white p-4">
+                <form onSubmit={handleSendReply} className="flex gap-2.5">
+                  <Input
+                    type="text"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Écrivez votre réponse..." 
-                    style={{ flex: 1, padding: '10px 16px', borderRadius: '99px', border: '1px solid var(--border)', outline: 'none' }}
+                    placeholder="Écrivez votre réponse..."
+                    aria-label="Votre réponse"
+                    className="flex-1 rounded-full py-2.5"
                   />
-                  <button type="submit" className="btn btn-primary" style={{ borderRadius: '99px', padding: '0 24px' }}>
-                    Envoyer
-                  </button>
+                  <Button type="submit" className="rounded-full px-6">Envoyer</Button>
                 </form>
               </div>
             </>
           ) : (
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)' }}>
+            <div className="flex flex-1 items-center justify-center p-6 text-center text-muted">
               Sélectionnez une conversation pour répondre
             </div>
           )}

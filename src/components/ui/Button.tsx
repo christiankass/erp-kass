@@ -2,7 +2,7 @@ import Link from "next/link"
 import type { ComponentProps } from "react"
 import { cn } from "@/lib/cn"
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost" | "success" | "danger-soft" | "success-soft"
+export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost" | "success" | "danger-soft" | "success-soft" | "primary-soft"
 export type ButtonSize = "sm" | "md" | "lg" | "icon"
 
 const variants: Record<ButtonVariant, string> = {
@@ -11,6 +11,7 @@ const variants: Record<ButtonVariant, string> = {
   outline: "border border-line bg-surface text-ink hover:bg-slate-50",
   danger: "bg-red-500 text-white hover:bg-red-600",
   success: "bg-emerald-500 text-white hover:bg-emerald-600",
+  "primary-soft": "bg-primary-light text-primary-dark hover:bg-sky-200",
   "danger-soft": "bg-red-100 text-red-700 hover:bg-red-200",
   "success-soft": "bg-green-100 text-green-800 hover:bg-green-200",
   ghost: "bg-transparent text-muted hover:bg-slate-100 hover:text-ink",

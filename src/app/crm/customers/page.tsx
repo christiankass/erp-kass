@@ -1,6 +1,6 @@
 import { getCustomers } from "@/app/sales-actions"
-import Link from "next/link"
 import { getDictionary } from "@/lib/i18n/getDictionary"
+import { ButtonLink, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
 export default async function CustomersPage() {
   const customers = await getCustomers()
@@ -8,47 +8,38 @@ export default async function CustomersPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.crm.customersTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.crm.customersSubtitle}</p>
-        </div>
-      </div>
+      <PageHeader title={dict.crm.customersTitle} subtitle={dict.crm.customersSubtitle} />
 
-      <div className="card">
-        <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>{dict.crm.list}</h2>
-        <div className="erp-table-container">
-          <table className="erp-table">
-            <thead>
-              <tr>
-                <th>{dict.crm.tableId}</th>
-                <th>{dict.crm.tableName}</th>
-                <th>{dict.crm.tableEmail}</th>
-                <th>{dict.crm.tablePhone}</th>
-                <th>{dict.crm.tableCredit}</th>
-                <th>{dict.crm.tableAction}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {customers.map(customer => (
-                <tr key={customer.id}>
-                  <td><span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{customer.id.substring(0,8)}</span></td>
-                  <td style={{ fontWeight: 500 }}>{customer.name}</td>
-                  <td>{customer.email || '-'}</td>
-                  <td>{customer.phone || '-'}</td>
-                  <td>{customer.creditLimit.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</td>
-                  <td>
-                    <Link href={`/crm/customers/${customer.id}`} className="btn" style={{ background: '#e2e8f0', color: '#475569', fontSize: '0.875rem', textDecoration: 'none' }}>{dict.crm.btnView}</Link>
-                  </td>
-                </tr>
-              ))}
-              {customers.length === 0 && (
-                <tr><td colSpan={6} style={{textAlign: 'center'}}>{dict.crm.noCustomers}</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <Card>
+        <h2 className="mb-4 text-xl font-bold">{dict.crm.list}</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>{dict.crm.tableId}</Th>
+              <Th>{dict.crm.tableName}</Th>
+              <Th>{dict.crm.tableEmail}</Th>
+              <Th>{dict.crm.tablePhone}</Th>
+              <Th>{dict.crm.tableCredit}</Th>
+              <Th>{dict.crm.tableAction}</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {customers.map(customer => (
+              <Tr key={customer.id}>
+                <Td><span className="font-mono text-xs text-slate-400">{customer.id.substring(0,8)}</span></Td>
+                <Td className="font-medium">{customer.name}</Td>
+                <Td>{customer.email || '-'}</Td>
+                <Td className="whitespace-nowrap">{customer.phone || '-'}</Td>
+                <Td className="whitespace-nowrap">{customer.creditLimit.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                <Td>
+                  <ButtonLink href={`/crm/customers/${customer.id}`} variant="secondary" size="sm">{dict.crm.btnView}</ButtonLink>
+                </Td>
+              </Tr>
+            ))}
+            {customers.length === 0 && <EmptyRow colSpan={6}>{dict.crm.noCustomers}</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }
