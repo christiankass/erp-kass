@@ -7,6 +7,7 @@ export const fr = {
   },
   sidebar: {
     general: "Général",
+    home: "Accueil",
     dashboard: "Tableau de bord",
     pharmacyApp: "Application Pharmacie",
     posAndSales: "Caisse & Vente",
