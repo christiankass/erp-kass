@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/auth"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import Link from "next/link"
 import LandingPage from "@/components/LandingPage"
+import { EmptyState } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import { 
   ShoppingCart, 
   Landmark, 
@@ -34,138 +36,102 @@ export default async function AppHub() {
       id: "PHARMACY",
       title: dict.sidebar.pharmacyApp,
       description: "Gérez votre officine, vos patients et vos ordonnances.",
-      icon: <Pill size={32} className="text-blue-500" style={{ color: '#3b82f6' }}/>,
+      icon: <Pill size={32} className="text-blue-500" />,
       href: "/pharmacy/dashboard",
-      color: "#eff6ff",
-      borderColor: "#bfdbfe"
+      tone: "bg-blue-50 border-blue-200"
     },
     {
       id: "RETAIL",
       title: dict.sidebar.retailApp,
       description: "Gérez votre boutique, votre caisse et vos articles.",
-      icon: <Store size={32} className="text-emerald-500" style={{ color: '#10b981' }}/>,
+      icon: <Store size={32} className="text-emerald-500" />,
       href: "/retail/dashboard",
-      color: "#ecfdf5",
-      borderColor: "#a7f3d0"
+      tone: "bg-emerald-50 border-emerald-200"
     },
     {
       id: "INVENTORY",
       title: dict.sidebar.inventoryApp,
       description: "Contrôlez vos stocks, entrepôts et transferts.",
-      icon: <Package size={32} className="text-amber-500" style={{ color: '#f59e0b' }}/>,
+      icon: <Package size={32} className="text-amber-500" />,
       href: "/warehouse/dashboard",
-      color: "#fffbeb",
-      borderColor: "#fde68a"
+      tone: "bg-amber-50 border-amber-200"
     },
     {
       id: "SALES",
       title: dict.sidebar.salesApp,
       description: "Suivez vos clients, vos devis et votre support.",
-      icon: <ShoppingCart size={32} className="text-purple-500" style={{ color: '#8b5cf6' }}/>,
+      icon: <ShoppingCart size={32} className="text-violet-500" />,
       href: "/sales/dashboard",
-      color: "#f5f3ff",
-      borderColor: "#ddd6fe"
+      tone: "bg-violet-50 border-violet-200"
     },
     {
       id: "FINANCE",
       title: dict.sidebar.financeApp,
       description: "Gérez vos factures, comptes et flux financiers.",
-      icon: <Landmark size={32} className="text-rose-500" style={{ color: '#f43f5e' }}/>,
+      icon: <Landmark size={32} className="text-rose-500" />,
       href: "/finance/dashboard",
-      color: "#fff1f2",
-      borderColor: "#fecdd3"
+      tone: "bg-rose-50 border-rose-200"
     },
     {
       id: "BILLING",
       title: dict.sidebar.billingApp,
       description: "Gérez vos abonnements clients et vos factures récurrentes.",
-      icon: <ReceiptText size={32} style={{ color: '#0d9488' }}/>,
+      icon: <ReceiptText size={32} className="text-teal-600" />,
       href: "/billing/dashboard",
-      color: "#f0fdfa",
-      borderColor: "#99f6e4"
+      tone: "bg-teal-50 border-teal-200"
     },
     {
       id: "HR",
       title: dict.sidebar.hrApp,
       description: "Gérez vos employés, pointages et paies.",
-      icon: <UserCircle size={32} className="text-cyan-500" style={{ color: '#06b6d4' }}/>,
+      icon: <UserCircle size={32} className="text-cyan-500" />,
       href: "/hr/dashboard",
-      color: "#ecfeff",
-      borderColor: "#a5f3fc"
+      tone: "bg-cyan-50 border-cyan-200"
     },
     {
       id: "OPS",
       title: dict.sidebar.opsApp,
       description: "Pilotez vos projets, tâches et équipements.",
-      icon: <Briefcase size={32} className="text-indigo-500" style={{ color: '#6366f1' }}/>,
+      icon: <Briefcase size={32} className="text-indigo-500" />,
       href: "/ops/dashboard",
-      color: "#eef2ff",
-      borderColor: "#c7d2fe"
+      tone: "bg-indigo-50 border-indigo-200"
     }
   ]
 
   const activeApps = availableApps.filter(app => activeModules.includes(app.id))
 
   return (
-    <div style={{ paddingBottom: '2rem' }}>
-      <div className="dashboard-header" style={{ marginBottom: '3rem', textAlign: 'center' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+    <div className="pb-8">
+      <div className="mb-8 text-center md:mb-12">
+        <h1 className="text-2xl leading-tight font-extrabold text-ink md:text-[2rem]">
           {dict.dashboard.welcomeTitle}
         </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginTop: '0.5rem' }}>
+        <p className="mt-2 text-muted">
           Sélectionnez une application pour commencer votre travail.
         </p>
       </div>
 
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
-        gap: '1.5rem',
-        maxWidth: '1200px',
-        margin: '0 auto'
-      }}>
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">
         {activeApps.map(app => (
-          <Link href={app.href} key={app.id} style={{ textDecoration: 'none' }}>
-            <div 
-              className="card app-card" 
-              style={{ 
-                height: '100%', 
-                display: 'flex', 
-                flexDirection: 'column', 
-                alignItems: 'center', 
-                textAlign: 'center',
-                padding: '2rem',
-                backgroundColor: app.color,
-                border: `1px solid ${app.borderColor}`,
-                borderRadius: '12px',
-                transition: 'transform 0.2s, box-shadow 0.2s',
-                cursor: 'pointer'
-              }}
-            >
-              <div style={{ 
-                backgroundColor: 'white', 
-                padding: '1rem', 
-                borderRadius: '50%', 
-                marginBottom: '1.5rem',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-              }}>
-                {app.icon}
-              </div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1e293b', marginBottom: '0.75rem' }}>
-                {app.title}
-              </h2>
-              <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.5 }}>
-                {app.description}
-              </p>
+          <Link
+            href={app.href}
+            key={app.id}
+            className={cn(
+              "flex h-full flex-col items-center rounded-xl border p-6 text-center no-underline shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover md:p-8",
+              app.tone,
+            )}
+          >
+            <div className="mb-4 rounded-full bg-white p-4 shadow-md md:mb-6">
+              {app.icon}
             </div>
+            <h2 className="mb-3 text-xl font-bold text-slate-800">{app.title}</h2>
+            <p className="text-[0.9rem] leading-normal text-slate-600">{app.description}</p>
           </Link>
         ))}
       </div>
-      
+
       {activeApps.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-          <p>Aucune application n&apos;est activée pour votre entreprise.</p>
-        </div>
+        <EmptyState title="Aucune application n'est activée pour votre entreprise." />
       )}
     </div>
   )

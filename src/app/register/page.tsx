@@ -3,10 +3,12 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import Image from "next/image"
-import { Building2, User, Mail, Lock, ArrowRight, AppWindow } from "lucide-react"
+import { Building2, User, Mail, Lock, ArrowRight, AppWindow, Check, ChevronDown, X } from "lucide-react"
 import { signIn } from "next-auth/react"
 import { useTranslation } from "@/lib/i18n/I18nProvider"
+import { AuthShell } from "@/components/auth/AuthShell"
+import { Alert, Button, Input, Label, Select } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -80,182 +82,169 @@ export default function RegisterPage() {
     }
   }
 
+  const sectionTitle = "mb-2 border-b border-line pb-2 text-[1.1rem] font-semibold text-primary-dark"
+
   return (
-    <div className="erp-auth-container">
-      <div className="erp-auth-card" style={{ maxWidth: '850px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <Image src="/logo_v2.png" alt="kassOne Logo" width={200} height={75} style={{ margin: '0 auto 1rem auto' }} />
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>{dict.auth.registerTitle}</h2>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.auth.registerSubtitle}</p>
-        </div>
+    <AuthShell
+      wide
+      title={dict.auth.registerTitle}
+      subtitle={dict.auth.registerSubtitle}
+      footer={<p>{dict.auth.alreadyHaveAccount} <Link href="/login" className="font-semibold text-primary no-underline">{dict.auth.loginHere}</Link></p>}
+    >
+      {error && <Alert tone="danger" className="mb-6 text-center">{error}</Alert>}
 
-        {error && (
-          <div className="alert alert-danger" style={{ marginBottom: '1.5rem', textAlign: 'center' }}>
-            {error}
-          </div>
-        )}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div className="flex flex-col gap-5">
+            <h3 className={sectionTitle}>{dict.auth.companyInfo}</h3>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '2rem' }}>
-            
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 600, borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', marginBottom: '0.5rem', color: 'var(--primary-dark)' }}>{dict.auth.companyInfo}</h3>
-              
+            <div>
+              <Label htmlFor="companyName" className="flex items-center gap-2">
+                <Building2 size={16} /> {dict.auth.companyName}
+              </Label>
+              <Input id="companyName" type="text" name="companyName" required placeholder={dict.auth.companyNamePlaceholder} />
+            </div>
+
+            <div>
+              <Label htmlFor="companyType">{dict.auth.companyType}</Label>
+              <Select id="companyType" name="companyType" required defaultValue="">
+                <option value="" disabled>{dict.auth.companyTypePlaceholder}</option>
+                <option value="EURL">{dict.auth.typeEURL}</option>
+                <option value="SARL">{dict.auth.typeSARL}</option>
+                <option value="SA">{dict.auth.typeSA}</option>
+                <option value="SAS">{dict.auth.typeSAS}</option>
+                <option value="IND">{dict.auth.typeIND}</option>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Building2 size={16} /> {dict.auth.companyName}
-                </label>
-                <input type="text" name="companyName" required className="form-input" placeholder={dict.auth.companyNamePlaceholder} />
+                <Label htmlFor="rccm">{dict.auth.rccm}</Label>
+                <Input id="rccm" type="text" name="rccm" placeholder={dict.auth.rccmPlaceholder} />
               </div>
-
               <div>
-                <label className="form-label">{dict.auth.companyType}</label>
-                <select name="companyType" required className="form-input" defaultValue="">
-                  <option value="" disabled>{dict.auth.companyTypePlaceholder}</option>
-                  <option value="EURL">{dict.auth.typeEURL}</option>
-                  <option value="SARL">{dict.auth.typeSARL}</option>
-                  <option value="SA">{dict.auth.typeSA}</option>
-                  <option value="SAS">{dict.auth.typeSAS}</option>
-                  <option value="IND">{dict.auth.typeIND}</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label className="form-label">{dict.auth.rccm}</label>
-                  <input type="text" name="rccm" className="form-input" placeholder={dict.auth.rccmPlaceholder} />
-                </div>
-                <div>
-                  <label className="form-label">{dict.auth.idnat}</label>
-                  <input type="text" name="idNat" className="form-input" placeholder={dict.auth.idnatPlaceholder} />
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label className="form-label">{dict.auth.nif}</label>
-                  <input type="text" name="nif" className="form-input" placeholder={dict.auth.nifPlaceholder} />
-                </div>
-                <div>
-                  <label className="form-label">{dict.auth.cnss}</label>
-                  <input type="text" name="cnss" className="form-input" placeholder={dict.auth.cnssPlaceholder} />
-                </div>
+                <Label htmlFor="idNat">{dict.auth.idnat}</Label>
+                <Input id="idNat" type="text" name="idNat" placeholder={dict.auth.idnatPlaceholder} />
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 600, borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', marginBottom: '0.5rem', color: 'var(--primary-dark)' }}>{dict.auth.adminAccess}</h3>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <User size={16} /> {dict.auth.adminName}
-                  </label>
-                  <input type="text" name="userName" required className="form-input" placeholder={dict.auth.adminNamePlaceholder} />
-                </div>
-                <div>
-                  <label className="form-label">{dict.auth.phone}</label>
-                  <input type="tel" name="phone" required className="form-input" placeholder={dict.auth.phonePlaceholder} />
-                </div>
-              </div>
-
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Mail size={16} /> {dict.auth.emailLabel}
-                </label>
-                <input type="email" name="email" required className="form-input" placeholder={dict.auth.emailPlaceholder} />
+                <Label htmlFor="nif">{dict.auth.nif}</Label>
+                <Input id="nif" type="text" name="nif" placeholder={dict.auth.nifPlaceholder} />
               </div>
-
               <div>
-                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Lock size={16} /> {dict.auth.passwordLabel}
-                </label>
-                <input type="password" name="password" required className="form-input" placeholder={dict.auth.passwordPlaceholder} />
+                <Label htmlFor="cnss">{dict.auth.cnss}</Label>
+                <Input id="cnss" type="text" name="cnss" placeholder={dict.auth.cnssPlaceholder} />
               </div>
+            </div>
+          </div>
 
-              <div style={{ marginTop: '0.5rem' }}>
-                <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <AppWindow size={16} /> {dict.auth.appsLabel}
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <div 
-                    className="form-input" 
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          <div className="flex flex-col gap-5">
+            <h3 className={sectionTitle}>{dict.auth.adminAccess}</h3>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="userName" className="flex items-center gap-2">
+                  <User size={16} /> {dict.auth.adminName}
+                </Label>
+                <Input id="userName" type="text" name="userName" required placeholder={dict.auth.adminNamePlaceholder} />
+              </div>
+              <div>
+                <Label htmlFor="phone">{dict.auth.phone}</Label>
+                <Input id="phone" type="tel" name="phone" required placeholder={dict.auth.phonePlaceholder} />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="email" className="flex items-center gap-2">
+                <Mail size={16} /> {dict.auth.emailLabel}
+              </Label>
+              <Input id="email" type="email" name="email" required autoComplete="email" placeholder={dict.auth.emailPlaceholder} />
+            </div>
+
+            <div>
+              <Label htmlFor="password" className="flex items-center gap-2">
+                <Lock size={16} /> {dict.auth.passwordLabel}
+              </Label>
+              <Input id="password" type="password" name="password" required autoComplete="new-password" placeholder={dict.auth.passwordPlaceholder} />
+            </div>
+
+            <div className="mt-2">
+              <Label className="flex items-center gap-2">
+                <AppWindow size={16} /> {dict.auth.appsLabel}
+              </Label>
+              <button
+                type="button"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                aria-haspopup="dialog"
+                className="flex w-full cursor-pointer items-center justify-between rounded-control border border-line bg-slate-50 px-4 py-3 text-left text-base transition-all duration-200 outline-none focus:border-primary focus:bg-white focus:ring-3 focus:ring-primary/15 md:text-[0.95rem]"
+              >
+                <span className={selectedModules.length ? "text-ink" : "text-slate-400"}>
+                  {selectedModules.length > 0
+                    ? `${selectedModules.length} application(s) sélectionnée(s)`
+                    : dict.auth.appsPlaceholder}
+                </span>
+                <ChevronDown size={16} className="ml-2 shrink-0 text-slate-400" />
+              </button>
+
+              {isDropdownOpen && (
+                <div
+                  className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4"
+                  onClick={() => setIsDropdownOpen(false)}
+                >
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="apps-dialog-title"
+                    className="max-h-[80vh] w-full max-w-[550px] overflow-y-auto rounded-xl bg-white p-6 shadow-[0_10px_25px_rgb(0_0_0/0.2)]"
+                    onClick={e => e.stopPropagation()}
                   >
-                    <span style={{ color: selectedModules.length ? 'inherit' : '#94a3b8' }}>
-                      {selectedModules.length > 0 
-                        ? `${selectedModules.length} application(s) sélectionnée(s)` 
-                        : dict.auth.appsPlaceholder}
-                    </span>
-                    <span style={{ fontSize: '0.7rem', color: '#94a3b8', marginLeft: '0.5rem' }}>▼</span>
-                  </div>
-                  {isDropdownOpen && (
-                    <div 
-                      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                      onClick={() => setIsDropdownOpen(false)}
-                    >
-                      <div 
-                        style={{ backgroundColor: 'white', padding: '1.5rem', borderRadius: '12px', width: '90%', maxWidth: '550px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}
-                        onClick={e => e.stopPropagation()}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                          <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--primary-dark)', fontWeight: 600 }}>{dict.auth.selectApps}</h3>
-                          <button type="button" onClick={() => setIsDropdownOpen(false)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#64748b', padding: '0 0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>&times;</button>
-                        </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                          {AVAILABLE_MODULES.map(mod => {
-                            const isSelected = selectedModules.includes(mod.id);
-                            return (
-                              <div 
-                                key={mod.id} 
-                                onClick={() => toggleModule(mod.id)}
-                                style={{ 
-                                  padding: '0.75rem 1rem', 
-                                  cursor: 'pointer', 
-                                  borderRadius: '8px',
-                                  backgroundColor: isSelected ? 'var(--primary-light)' : '#f8fafc',
-                                  color: isSelected ? 'var(--primary-dark)' : 'var(--text-primary)',
-                                  fontWeight: isSelected ? 600 : 400,
-                                  border: isSelected ? '1px solid var(--primary-color)' : '1px solid transparent',
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  fontSize: '0.9rem',
-                                  transition: 'all 0.2s'
-                                }}
-                              >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                  <AppWindow size={16} style={{ color: isSelected ? 'var(--primary-color)' : '#94a3b8', flexShrink: 0 }} />
-                                  <span style={{ lineHeight: 1.2 }}>{mod.label}</span>
-                                </div>
-                                {isSelected && <span style={{ color: 'var(--primary-color)' }}>✓</span>}
-                              </div>
-                            )
-                          })}
-                        </div>
-                        <button type="button" className="btn btn-primary" onClick={() => setIsDropdownOpen(false)} style={{ width: '100%', marginTop: '1.5rem', padding: '0.875rem', fontWeight: 600, display: 'flex', justifyContent: 'center' }}>
-                          {dict.auth.validateSelection}
-                        </button>
-                      </div>
+                    <div className="mb-6 flex items-center justify-between">
+                      <h3 id="apps-dialog-title" className="text-xl font-semibold text-primary-dark">{dict.auth.selectApps}</h3>
+                      <Button variant="ghost" size="icon" onClick={() => setIsDropdownOpen(false)} aria-label="Fermer">
+                        <X size={20} />
+                      </Button>
                     </div>
-                  )}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {AVAILABLE_MODULES.map(mod => {
+                        const isSelected = selectedModules.includes(mod.id);
+                        return (
+                          <button
+                            type="button"
+                            key={mod.id}
+                            onClick={() => toggleModule(mod.id)}
+                            aria-pressed={isSelected}
+                            className={cn(
+                              "flex cursor-pointer items-center justify-between rounded-lg border px-4 py-3 text-left text-[0.9rem] transition-all duration-200",
+                              isSelected ? "border-primary bg-primary-light font-semibold text-primary-dark" : "border-transparent bg-slate-50 text-ink hover:bg-slate-100",
+                            )}
+                          >
+                            <span className="flex items-center gap-2">
+                              <AppWindow size={16} className={cn("shrink-0", isSelected ? "text-primary" : "text-slate-400")} />
+                              <span className="leading-tight">{mod.label}</span>
+                            </span>
+                            {isSelected && <Check size={16} className="shrink-0 text-primary" />}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <Button size="lg" className="mt-6 w-full" onClick={() => setIsDropdownOpen(false)}>
+                      {dict.auth.validateSelection}
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
-
-          <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
-            <button type="submit" disabled={isLoading} className="btn btn-primary" style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
-              {isLoading ? dict.auth.creating : <>{dict.auth.createAccount} <ArrowRight size={18} /></>}
-            </button>
-          </div>
-        </form>
-
-        <div style={{ marginTop: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-          <p>{dict.auth.alreadyHaveAccount} <Link href="/login" style={{ color: 'var(--primary-color)', fontWeight: 600, textDecoration: 'none' }}>{dict.auth.loginHere}</Link></p>
         </div>
-      </div>
-    </div>
+
+        <div className="mt-4 border-t border-line pt-6">
+          <Button type="submit" disabled={isLoading} size="lg" className="w-full">
+            {isLoading ? dict.auth.creating : <>{dict.auth.createAccount} <ArrowRight size={18} /></>}
+          </Button>
+        </div>
+      </form>
+    </AuthShell>
   )
 }

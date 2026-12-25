@@ -2,7 +2,7 @@ import { getCompaniesWithLicenses } from "@/app/admin-actions"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
-import Link from "next/link"
+import { Badge, ButtonLink, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import LicenseGeneratorForm from "./LicenseGeneratorForm"
 
 export default async function AdminLicensesPage() {
@@ -16,80 +16,65 @@ export default async function AdminLicensesPage() {
   const companies = await getCompaniesWithLicenses()
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h1 className="page-title">Gestion des Licences (Super-Admin)</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Supervisez les abonnements et générez des codes d&apos;activation</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-[1200px]">
+      <PageHeader title="Gestion des Licences (Super-Admin)" subtitle="Supervisez les abonnements et générez des codes d'activation" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginTop: '2rem' }}>
-        
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
         {/* Formulaire de génération */}
-        <div className="card">
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1.5rem', color: 'var(--primary-dark)' }}>Générer un Code de Licence</h2>
+        <Card>
+          <h2 className="mb-6 text-[1.2rem] font-bold text-primary-dark">Générer un Code de Licence</h2>
           <LicenseGeneratorForm />
-        </div>
+        </Card>
 
         {/* Liste des entreprises */}
-        <div className="card">
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1.5rem' }}>Entreprises Enregistrées</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>Entreprise</th>
-                  <th>Type</th>
-                  <th>Expiration</th>
-                  <th>Statut</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {companies.map(comp => {
-                  const isMain = comp.isMainCompany;
-                  const isExpired = !isMain && comp.licenseValidUntil && new Date(comp.licenseValidUntil) < new Date();
-                  const isValid = isMain || (comp.licenseValidUntil && !isExpired);
+        <Card className="min-w-0">
+          <h2 className="mb-6 text-[1.2rem] font-bold">Entreprises Enregistrées</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>Entreprise</Th>
+                <Th>Type</Th>
+                <Th>Expiration</Th>
+                <Th>Statut</Th>
+                <Th>Actions</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {companies.map(comp => {
+                const isMain = comp.isMainCompany;
+                const isExpired = !isMain && comp.licenseValidUntil && new Date(comp.licenseValidUntil) < new Date();
+                const isValid = isMain || (comp.licenseValidUntil && !isExpired);
 
-                  return (
-                    <tr key={comp.id}>
-                      <td style={{ fontWeight: 600 }}>{comp.name} {isMain && <span style={{ fontSize: '0.75rem', color: '#eab308', marginLeft: '0.5rem' }}>★</span>}</td>
-                      <td>
-                        <span className={`badge ${isMain ? 'badge-warning' : 'badge-info'}`}>
-                          {isMain ? 'SUPER-ADMIN' : comp.licenseType}
-                        </span>
-                      </td>
-                      <td>
-                        {isMain ? 'À vie' : comp.licenseValidUntil ? new Date(comp.licenseValidUntil).toLocaleDateString('fr-FR') : '—'}
-                      </td>
-                      <td>
-                        {isExpired ? (
-                          <span className="badge" style={{ background: '#fef2f2', color: '#b91c1c' }}>Expiré</span>
-                        ) : isValid ? (
-                          <span className="badge badge-success">Actif</span>
-                        ) : (
-                          <span className="badge" style={{ background: '#f1f5f9', color: '#64748b' }}>Inconnu</span>
-                        )}
-                      </td>
-                      <td>
-                        <Link href={`/companies/${comp.id}`} className="btn btn-primary" style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem' }}>
-                          Gérer
-                        </Link>
-                      </td>
-                    </tr>
-                  )
-                })}
-                {companies.length === 0 && (
-                  <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: '2rem' }}>Aucune entreprise</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
+                return (
+                  <Tr key={comp.id}>
+                    <Td className="font-semibold">
+                      {comp.name} {isMain && <span className="ml-2 text-xs text-yellow-500">★</span>}
+                    </Td>
+                    <Td>
+                      <Badge tone={isMain ? 'warning' : 'info'}>{isMain ? 'SUPER-ADMIN' : comp.licenseType}</Badge>
+                    </Td>
+                    <Td className="whitespace-nowrap">
+                      {isMain ? 'À vie' : comp.licenseValidUntil ? new Date(comp.licenseValidUntil).toLocaleDateString('fr-FR') : '—'}
+                    </Td>
+                    <Td>
+                      {isExpired ? (
+                        <Badge tone="danger">Expiré</Badge>
+                      ) : isValid ? (
+                        <Badge tone="success">Actif</Badge>
+                      ) : (
+                        <Badge tone="neutral">Inconnu</Badge>
+                      )}
+                    </Td>
+                    <Td>
+                      <ButtonLink href={`/companies/${comp.id}`} size="sm">Gérer</ButtonLink>
+                    </Td>
+                  </Tr>
+                )
+              })}
+              {companies.length === 0 && <EmptyRow colSpan={5}>Aucune entreprise</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
       </div>
     </div>
   )

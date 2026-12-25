@@ -4,9 +4,10 @@ import { useState } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import Image from "next/image"
 import { Mail, Lock, ArrowRight, ShieldCheck } from "lucide-react"
 import { useTranslation } from "@/lib/i18n/I18nProvider"
+import { AuthShell } from "@/components/auth/AuthShell"
+import { Alert, Button, Input, Label } from "@/components/ui"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -54,85 +55,61 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="erp-auth-container">
-      <div className="erp-auth-card">
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <Image src="/logo_v2.png" alt="kassOne Logo" width={200} height={75} style={{ margin: '0 auto 1rem auto' }} />
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>{dict.auth.loginTitle}</h2>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.auth.loginSubtitle}</p>
-        </div>
+    <AuthShell
+      title={dict.auth.loginTitle}
+      subtitle={dict.auth.loginSubtitle}
+      footer={<p>{dict.auth.noAccount} <Link href="/register" className="font-semibold text-primary no-underline">{dict.auth.registerLink}</Link></p>}
+    >
+      {error && <Alert tone="danger" className="mb-6 text-center">{error}</Alert>}
 
-        {error && (
-          <div className="alert alert-danger" style={{ marginBottom: '1.5rem', textAlign: 'center' }}>
-            {error}
-          </div>
-        )}
-
-        {needsCode ? (
-          <form key="code" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div>
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <ShieldCheck size={16} /> Code de vérification
-              </label>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '0.75rem' }}>
-                Entrez le code à 6 chiffres de votre application d&apos;authentification, ou un code de secours.
-              </p>
-              <input
-                type="text"
-                name="code"
-                required
-                autoFocus
-                autoComplete="one-time-code"
-                className="form-input"
-                placeholder="123456"
-                style={{ letterSpacing: '0.2em', textAlign: 'center', fontSize: '1.2rem' }}
-              />
-            </div>
-            <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
-              {loading ? dict.auth.signingIn : <>Vérifier <ArrowRight size={18} /></>}
-            </button>
-            <button type="button" className="btn" onClick={() => { setNeedsCode(false); setError(""); setCredentials({ email: "", password: "" }) }} style={{ width: '100%', justifyContent: 'center' }}>
-              Retour
-            </button>
-          </form>
-        ) : (
-        <form key="password" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {needsCode ? (
+        <form key="code" onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Mail size={16} /> {dict.auth.emailLabel}
-            </label>
-            <input 
-              type="email" 
-              name="email" 
-              required 
-              className="form-input" 
-              placeholder={dict.auth.emailPlaceholder} 
+            <Label htmlFor="code" className="flex items-center gap-2">
+              <ShieldCheck size={16} /> Code de vérification
+            </Label>
+            <p className="mb-3 text-[0.9rem] text-muted">
+              Entrez le code à 6 chiffres de votre application d&apos;authentification, ou un code de secours.
+            </p>
+            <Input
+              id="code"
+              type="text"
+              name="code"
+              required
+              autoFocus
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              placeholder="123456"
+              className="text-center text-xl tracking-[0.2em] md:text-xl"
             />
           </div>
-          <div>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Lock size={16} /> {dict.auth.passwordLabel}
-            </label>
-            <input 
-              type="password" 
-              name="password" 
-              required 
-              className="form-input" 
-              placeholder={dict.auth.passwordPlaceholder} 
-            />
-          </div>
-          
-          <div style={{ marginTop: '0.5rem' }}>
-            <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
-              {loading ? dict.auth.signingIn : <>{dict.auth.loginBtn} <ArrowRight size={18} /></>}
-            </button>
-          </div>
+          <Button type="submit" disabled={loading} size="lg" className="w-full">
+            {loading ? dict.auth.signingIn : <>Vérifier <ArrowRight size={18} /></>}
+          </Button>
+          <Button variant="secondary" className="w-full" onClick={() => { setNeedsCode(false); setError(""); setCredentials({ email: "", password: "" }) }}>
+            Retour
+          </Button>
         </form>
-        )}
-        <div style={{ marginTop: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-          <p>{dict.auth.noAccount} <Link href="/register" style={{ color: 'var(--primary-color)', fontWeight: 600, textDecoration: 'none' }}>{dict.auth.registerLink}</Link></p>
-        </div>
-      </div>
-    </div>
+      ) : (
+        <form key="password" onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div>
+            <Label htmlFor="email" className="flex items-center gap-2">
+              <Mail size={16} /> {dict.auth.emailLabel}
+            </Label>
+            <Input id="email" type="email" name="email" required autoComplete="email" placeholder={dict.auth.emailPlaceholder} />
+          </div>
+          <div>
+            <Label htmlFor="password" className="flex items-center gap-2">
+              <Lock size={16} /> {dict.auth.passwordLabel}
+            </Label>
+            <Input id="password" type="password" name="password" required autoComplete="current-password" placeholder={dict.auth.passwordPlaceholder} />
+          </div>
+
+          <Button type="submit" disabled={loading} size="lg" className="mt-2 w-full">
+            {loading ? dict.auth.signingIn : <>{dict.auth.loginBtn} <ArrowRight size={18} /></>}
+          </Button>
+        </form>
+      )}
+    </AuthShell>
   )
 }

@@ -2,7 +2,8 @@ import { prisma } from "@/lib/db"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { getActiveCompanyId } from "@/lib/session"
-import { StatCard, DashboardHeader, ListCard, ListRow } from "@/components/dashboard/StatCard"
+import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow } from "@/components/dashboard/StatCard"
+import { ButtonLink, buttonClasses } from "@/components/ui"
 import ActionButton from "@/components/billing/ActionButton"
 import { runBillingNow } from "@/app/billing-actions"
 import { formatMoney, isOverdue, round2 } from "@/lib/invoicing"
@@ -46,32 +47,33 @@ export default async function BillingDashboard() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
-        <DashboardHeader title="Tableau de bord Facturation" subtitle="Abonnements clients, factures récurrentes et encaissements" />
-        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <ActionButton action={runBillingNow} success="Facturation effectuée" className="btn btn-primary"
+      <DashboardHeader
+        title="Tableau de bord Facturation"
+        subtitle="Abonnements clients, factures récurrentes et encaissements"
+        actions={<>
+          <ActionButton action={runBillingNow} success="Facturation effectuée" className={buttonClasses()}
             confirmText={dueCount > 0 ? `Générer les factures des ${dueCount} abonnement(s) arrivé(s) à échéance ?` : undefined}>
             Facturer les échéances{dueCount > 0 ? ` (${dueCount})` : ""}
           </ActionButton>
-          <Link href="/billing/subscriptions/new" className="btn">+ Nouvel abonnement</Link>
-        </div>
-      </div>
+          <ButtonLink href="/billing/subscriptions/new" variant="outline">+ Nouvel abonnement</ButtonLink>
+        </>}
+      />
 
-      <div className="dashboard-grid">
+      <StatGrid>
         <StatCard title="Revenu mensuel récurrent (HT)" value={money(mrr)} color="#0d9488" />
         <StatCard title={pausedCount > 0 ? `Abonnements actifs (${pausedCount} suspendu${pausedCount > 1 ? "s" : ""})` : "Abonnements actifs"} value={active.length} color="#3b82f6" />
         <StatCard title={`Reste à encaisser (${openInvoices.length} facture${openInvoices.length > 1 ? "s" : ""})`} value={money(toCollect)} color="#f59e0b" />
         <StatCard title="Encaissé ce mois" value={money(paidMonth._sum.amount || 0)} color="#10b981" />
-      </div>
+      </StatGrid>
 
-      <div className="data-grid" style={{ marginTop: "2rem" }}>
+      <PanelGrid>
         <ListCard title={`Factures en retard (${money(overdueAmount)})`} empty="Aucune facture en retard." isEmpty={overdue.length === 0}>
           {overdue.slice(0, 8).map(inv => (
             <ListRow
               key={inv.id}
               primary={<Link href={`/billing/invoices/${inv.id}`}>{inv.reference}</Link>}
               secondary={`${inv.customer?.name || "Client inconnu"} — échéance le ${inv.dueDate?.toLocaleDateString("fr-FR")}`}
-              right={<span style={{ fontWeight: 700, color: "#b91c1c" }}>{formatMoney(inv.total - inv.amountPaid, inv.currency)}</span>}
+              right={<span className="font-bold whitespace-nowrap text-red-700">{formatMoney(inv.total - inv.amountPaid, inv.currency)}</span>}
             />
           ))}
         </ListCard>
@@ -82,11 +84,11 @@ export default async function BillingDashboard() {
               key={sub.id}
               primary={<Link href={`/billing/subscriptions/${sub.id}`}>{sub.customer.name}</Link>}
               secondary={`${sub.plan.name} — le ${formatDay(sub.nextBillingDate)}`}
-              right={<span style={{ fontWeight: 700 }}>{money(round2(sub.quantity * sub.unitPrice))} HT</span>}
+              right={<span className="font-bold whitespace-nowrap">{money(round2(sub.quantity * sub.unitPrice))} HT</span>}
             />
           ))}
         </ListCard>
-      </div>
+      </PanelGrid>
     </div>
   )
 }

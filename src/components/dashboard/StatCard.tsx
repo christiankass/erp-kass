@@ -3,13 +3,13 @@ import { Card } from "@/components/ui/Card"
 import { cn } from "@/lib/cn"
 
 /** Carte de chiffre clé d'un tableau de bord, avec un trait de couleur en bas. */
-export function StatCard({ title, value, color, sub }: { title: string; value: ReactNode; color: string; sub?: ReactNode }) {
+export function StatCard({ title, value, color, sub, valueClassName }: { title: string; value: ReactNode; color: string; sub?: ReactNode; valueClassName?: string }) {
   return (
     <Card className="relative overflow-hidden px-5 pt-4 pb-7 md:p-7">
       <div className="mb-2 flex items-center justify-between md:mb-4">
         <span className="text-[0.9rem] font-medium text-muted">{title}</span>
       </div>
-      <div className="text-2xl leading-tight font-bold wrap-anywhere text-ink md:text-[2rem] md:leading-[1.6]">
+      <div className={cn("text-2xl leading-tight font-bold wrap-anywhere text-ink md:text-[2rem] md:leading-[1.6]", valueClassName)}>
         {value}
         {sub && <span className="ml-2 text-[0.9rem] font-normal text-muted">{sub}</span>}
       </div>
@@ -27,19 +27,30 @@ export function StatGrid({ className, children }: { className?: string; children
   )
 }
 
-export function DashboardHeader({ title, subtitle }: { title: string; subtitle: string }) {
+/** Grille des listes d'un tableau de bord : deux colonnes sur ordinateur, une sur téléphone. */
+export function PanelGrid({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6", className)}>{children}</div>
+}
+
+export function DashboardHeader({ title, subtitle, actions }: { title: string; subtitle: string; actions?: ReactNode }) {
   return (
-    <div className="mb-8">
-      <h1 className="text-2xl leading-tight font-extrabold text-ink md:leading-[1.6]">{title}</h1>
-      <p className="text-[0.9rem] text-muted">{subtitle}</p>
+    <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="text-2xl leading-tight font-extrabold text-ink md:leading-[1.6]">{title}</h1>
+        <p className="text-[0.9rem] text-muted">{subtitle}</p>
+      </div>
+      {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
     </div>
   )
 }
 
-export function ListCard({ title, empty, children, isEmpty }: { title: string; empty: string; isEmpty: boolean; children: ReactNode }) {
+export function ListCard({ title, empty, children, isEmpty, action, titleClassName }: { title: string; empty: string; isEmpty: boolean; children: ReactNode; action?: ReactNode; titleClassName?: string }) {
   return (
     <Card className="min-w-0">
-      <h2 className="mb-6 text-base font-semibold text-ink">{title}</h2>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <h2 className={cn("text-base font-semibold text-ink", titleClassName)}>{title}</h2>
+        {action}
+      </div>
       {isEmpty ? (
         <p className="text-[0.9rem] text-muted">{empty}</p>
       ) : (

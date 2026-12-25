@@ -26,6 +26,16 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cn(control, "min-h-24", className)} {...props} />
 }
 
+/** Case à cocher avec son libellé. */
+export function Checkbox({ label, className, ...props }: Omit<ComponentProps<"input">, "type"> & { label: ReactNode }) {
+  return (
+    <label className={cn("flex cursor-pointer items-center gap-2 text-[0.9rem]", className)}>
+      <input type="checkbox" className="size-4 shrink-0 cursor-pointer accent-primary" {...props} />
+      <span className="font-medium">{label}</span>
+    </label>
+  )
+}
+
 /** Bloc libellé + champ + aide ou erreur. */
 export function Field({
   label,

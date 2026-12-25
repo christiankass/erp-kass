@@ -4,6 +4,7 @@ import { useState } from "react"
 import Image from "next/image"
 import toast from "react-hot-toast"
 import { ShieldCheck, ShieldOff, Copy, Download } from "lucide-react"
+import { Badge, Button, Card, Input, Label } from "@/components/ui"
 import {
   startTwoFactorSetup,
   confirmTwoFactorSetup,
@@ -25,22 +26,22 @@ function RecoveryCodes({ codes, email, onDone }: { codes: string[]; email: strin
     URL.revokeObjectURL(url)
   }
   return (
-    <div style={{ padding: '1rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', color: '#78350f' }}>
-      <div style={{ fontWeight: 600, marginBottom: '0.5rem' }}>Vos codes de secours (affichés une seule fois)</div>
-      <p style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>
+    <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
+      <div className="mb-2 font-semibold">Vos codes de secours (affichés une seule fois)</div>
+      <p className="mb-4 text-[0.9rem]">
         Si vous perdez votre téléphone, chacun de ces codes remplace une fois le code à 6 chiffres. Gardez-les en lieu sûr, hors de ce compte.
       </p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.5rem', fontFamily: 'monospace', fontSize: '1rem', marginBottom: '1rem', userSelect: 'all' }}>
+      <div className="mb-4 grid grid-cols-2 gap-2 font-mono select-all">
         {codes.map(c => <span key={c}>{c}</span>)}
       </div>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button type="button" className="btn" onClick={() => navigator.clipboard.writeText(codes.join("\n")).then(() => toast.success("Copié"))} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => navigator.clipboard.writeText(codes.join("\n")).then(() => toast.success("Copié"))}>
           <Copy size={14} /> Copier
-        </button>
-        <button type="button" className="btn" onClick={download} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+        </Button>
+        <Button variant="outline" onClick={download}>
           <Download size={14} /> Télécharger
-        </button>
-        <button type="button" className="btn btn-primary" onClick={onDone}>J&apos;ai enregistré mes codes</button>
+        </Button>
+        <Button onClick={onDone}>J&apos;ai enregistré mes codes</Button>
       </div>
     </div>
   )
@@ -99,37 +100,35 @@ export default function TwoFactorCard({ enabled: initialEnabled, recoveryCodesLe
   }
 
   return (
-    <div className="card" id="2fa" style={{ maxWidth: '800px', marginTop: '2rem' }}>
-      <h2 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        {enabled ? <ShieldCheck size={20} color="#16a34a" /> : <ShieldOff size={20} color="#64748b" />}
+    <Card id="2fa" className="mt-8 max-w-[800px] scroll-mt-6">
+      <h2 className="mb-2 flex flex-wrap items-center gap-2 text-xl font-semibold">
+        {enabled ? <ShieldCheck size={20} className="text-green-600" /> : <ShieldOff size={20} className="text-muted" />}
         Double authentification
-        <span className={`badge ${enabled ? 'badge-success' : 'badge-warning'}`}>{enabled ? 'Activée' : 'Désactivée'}</span>
+        <Badge tone={enabled ? "success" : "warning"}>{enabled ? 'Activée' : 'Désactivée'}</Badge>
       </h2>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+      <p className="mb-6 text-[0.9rem] text-muted">
         En plus du mot de passe, un code à 6 chiffres de votre téléphone sera demandé à chaque connexion (Google Authenticator, Microsoft Authenticator, Authy…).
       </p>
 
       {codes && <RecoveryCodes codes={codes} email={email} onDone={() => setCodes(null)} />}
 
       {!enabled && !setup && (
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={begin}>
-          Activer la double authentification
-        </button>
+        <Button disabled={busy} onClick={begin}>Activer la double authentification</Button>
       )}
 
       {!enabled && setup && (
-        <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          <Image src={setup.qrDataUrl} alt="QR code à scanner" width={220} height={220} unoptimized style={{ border: '1px solid var(--border-color)', borderRadius: '8px' }} />
-          <div style={{ flex: 1, minWidth: '240px' }}>
-            <ol style={{ paddingLeft: '1.2rem', marginBottom: '1rem', lineHeight: 1.6 }}>
+        <div className="flex flex-wrap items-start gap-6">
+          <Image src={setup.qrDataUrl} alt="QR code à scanner" width={220} height={220} unoptimized className="rounded-lg border border-line" />
+          <div className="min-w-60 flex-1">
+            <ol className="mb-4 list-decimal pl-5 leading-relaxed">
               <li>Ouvrez votre application d&apos;authentification et scannez ce QR code.</li>
-              <li>Ou saisissez cette clé à la main : <code style={{ userSelect: 'all', wordBreak: 'break-all' }}>{setup.secret}</code></li>
+              <li>Ou saisissez cette clé à la main : <code className="break-all select-all">{setup.secret}</code></li>
               <li>Entrez le code à 6 chiffres affiché pour confirmer.</li>
             </ol>
-            <form onSubmit={confirm} style={{ display: 'flex', gap: '0.5rem' }}>
-              <input name="code" className="form-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} placeholder="123456" required style={{ maxWidth: '140px', letterSpacing: '0.2em' }} />
-              <button type="submit" className="btn btn-primary" disabled={busy}>Confirmer</button>
-              <button type="button" className="btn" disabled={busy} onClick={() => setSetup(null)}>Annuler</button>
+            <form onSubmit={confirm} className="flex flex-wrap gap-2">
+              <Input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} placeholder="123456" required aria-label="Code à 6 chiffres" className="max-w-[140px] tracking-[0.2em]" />
+              <Button type="submit" disabled={busy}>Confirmer</Button>
+              <Button variant="secondary" disabled={busy} onClick={() => setSetup(null)}>Annuler</Button>
             </form>
           </div>
         </div>
@@ -137,34 +136,34 @@ export default function TwoFactorCard({ enabled: initialEnabled, recoveryCodesLe
 
       {enabled && !codes && (
         <div>
-          <p style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>
+          <p className="mb-4 text-[0.9rem]">
             Codes de secours restants : <strong>{recoveryCodesLeft}</strong>
           </p>
           {mode === "none" ? (
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <button type="button" className="btn" onClick={() => setMode("regenerate")}>Générer de nouveaux codes de secours</button>
-              <button type="button" className="btn btn-danger" onClick={() => setMode("disable")}>Désactiver</button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => setMode("regenerate")}>Générer de nouveaux codes de secours</Button>
+              <Button variant="danger" onClick={() => setMode("disable")}>Désactiver</Button>
             </div>
           ) : (
-            <form onSubmit={submitProtected} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxWidth: '400px' }}>
+            <form onSubmit={submitProtected} className="flex max-w-[400px] flex-col gap-3">
               <div>
-                <label className="form-label">Mot de passe actuel</label>
-                <input type="password" name="password" className="form-input" required />
+                <Label htmlFor="tf-password">Mot de passe actuel</Label>
+                <Input id="tf-password" type="password" name="password" required autoComplete="current-password" />
               </div>
               <div>
-                <label className="form-label">Code de l&apos;application ou code de secours</label>
-                <input name="code" className="form-input" autoComplete="one-time-code" required />
+                <Label htmlFor="tf-code">Code de l&apos;application ou code de secours</Label>
+                <Input id="tf-code" name="code" autoComplete="one-time-code" required />
               </div>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button type="submit" className={`btn ${mode === 'disable' ? 'btn-danger' : 'btn-primary'}`} disabled={busy}>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" variant={mode === 'disable' ? 'danger' : 'primary'} disabled={busy}>
                   {mode === 'disable' ? 'Désactiver la double authentification' : 'Générer les codes'}
-                </button>
-                <button type="button" className="btn" onClick={() => setMode("none")}>Annuler</button>
+                </Button>
+                <Button variant="secondary" onClick={() => setMode("none")}>Annuler</Button>
               </div>
             </form>
           )}
         </div>
       )}
-    </div>
+    </Card>
   )
 }

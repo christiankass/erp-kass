@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { StatCard, DashboardHeader, ListCard, ListRow } from "@/components/dashboard/StatCard"
+import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow } from "@/components/dashboard/StatCard"
 import { formatMoney, isOverdue } from "@/lib/invoicing"
 
 export const dynamic = "force-dynamic"
@@ -43,25 +43,25 @@ export default async function FinanceDashboard() {
     <div>
       <DashboardHeader title="Tableau de bord Finance" subtitle="Encaissements, factures impayées et écritures du mois" />
 
-      <div className="dashboard-grid">
+      <StatGrid>
         <StatCard title="Encaissé ce mois" value={money(paidMonth)} color="#10b981" />
         <StatCard title="Encaissé (total)" value={money(paidTotal)} color="#3b82f6" />
         <StatCard title="Factures à encaisser" value={pending._count} sub={`(${money(pendingAmount)})`} color="#f59e0b" />
         <StatCard title="Écritures ce mois" value={journalCount} color="#8b5cf6" />
-      </div>
+      </StatGrid>
 
-      <div className="data-grid" style={{ marginTop: '2rem' }}>
+      <PanelGrid>
         <ListCard title="Factures impayées (échéance la plus proche)" empty="Aucune facture impayée." isEmpty={unpaidInvoices.length === 0}>
           {unpaidInvoices.map(inv => (
             <ListRow
               key={inv.id}
               primary={<Link href={`/finance/invoices/${inv.id}`}>{inv.reference}</Link>}
               secondary={`${inv.customer?.name || "Client inconnu"} — ${inv.dueDate ? `échéance le ${inv.dueDate.toLocaleDateString('fr-FR')}${isOverdue(inv) ? ' (en retard)' : ''}` : `émise le ${(inv.issuedAt || inv.createdAt).toLocaleDateString('fr-FR')}`}`}
-              right={<span style={{ fontWeight: 700 }}>{formatMoney(inv.total - inv.amountPaid, inv.currency)}</span>}
+              right={<span className="font-bold whitespace-nowrap">{formatMoney(inv.total - inv.amountPaid, inv.currency)}</span>}
             />
           ))}
         </ListCard>
-      </div>
+      </PanelGrid>
     </div>
   )
 }

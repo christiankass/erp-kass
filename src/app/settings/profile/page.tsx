@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import ProfileForm from "./ProfileForm";
 import TwoFactorCard from "./TwoFactorCard";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { PageHeader } from "@/components/ui";
 
 
 export default async function ProfilePage() {
@@ -22,12 +23,7 @@ export default async function ProfilePage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Mon Profil</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Gérez vos informations personnelles et votre sécurité.</p>
-        </div>
-      </div>
+      <PageHeader title="Mon Profil" subtitle="Gérez vos informations personnelles et votre sécurité." />
 
       <ProfileForm user={user ? { name: user.name, email: user.email, phone: user.phone, avatarUrl: user.avatarUrl } : null} />
       {user && (

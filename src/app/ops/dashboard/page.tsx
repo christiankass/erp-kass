@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
-import { StatCard, DashboardHeader, ListCard, ListRow, formatCurrency } from "@/components/dashboard/StatCard"
+import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow, formatCurrency } from "@/components/dashboard/StatCard"
 
 export const dynamic = "force-dynamic"
 
@@ -35,14 +35,14 @@ export default async function OpsDashboard() {
     <div>
       <DashboardHeader title="Tableau de bord Projets & Opérations" subtitle="Avancement des projets, tâches et équipements" />
 
-      <div className="dashboard-grid">
+      <StatGrid>
         <StatCard title="Projets actifs" value={activeProjects} color="#6366f1" />
         <StatCard title="Tâches à faire" value={tasksTodo} color="#f59e0b" />
         <StatCard title="Tâches en cours" value={tasksInProgress} sub={`(${tasksDone} terminées)`} color="#3b82f6" />
         <StatCard title="Matériel" value={assets._count} sub={`(${formatCurrency(assets._sum.value || 0)})`} color="#10b981" />
-      </div>
+      </StatGrid>
 
-      <div className="data-grid" style={{ marginTop: '2rem' }}>
+      <PanelGrid>
         <ListCard title="Projets en cours" empty="Aucun projet en cours." isEmpty={projects.length === 0}>
           {projects.map(p => {
             const done = p.tasks.filter(t => t.status === "DONE").length
@@ -58,7 +58,7 @@ export default async function OpsDashboard() {
             )
           })}
         </ListCard>
-      </div>
+      </PanelGrid>
     </div>
   )
 }

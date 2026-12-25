@@ -4,6 +4,8 @@ import { useState } from "react"
 import { updateCompanyLicense, toggleCompanyModule } from "@/app/admin-actions"
 import { deleteCompany } from "@/app/actions"
 import toast from "react-hot-toast"
+import { Button, Card, Input, Label, Select } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
 import { APPS_CONFIG } from "@/lib/modules"
 import type { getCompanyDetails } from "@/app/admin-actions"
@@ -29,17 +31,15 @@ export default function CompanyManager({ company }: { company: CompanyDetails })
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginTop: '2rem' }}>
-      
+    <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
+
       {/* Panneau Licence */}
-      <div className="card">
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1.5rem', color: 'var(--primary-dark)' }}>
-          Gestion de l&apos;Abonnement
-        </h2>
+      <Card>
+        <h2 className="mb-6 text-[1.2rem] font-bold text-primary-dark">Gestion de l&apos;Abonnement</h2>
         {company.isMainCompany ? (
-          <div style={{ padding: '1.5rem', background: '#f0fdf4', color: '#166534', borderRadius: '8px', border: '1px solid #bbf7d0', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Licence Super-Admin</div>
-            <div style={{ fontSize: '0.9rem' }}>Votre entreprise principale dispose d&apos;un accès illimité et permanent (à vie) à toutes les fonctionnalités du système. Aucune expiration ne s&apos;applique.</div>
+          <div className="rounded-lg border border-green-200 bg-green-50 p-6 text-center text-green-800">
+            <div className="mb-2 text-[1.1rem] font-bold">Licence Super-Admin</div>
+            <div className="text-[0.9rem]">Votre entreprise principale dispose d&apos;un accès illimité et permanent (à vie) à toutes les fonctionnalités du système. Aucune expiration ne s&apos;applique.</div>
           </div>
         ) : (
           <form action={async (formData) => {
@@ -52,43 +52,42 @@ export default function CompanyManager({ company }: { company: CompanyDetails })
             } catch (e) {
               toast.error((e as Error).message || "Une erreur est survenue")
             }
-          }} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            
+          }} className="flex flex-col gap-4">
             <div>
-              <label className="erp-label">Type d&apos;abonnement</label>
-              <select name="licenseType" className="erp-input" defaultValue={company.licenseType} onChange={handleTypeChange}>
+              <Label htmlFor="licenseType">Type d&apos;abonnement</Label>
+              <Select id="licenseType" name="licenseType" defaultValue={company.licenseType} onChange={handleTypeChange}>
                 <option value="TRIAL">Essai Gratuit (+7 jours)</option>
                 <option value="MONTHLY">Mensuel (+1 mois)</option>
                 <option value="QUARTERLY">Trimestriel (+3 mois)</option>
                 <option value="ANNUAL">Annuel (+1 an)</option>
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label className="erp-label">Date d&apos;expiration</label>
-              <input type="date" name="validUntil" className="erp-input" value={validUntil} onChange={e => setValidUntil(e.target.value)} />
+              <Label htmlFor="validUntil">Date d&apos;expiration</Label>
+              <Input id="validUntil" type="date" name="validUntil" value={validUntil} onChange={e => setValidUntil(e.target.value)} />
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', justifyContent: 'center' }}>
-              Mettre à jour l&apos;abonnement
-            </button>
+            <Button type="submit" className="mt-4">Mettre à jour l&apos;abonnement</Button>
           </form>
         )}
-      </div>
+      </Card>
 
       {/* Panneau Modules */}
-      <div className="card">
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1.5rem' }}>
-          Applications Autorisées
-        </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <Card>
+        <h2 className="mb-6 text-[1.2rem] font-bold">Applications Autorisées</h2>
+        <div className="flex flex-col gap-4">
           {availableModules.map(module => {
             const isActive = activeModules.includes(module.id);
             return (
-              <div key={module.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: isActive ? '#f0fdf4' : '#f8fafc', border: `1px solid ${isActive ? '#bbf7d0' : '#e2e8f0'}`, borderRadius: '8px' }}>
-                <span style={{ fontWeight: 600, color: isActive ? '#166534' : 'var(--text-primary)' }}>
-                  {module.title}
-                </span>
+              <div
+                key={module.id}
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-lg border p-4",
+                  isActive ? "border-green-200 bg-green-50" : "border-line bg-slate-50",
+                )}
+              >
+                <span className={cn("font-semibold", isActive ? "text-green-800" : "text-ink")}>{module.title}</span>
                 <form action={async () => {
                   try {
                     await toggleCompanyModule(company.id, module.id, !isActive)
@@ -98,23 +97,21 @@ export default function CompanyManager({ company }: { company: CompanyDetails })
                     toast.error((e as Error).message || "Une erreur est survenue")
                   }
                 }}>
-                  <button type="submit" className={`btn ${isActive ? 'btn-danger' : 'btn-primary'}`} style={{ padding: '0.25rem 1rem', fontSize: '0.85rem' }}>
+                  <Button type="submit" size="sm" variant={isActive ? "danger" : "primary"}>
                     {isActive ? 'Désactiver' : 'Activer'}
-                  </button>
+                  </Button>
                 </form>
               </div>
             )
           })}
         </div>
-      </div>
-      
+      </Card>
+
       {/* Zone Danger */}
       {!company.isMainCompany && (
-        <div className="card" style={{ gridColumn: 'span 2', border: '1px solid #fecaca', background: '#fef2f2' }}>
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1rem', color: '#b91c1c' }}>
-            Zone de Danger
-          </h2>
-          <p style={{ color: '#7f1d1d', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+        <Card className="border-red-200 bg-red-50 lg:col-span-2">
+          <h2 className="mb-4 text-[1.2rem] font-bold text-red-700">Zone de Danger</h2>
+          <p className="mb-6 text-[0.9rem] text-red-900">
             Attention : la suppression d&apos;une entreprise est irréversible. Toutes les agences, utilisateurs, et données liés à cette entreprise seront détruits.
           </p>
           <form action={async () => {
@@ -127,13 +124,10 @@ export default function CompanyManager({ company }: { company: CompanyDetails })
               }
             }
           }}>
-            <button type="submit" className="btn btn-danger" style={{ fontWeight: 600 }}>
-              Supprimer définitivement l&apos;entreprise
-            </button>
+            <Button type="submit" variant="danger">Supprimer définitivement l&apos;entreprise</Button>
           </form>
-        </div>
+        </Card>
       )}
-
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { getRoles, createRole } from "@/app/actions"
 import { getCompanyInfo, updateCompanyInfo } from "@/app/settings-actions"
-import Link from "next/link"
+import { Button, ButtonLink, Card, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { CURRENCIES } from "@/lib/invoicing"
 
 export default async function SettingsPage() {
@@ -9,109 +9,96 @@ export default async function SettingsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Paramètres de l&apos;Entreprise</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Configuration de votre espace et des informations légales</p>
-        </div>
-      </div>
+      <PageHeader title="Paramètres de l'Entreprise" subtitle="Configuration de votre espace et des informations légales" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-
+      <div className="flex flex-col gap-8">
         {/* Profil entreprise & Facturation */}
-        <div className="card" style={{ gridColumn: 'span 2' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Profil de l&apos;entreprise (Facturation)</h2>
-          <form action={updateCompanyInfo} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-            <div style={{ gridColumn: 'span 2' }}>
-              <label className="form-label">Nom de l&apos;entreprise *</label>
-              <input type="text" name="name" className="form-input" defaultValue={company?.name} required />
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Profil de l&apos;entreprise (Facturation)</h2>
+          <form action={updateCompanyInfo} className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="md:col-span-2">
+              <Label htmlFor="name">Nom de l&apos;entreprise *</Label>
+              <Input id="name" type="text" name="name" defaultValue={company?.name} required />
             </div>
-            
-            <div style={{ gridColumn: 'span 2' }}>
-              <label className="form-label">Adresse complète</label>
-              <textarea name="address" className="form-input" rows={2} defaultValue={company?.address || ''} placeholder="123 Rue de la République&#10;75001 Paris, France" />
+
+            <div className="md:col-span-2">
+              <Label htmlFor="address">Adresse complète</Label>
+              <Textarea id="address" name="address" rows={2} className="min-h-0" defaultValue={company?.address || ''} placeholder="123 Rue de la République&#10;75001 Paris, France" />
             </div>
 
             <div>
-              <label className="form-label">Numéro SIRET / RCCM</label>
-              <input type="text" name="siret" className="form-input" defaultValue={company?.siret || ''} placeholder="123 456 789 00012" />
+              <Label htmlFor="siret">Numéro SIRET / RCCM</Label>
+              <Input id="siret" type="text" name="siret" defaultValue={company?.siret || ''} placeholder="123 456 789 00012" />
             </div>
 
             <div>
-              <label className="form-label">Coordonnées Bancaires (IBAN)</label>
-              <input type="text" name="iban" className="form-input" defaultValue={company?.iban || ''} placeholder="FR76 1234 5678 9012 3456 7890 123" />
+              <Label htmlFor="iban">Coordonnées Bancaires (IBAN)</Label>
+              <Input id="iban" type="text" name="iban" defaultValue={company?.iban || ''} placeholder="FR76 1234 5678 9012 3456 7890 123" />
             </div>
 
             <div>
-              <label className="form-label">Devise de facturation</label>
-              <select name="currency" className="form-select" defaultValue={company?.currency || 'CDF'}>
+              <Label htmlFor="currency">Devise de facturation</Label>
+              <Select id="currency" name="currency" defaultValue={company?.currency || 'CDF'}>
                 {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
-              </select>
+              </Select>
             </div>
 
             <div>
-              <label className="form-label">Taux de TVA par défaut (%)</label>
-              <input type="number" name="defaultTaxRate" className="form-input" min="0" max="100" step="0.01" defaultValue={company?.defaultTaxRate ?? 16} />
+              <Label htmlFor="defaultTaxRate">Taux de TVA par défaut (%)</Label>
+              <Input id="defaultTaxRate" type="number" name="defaultTaxRate" min="0" max="100" step="0.01" defaultValue={company?.defaultTaxRate ?? 16} />
             </div>
 
-            <div style={{ gridColumn: 'span 2' }}>
-              <label className="form-label">Mentions légales (Pied de facture)</label>
-              <textarea name="invoiceNotes" className="form-input" rows={2} defaultValue={company?.invoiceNotes || ''} placeholder="Paiement exigible à réception.&#10;TVA non applicable, art. 293 B du CGI." />
+            <div className="md:col-span-2">
+              <Label htmlFor="invoiceNotes">Mentions légales (Pied de facture)</Label>
+              <Textarea id="invoiceNotes" name="invoiceNotes" rows={2} className="min-h-0" defaultValue={company?.invoiceNotes || ''} placeholder="Paiement exigible à réception.&#10;TVA non applicable, art. 293 B du CGI." />
             </div>
 
-            <div style={{ gridColumn: 'span 2', display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="submit" className="btn btn-primary">Enregistrer les paramètres</button>
+            <div className="flex justify-end md:col-span-2">
+              <Button type="submit">Enregistrer les paramètres</Button>
             </div>
           </form>
-        </div>
+        </Card>
 
         {/* Rôles */}
-        <div className="card" style={{ gridColumn: 'span 2' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Rôles & Permissions (RBAC)</h2>
-          </div>
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Rôles & Permissions (RBAC)</h2>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '2rem', alignItems: 'start' }}>
-            <div className="erp-table-container">
-              <table className="erp-table">
-                <thead>
-                  <tr>
-                    <th>Nom du Rôle</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {roles.map(role => (
-                    <tr key={role.id}>
-                      <td>
-                        <span style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: '0.9rem', padding: '0.25rem 0.75rem', background: 'var(--primary-light)', color: 'var(--primary-dark)', borderRadius: '6px' }}>
-                          {role.name}
-                        </span>
-                      </td>
-                      <td>
-                        <Link href={`/settings/roles/${role.id}`} className="btn" style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}>
-                          Gérer les permissions →
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                  {roles.length === 0 && (
-                    <tr><td colSpan={2} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>Aucun rôle créé.</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_280px]">
+            <Table>
+              <THead>
+                <tr>
+                  <Th>Nom du Rôle</Th>
+                  <Th>Action</Th>
+                </tr>
+              </THead>
+              <TBody>
+                {roles.map(role => (
+                  <Tr key={role.id}>
+                    <Td>
+                      <span className="rounded-md bg-primary-light px-3 py-1 font-mono text-[0.9rem] font-semibold text-primary-dark">
+                        {role.name}
+                      </span>
+                    </Td>
+                    <Td>
+                      <ButtonLink href={`/settings/roles/${role.id}`} variant="outline" size="sm">
+                        Gérer les permissions →
+                      </ButtonLink>
+                    </Td>
+                  </Tr>
+                ))}
+                {roles.length === 0 && <EmptyRow colSpan={2}>Aucun rôle créé.</EmptyRow>}
+              </TBody>
+            </Table>
 
-            <div style={{ background: 'var(--bg-color)', borderRadius: '12px', padding: '1.25rem' }}>
-              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '1rem' }}>Nouveau rôle</h3>
-              <form action={createRole} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <input type="text" name="name" className="form-input" placeholder="Ex: COMPTABLE" required />
-                <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Créer</button>
+            <div className="rounded-xl bg-canvas p-5">
+              <h3 className="mb-4 text-[0.95rem] font-bold">Nouveau rôle</h3>
+              <form action={createRole} className="flex flex-col gap-3">
+                <Input type="text" name="name" placeholder="Ex: COMPTABLE" required aria-label="Nom du rôle" />
+                <Button type="submit" className="w-full">Créer</Button>
               </form>
             </div>
           </div>
-        </div>
-
+        </Card>
       </div>
     </div>
   )
