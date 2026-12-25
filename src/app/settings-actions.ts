@@ -135,9 +135,9 @@ export async function getCompanyInfo() {
   return await prisma.company.findUnique({ where: { id: companyId } })
 }
 
-export async function updateCompanyInfo(formData: FormData) {
+export async function updateCompanyInfo(formData: FormData): Promise<{ success: true } | { error: string }> {
   const companyId = await getAdminCompanyId()
-  if (!companyId) return
+  if (!companyId) return { error: "Seul un administrateur peut modifier les paramètres de l'entreprise." }
 
   const name = formData.get('name') as string
   const address = formData.get('address') as string
@@ -147,22 +147,28 @@ export async function updateCompanyInfo(formData: FormData) {
   const currency = formData.get('currency') as string
   const defaultTaxRate = parseFloat(formData.get('defaultTaxRate') as string)
 
-  if (!name) return
+  if (!name) return { error: "Le nom de l'entreprise est obligatoire." }
 
-  await prisma.company.update({
-    where: { id: companyId },
-    data: {
-      name, address, siret, iban, invoiceNotes,
-      // Les nouvelles factures prennent cette devise ; les factures existantes gardent la leur
-      currency: CURRENCIES.some(c => c.code === currency) ? currency : undefined,
-      defaultTaxRate: defaultTaxRate >= 0 && defaultTaxRate <= 100 ? defaultTaxRate : undefined
-    }
-  })
-  
+  try {
+    await prisma.company.update({
+      where: { id: companyId },
+      data: {
+        name, address, siret, iban, invoiceNotes,
+        // Les nouvelles factures prennent cette devise ; les factures existantes gardent la leur
+        currency: CURRENCIES.some(c => c.code === currency) ? currency : undefined,
+        defaultTaxRate: defaultTaxRate >= 0 && defaultTaxRate <= 100 ? defaultTaxRate : undefined
+      }
+    })
+  } catch (error) {
+    console.error("Company update error:", error)
+    return { error: "Une erreur est survenue lors de l'enregistrement." }
+  }
+
   revalidatePath('/settings')
   revalidatePath('/sales/quotes/[id]', 'page')
   revalidatePath('/finance/invoices/[id]', 'page')
   revalidatePath('/finance/invoices')
+  return { success: true }
 }
 
 // ─── LICENCES / MODULES ──────────────────────────────────────────────────────

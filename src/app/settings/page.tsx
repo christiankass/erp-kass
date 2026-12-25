@@ -1,5 +1,6 @@
 import { getRoles, createRole } from "@/app/actions"
-import { getCompanyInfo, updateCompanyInfo } from "@/app/settings-actions"
+import { getCompanyInfo } from "@/app/settings-actions"
+import { CompanySettingsForm, SaveCompanyButton } from "./CompanySettingsForm"
 import { Button, ButtonLink, Card, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { CURRENCIES } from "@/lib/invoicing"
 
@@ -17,7 +18,7 @@ export default async function SettingsPage() {
           <h2 className="mb-6 text-[1.1rem] font-bold">Profil de l&apos;entreprise (Facturation)</h2>
           {/* key : après l'enregistrement React réinitialise le formulaire ; sans nouvelle clé,
               la liste des devises reviendrait à l'ancienne valeur affichée au chargement */}
-          <form key={company?.updatedAt?.toISOString()} action={updateCompanyInfo} className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <CompanySettingsForm key={company?.updatedAt?.toISOString()} className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="md:col-span-2">
               <Label htmlFor="name">Nom de l&apos;entreprise *</Label>
               <Input id="name" type="text" name="name" defaultValue={company?.name} required />
@@ -56,9 +57,9 @@ export default async function SettingsPage() {
             </div>
 
             <div className="flex justify-end md:col-span-2">
-              <Button type="submit">Enregistrer les paramètres</Button>
+              <SaveCompanyButton />
             </div>
-          </form>
+          </CompanySettingsForm>
         </Card>
 
         {/* Rôles */}
