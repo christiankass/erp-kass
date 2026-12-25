@@ -1,6 +1,11 @@
 "use client"
 
 import { useEffect, useState, type ReactNode } from "react"
+import {
+  ArrowRight, Bell, Boxes, Briefcase, ChartColumn, CircleCheck, Factory, FolderKanban, Handshake, HeartPulse,
+  Landmark, Mail, MapPin, Menu, MessageCircle, Phone, Plus, ReceiptText, Send, ShoppingCart, Star,
+  Store, Users, X, type LucideIcon,
+} from "lucide-react"
 import { cn } from "@/lib/cn"
 
 export default function LandingPage() {
@@ -126,72 +131,84 @@ export default function LandingPage() {
 
   return (
     <div className="bg-white font-sans leading-[1.55] text-site-ink sm:leading-[1.6] [html:has(&)]:scroll-smooth">
-      <header className="fixed inset-x-0 top-0 z-[1000] border-b border-site-line/80 bg-white/88 backdrop-blur-[16px]">
-        <div className={cn(container, "flex min-h-[76px] items-center justify-between gap-[30px]")}>
-          <a href="#accueil" className="flex items-center gap-2.5 text-xl font-extrabold text-site-ink">
+      <header className="fixed inset-x-0 top-0 z-[1000] border-b border-site-line/70 bg-white/85 backdrop-blur-xl">
+        <div className={cn(container, "flex h-[68px] items-center justify-between gap-6")}>
+          <a href="#accueil" className="flex shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo_v2.png" alt="kassOne Logo" width={160} height={60} className="block h-[60px] w-[160px] max-w-full object-contain" />
+            <img src="/logo_v2.png" alt="kassOne Logo" width={160} height={60} className="block h-14 w-auto max-w-[160px] object-contain" />
           </a>
 
           <nav
             id="navLinks"
             className={cn(
-              "absolute inset-x-0 top-[76px] flex-col items-start gap-7 border-b border-site-line bg-white px-[4%] py-6 font-semibold text-site-text",
-              "lg:static lg:flex lg:flex-row lg:items-center lg:border-0 lg:bg-transparent lg:p-0",
+              "absolute inset-x-0 top-[68px] flex-col items-stretch gap-1 border-b border-site-line bg-white px-[4%] py-4 text-[15px] font-medium text-site-text shadow-site",
+              "lg:static lg:flex lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none",
               isMenuOpen ? "flex" : "hidden",
             )}
           >
             {[["#modules", "Modules"], ["#avantages", "Avantages"], ["#tarifs", "Tarifs"], ["#temoignages", "Témoignages"], ["#contact", "Contact"]].map(([href, label]) => (
-              <a key={href} href={href} onClick={handleLinkClick} className="text-site-text transition-colors hover:text-site-primary">{label}</a>
+              <a key={href} href={href} onClick={handleLinkClick} className="rounded-full px-4 py-2.5 text-site-text transition-colors hover:bg-site-light hover:text-site-ink lg:py-2">{label}</a>
             ))}
+            <div className="mt-3 grid gap-2 border-t border-site-line pt-4 lg:hidden">
+              <a href="/login" className={cn(btn, btnOutline)}>Se connecter</a>
+              <a href="/register" className={cn(btn, btnPrimary)}>Essai gratuit</a>
+            </div>
           </nav>
-          <a href="/login" className={cn(btn, btnPrimary, "hidden lg:inline-flex")}>Se connecter</a>
-          <button type="button" className="cursor-pointer text-2xl lg:hidden" onClick={handleMenuClick} aria-label="Ouvrir le menu" aria-expanded={isMenuOpen}>☰</button>
+          <div className="hidden items-center gap-2 lg:flex">
+            <a href="/login" className="rounded-full px-4 py-2 text-[15px] font-medium text-site-ink transition-colors hover:bg-site-light">Se connecter</a>
+            <a href="/register" className={cn(btn, btnPrimary, "px-5 py-2.5 text-sm")}>Essai gratuit</a>
+          </div>
+          <button type="button" className="grid size-10 cursor-pointer place-items-center rounded-full text-site-ink transition-colors hover:bg-site-light lg:hidden" onClick={handleMenuClick} aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={isMenuOpen}>
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
       </header>
 
       <main>
         <section
           id="accueil"
-          className={cn(reveal, "relative overflow-hidden pt-[104px] pb-14 sm:pt-[125px] sm:pb-[95px] lg:pt-40", "bg-[radial-gradient(circle_at_10%_20%,rgb(49_87_246/0.12),transparent_32%),radial-gradient(circle_at_90%_10%,rgb(124_77_255/0.11),transparent_30%),linear-gradient(180deg,#ffffff,#f8faff)]")}
+          className={cn(reveal, "relative overflow-hidden pt-[100px] pb-14 sm:pt-[120px] sm:pb-20 lg:pt-[136px] lg:pb-24", "bg-[radial-gradient(circle_at_10%_20%,rgb(49_87_246/0.12),transparent_32%),radial-gradient(circle_at_90%_10%,rgb(124_77_255/0.11),transparent_30%),linear-gradient(180deg,#ffffff,#f8faff)]")}
           onMouseMove={(e) => { if (typeof window !== "undefined") { setMousePos({ x: (e.clientX / window.innerWidth - 0.5) * 20, y: (e.clientY / window.innerHeight - 0.5) * -20 }) } }}
         >
           <div aria-hidden className="absolute -right-[180px] -bottom-[190px] size-[420px] rounded-full bg-site-accent/8 blur-[2px]" />
-          <div className={cn(container, "relative z-[1] grid items-center gap-16 lg:grid-cols-[1.03fr_.97fr]")}>
+          <div className={cn(container, "relative z-[1] grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16")}>
             <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-2 text-[.78rem] font-bold text-site-primary-dark sm:mb-[22px] sm:text-[.9rem]">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-site-primary/15 bg-white/80 px-3.5 py-1.5 text-[.78rem] font-semibold text-site-primary-dark shadow-sm sm:mb-6 sm:text-sm">
                 <span className="size-2 rounded-full bg-site-accent shadow-[0_0_0_5px_rgb(24_197_143/0.12)]"></span>
                 ERP intelligent pour entreprises ambitieuses
               </div>
 
-              <h1 className="mb-4 text-[2rem] leading-[1.12] font-bold tracking-[-0.03em] sm:mb-6 sm:text-[clamp(2.6rem,5.5vw,4.7rem)] sm:leading-[1.04] sm:tracking-[-0.045em]">
+              <h1 className="mb-5 text-[2rem] leading-[1.12] font-bold tracking-[-0.03em] text-balance sm:mb-6 sm:text-5xl sm:leading-[1.08] lg:text-[3.4rem] xl:text-[3.6rem]">
                 Pilotez toute votre entreprise depuis <span className={gradientText}>une seule plateforme</span>
               </h1>
 
-              <p className="mb-6 max-w-[650px] text-base text-site-text sm:mb-[30px] sm:text-[1.12rem]">
+              <p className="mb-8 max-w-[560px] text-base leading-relaxed text-site-text sm:text-lg">
                 Centralisez vos ventes, finances, stocks, ressources humaines, achats,
                 projets et relations clients dans un ERP moderne, sécurisé et facile à utiliser.
               </p>
 
-              <div className="mb-[30px] flex flex-wrap gap-3.5">
-                <a href="/register" className={cn(btn, btnPrimary, "max-sm:flex-[1_1_100%]")}>Essai gratuit de 7 jours →</a>
-                <a href="#modules" className={cn(btn, btnOutline, "max-sm:flex-[1_1_100%]")}>Découvrir les modules</a>
+              <div className="mb-8 flex flex-wrap gap-3">
+                <a href="/register" className={cn(btn, btnPrimary, btnLg, "group max-sm:flex-[1_1_100%]")}>
+                  Essai gratuit de 7 jours
+                  <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
+                </a>
+                <a href="#modules" className={cn(btn, btnOutline, btnLg, "max-sm:flex-[1_1_100%]")}>Découvrir les modules</a>
               </div>
 
-              <div className="flex flex-wrap gap-x-[18px] gap-y-2 text-[.86rem] font-semibold text-site-muted sm:gap-6 sm:text-[.93rem]">
+              <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-site-muted sm:gap-x-6">
                 {["Installation rapide", "Support dédié", "Données sécurisées"].map(t => (
-                  <span key={t} className="before:mr-[7px] before:font-extrabold before:text-site-accent before:content-['✓']">{t}</span>
+                  <span key={t} className="inline-flex items-center gap-1.5"><CircleCheck size={17} className="text-site-accent" />{t}</span>
                 ))}
               </div>
             </div>
 
             <div className="w-full perspective-[1000px]">
               <div
-                className="relative rounded-3xl bg-site-ink p-4 shadow-[0_32px_70px_rgb(16_24_40/0.24)] transition-transform duration-100 ease-out transform-3d"
+                className="relative rounded-[22px] bg-site-ink/95 p-2.5 shadow-[0_40px_80px_-20px_rgb(16_24_40/0.35)] ring-1 ring-white/10 transition-transform duration-100 ease-out transform-3d sm:p-3"
                 aria-label="Aperçu du tableau de bord ERP"
                 style={{ transform: `rotateX(${mousePos.y}deg) rotateY(${mousePos.x}deg)` }}
               >
-                <div className="overflow-hidden rounded-[17px] bg-[#f5f7fb]">
+                <div className="overflow-hidden rounded-[15px] bg-[#f5f7fb]">
                   <div className="flex items-center gap-[7px] border-b border-site-line bg-white px-4 py-[13px]">
                     <span className="size-[9px] rounded-full bg-[#d0d5dd]"></span>
                     <span className="size-[9px] rounded-full bg-[#d0d5dd]"></span>
@@ -211,8 +228,8 @@ export default function LandingPage() {
                       <div className="mb-4 grid gap-3 sm:grid-cols-3">
                         {[["Chiffre d'affaires", "48 750 $"], ["Commandes", "1 284"], ["Clients actifs", "438"]].map(([label, value]) => (
                           <div key={label} className="rounded-[13px] border border-site-line bg-white p-4">
-                            <small className="text-[.72rem] text-site-muted">{label}</small>
-                            <strong className="mt-[7px] block text-[1.2rem]">{value}</strong>
+                            <small className="block truncate text-[.72rem] font-medium text-site-muted">{label}</small>
+                            <strong className="mt-1.5 block text-lg tracking-tight">{value}</strong>
                           </div>
                         ))}
                       </div>
@@ -235,9 +252,13 @@ export default function LandingPage() {
 
         <section className={reveal}>
           <div className={container}>
-            <p className="my-5 text-center text-[0.95rem] font-semibold tracking-[0.05em] text-site-muted uppercase">Une solution adaptée aux PME, grandes entreprises et institutions</p>
-            <div className="grid gap-5 text-center text-[1.05rem] font-extrabold text-[#98a2b3] sm:grid-cols-5">
-              {["INDUSTRIE", "SANTÉ", "COMMERCE", "SERVICES", "ADMINISTRATION"].map(t => <span key={t}>{t}</span>)}
+            <p className="mt-4 mb-6 text-center text-xs font-semibold tracking-[0.12em] text-site-muted uppercase sm:text-sm">Une solution adaptée aux PME, grandes entreprises et institutions</p>
+            <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
+              {sectors.map(({ label, icon: Icon }) => (
+                <span key={label} className="flex items-center justify-center gap-2 rounded-full border border-site-line bg-white px-4 py-2.5 text-sm font-semibold text-site-text last:col-span-2 sm:last:col-span-1">
+                  <Icon size={17} className="text-site-primary" />{label}
+                </span>
+              ))}
             </div>
           </div>
         </section>
@@ -247,7 +268,7 @@ export default function LandingPage() {
           <div className="flex items-center overflow-hidden whitespace-nowrap">
             <div className="inline-block animate-marquee">
               {[...clients, ...clients].map((name, k) => (
-                <span key={k} className="mx-10 text-[1.2rem] font-semibold text-site-muted opacity-60">⭐ {name}</span>
+                <span key={k} className="mx-10 inline-flex items-center gap-2 text-lg font-semibold text-site-muted/70"><Star size={16} className="fill-current" /> {name}</span>
               ))}
             </div>
           </div>
@@ -265,15 +286,13 @@ export default function LandingPage() {
                 <article
                   key={m.title}
                   className={cn(
-                    "relative z-[1] rounded-[18px] border-2 border-transparent p-[22px] transition-all duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:p-[30px]",
-                    "[background:linear-gradient(white,white)_padding-box,conic-gradient(from_var(--angle),#e4e7ec,#e4e7ec)_border-box]",
-                    "hover:-translate-y-2 hover:animate-spin-border hover:shadow-[0_25px_50px_-12px_rgb(0_0_0/0.15)]",
-                    "hover:[background:linear-gradient(white,white)_padding-box,conic-gradient(from_var(--angle),rgb(59_130_246/0.5),rgb(139_92_246/0.5),rgb(236_72_153/0.5),rgb(244_63_94/0.5),rgb(234_179_8/0.5),rgb(16_185_129/0.5),rgb(59_130_246/0.5))_border-box]",
+                    "group relative rounded-2xl border border-site-line bg-white p-6 transition-all duration-300 ease-out sm:p-7 sm:last:col-span-2 lg:last:col-span-3",
+                    "hover:-translate-y-1 hover:border-site-primary/30 hover:shadow-[0_20px_40px_-16px_rgb(49_87_246/0.25)]",
                   )}
                 >
-                  <div className={cn(iconBox, "mb-5")}>{m.icon}</div>
-                  <h3 className="mb-2.5 text-[1.05rem] font-bold sm:text-[1.15rem]">{m.title}</h3>
-                  <p className="text-[.92rem] text-site-text sm:text-[.96rem]">{m.text}</p>
+                  <div className={cn(iconBox, "mb-5 transition-colors group-hover:bg-site-primary group-hover:text-white")}><m.icon size={24} strokeWidth={1.8} /></div>
+                  <h3 className="mb-2 text-lg font-semibold tracking-tight">{m.title}</h3>
+                  <p className="text-[.95rem] leading-relaxed text-site-text">{m.text}</p>
                 </article>
               ))}
             </div>
@@ -290,7 +309,7 @@ export default function LandingPage() {
 
             <div>
               <h2 className={cn(sectionTitle, "mb-[22px]")}>Des décisions plus rapides grâce aux données en temps réel</h2>
-              <p className="mb-7 text-site-text">
+              <p className="mb-8 text-base leading-relaxed text-site-text sm:text-lg">
                 kassOne transforme vos données opérationnelles en tableaux de bord clairs,
                 afin que vos responsables puissent anticiper, décider et agir rapidement.
               </p>
@@ -298,7 +317,7 @@ export default function LandingPage() {
               <div className="mb-8 grid gap-[17px]">
                 {benefits.map(b => (
                   <div key={b.title} className="flex items-start gap-[13px]">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8fff6] font-black text-site-accent">✓</span>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-site-accent/10 text-site-accent"><CircleCheck size={18} /></span>
                     <div>
                       <strong className="mb-[3px] block">{b.title}</strong>
                       <span className="text-[.92rem] text-site-text sm:text-[.94rem]">{b.text}</span>
@@ -307,7 +326,7 @@ export default function LandingPage() {
                 ))}
               </div>
 
-              <a href="/register" className={cn(btn, btnPrimary)}>Créer mon compte</a>
+              <a href="/register" className={cn(btn, btnPrimary, btnLg, "group")}>Créer mon compte <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></a>
             </div>
           </div>
         </section>
@@ -316,7 +335,7 @@ export default function LandingPage() {
           <div className={cn(container, "grid grid-cols-2 gap-[26px] text-center lg:grid-cols-4")}>
             {stats.map(([value, label]) => (
               <div key={label}>
-                <strong className="mb-1.5 block text-[1.8rem] sm:text-[clamp(2rem,5vw,3.2rem)]">{value}</strong>
+                <strong className="mb-1.5 block text-[1.8rem] font-bold tracking-tight sm:text-4xl lg:text-5xl">{value}</strong>
                 <span className="text-[.88rem] text-[#d0d5dd] sm:text-base">{label}</span>
               </div>
             ))}
@@ -334,19 +353,19 @@ export default function LandingPage() {
                 <article
                   key={plan.name}
                   className={cn(
-                    "relative rounded-[20px] border border-site-line bg-white p-[22px] transition-[transform,box-shadow,border-color,translate,scale] duration-300 hover:-translate-y-2.5 hover:border-site-primary hover:shadow-[0_25px_50px_rgb(0_0_0/0.15)] sm:p-[34px]",
+                    "relative flex flex-col rounded-2xl border border-site-line bg-white p-6 transition-[transform,box-shadow,border-color,translate,scale] duration-300 hover:-translate-y-1 hover:border-site-primary/40 hover:shadow-[0_24px_48px_-16px_rgb(16_24_40/0.2)] sm:p-8",
                     plan.popular && "border-2 border-site-primary shadow-site sm:scale-[1.025] hover:shadow-[0_30px_60px_rgb(49_87_246/0.2)]",
                   )}
                 >
-                  {plan.popular && <span className="absolute -top-[15px] right-6 rounded-full bg-site-primary px-3 py-[7px] text-[.78rem] font-extrabold text-white">Le plus populaire</span>}
-                  <h3 className="mb-2 text-xl font-bold">{plan.name}</h3>
-                  <p className="min-h-[50px] text-site-text">{plan.text}</p>
-                  <div className="my-4 text-[1.8rem] font-extrabold sm:my-6 sm:text-[2.3rem]">
+                  {plan.popular && <span className={cn("absolute -top-3.5 right-6 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-sm", gradientBg)}>Le plus populaire</span>}
+                  <h3 className="mb-2 text-lg font-semibold">{plan.name}</h3>
+                  <p className="min-h-[50px] text-[.95rem] text-site-text">{plan.text}</p>
+                  <div className="my-5 text-[2rem] font-bold tracking-tight sm:my-6 sm:text-[2.5rem]">
                     {plan.price}{plan.monthly && <small className="text-[.9rem] font-medium text-site-muted"> / mois</small>}
                   </div>
-                  <ul className="mt-6 mb-[30px] grid list-none gap-3 text-site-text">
+                  <ul className="mb-8 grid flex-1 list-none content-start gap-3 border-t border-site-line pt-6 text-[.95rem] text-site-text">
                     {plan.features.map(f => (
-                      <li key={f} className="before:mr-2.5 before:font-extrabold before:text-site-accent before:content-['✓']">{f}</li>
+                      <li key={f} className="flex items-center gap-2.5"><CircleCheck size={18} className="shrink-0 text-site-accent" />{f}</li>
                     ))}
                   </ul>
                   <a href={plan.href} className={cn(btn, plan.popular ? btnPrimary : btnOutline, "w-full")}>{plan.cta}</a>
@@ -368,9 +387,9 @@ export default function LandingPage() {
                 style={{ transform: `translateX(-${testimonialIndex * (100 / 3)}%)` }}
               >
                 {testimonialsData.map((t, index) => (
-                  <article key={index} className="mx-2.5 min-w-[300px] flex-[0_0_calc(33.333%-20px)] rounded-[18px] border border-site-line bg-white p-[22px] sm:p-7">
-                    <div className="mb-4 tracking-[2px] text-[#f5a623]">⭐⭐⭐⭐⭐</div>
-                    <p className="mb-8 text-site-text">« {t.text} »</p>
+                  <article key={index} className="mx-2.5 flex min-w-[300px] flex-[0_0_calc(33.333%-20px)] flex-col rounded-2xl border border-site-line bg-white p-6 sm:p-7">
+                    <div className="mb-4 flex gap-0.5 text-amber-400">{Array.from({ length: 5 }).map((_, s) => <Star key={s} size={17} className="fill-current" />)}</div>
+                    <p className="mb-8 flex-1 leading-relaxed text-site-text">« {t.text} »</p>
                     <div className="flex items-center gap-3">
                       <div className={cn("grid size-11 shrink-0 place-items-center rounded-full font-extrabold text-white", gradientBg)}>{t.initials}</div>
                       <div>
@@ -387,7 +406,7 @@ export default function LandingPage() {
                     type="button"
                     key={idx}
                     onClick={() => setTestimonialIndex(idx)}
-                    className={cn("size-3 cursor-pointer rounded-full transition-colors duration-300", testimonialIndex === idx ? "bg-site-primary" : "bg-site-line")}
+                    className={cn("h-2.5 cursor-pointer rounded-full transition-all duration-300", testimonialIndex === idx ? "w-7 bg-site-primary" : "w-2.5 bg-site-line hover:bg-site-muted/40")}
                     aria-label={`Aller à la page ${idx + 1}`}
                   />
                 ))}
@@ -397,13 +416,13 @@ export default function LandingPage() {
         </section>
 
         <section>
-          <div className={cn("relative flex flex-wrap items-center justify-center gap-10 overflow-hidden px-[5%] py-10 text-left text-white md:gap-[60px]", gradientBg)}>
+          <div className={cn("relative flex flex-wrap items-center justify-center gap-8 overflow-hidden px-[5%] py-12 text-left text-white md:gap-[60px] lg:py-16", gradientBg)}>
             <div aria-hidden className="absolute -top-[90px] -right-20 size-[260px] rounded-full border-[40px] border-white/8" />
             <div className="max-w-[700px]">
-              <h2 className="mb-[15px] text-[1.6rem] leading-[1.2] font-bold sm:text-[clamp(2rem,4vw,3rem)]">Prêt à moderniser votre entreprise ?</h2>
+              <h2 className="mb-3 text-[1.6rem] leading-[1.2] font-bold tracking-tight sm:text-4xl lg:text-[2.6rem]">Prêt à moderniser votre entreprise ?</h2>
               <p className="text-white/85">Découvrez comment kassOne peut simplifier vos opérations, améliorer votre productivité et soutenir votre croissance.</p>
             </div>
-            <a href="/register" className={cn(btn, "relative z-[1] bg-white px-8 py-4 text-[1.1rem] whitespace-nowrap text-site-primary-dark hover:-translate-y-0.5")}>Créer un compte</a>
+            <a href="/register" className={cn(btn, btnLg, "group relative z-[1] bg-white whitespace-nowrap text-site-primary-dark shadow-lg hover:-translate-y-0.5")}>Créer un compte <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" /></a>
           </div>
         </section>
 
@@ -411,27 +430,27 @@ export default function LandingPage() {
         <section className={cn(reveal, "bg-white py-14 sm:py-20")}>
           <div className={container}>
             <div className="mb-[50px] text-center">
-              <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-2 text-[.78rem] font-bold text-site-primary-dark sm:mb-[22px] sm:text-[.9rem]">FAQ</span>
-              <h2 className="text-[1.6rem] leading-[1.2] font-extrabold text-site-ink sm:text-[2.5rem]">Questions fréquentes</h2>
-              <p className="mx-auto max-w-[600px] text-[.97rem] text-site-text sm:text-[1.1rem]">Tout ce que vous devez savoir sur kassOne.</p>
+              <span className={eyebrowPill}>FAQ</span>
+              <h2 className={cn(sectionTitle, "mb-4")}>Questions fréquentes</h2>
+              <p className="mx-auto max-w-[600px] text-base text-site-text sm:text-lg">Tout ce que vous devez savoir sur kassOne.</p>
             </div>
             <div className="mx-auto flex max-w-[800px] flex-col gap-[15px]">
               {faqs.map((faq, index) => {
                 const open = openFaqIndex === index
                 return (
-                  <div key={index} className="overflow-hidden rounded-xl border border-site-line bg-site-light">
+                  <div key={index} className={cn("overflow-hidden rounded-2xl border bg-white transition-colors", open ? "border-site-primary/30 shadow-sm" : "border-site-line")}>
                     <button
                       type="button"
                       aria-expanded={open}
                       onClick={() => setOpenFaqIndex(open ? null : index)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left text-[.97rem] font-semibold text-site-ink sm:p-5 sm:text-[1.1rem]"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left text-base font-semibold text-site-ink sm:px-6 sm:py-5"
                     >
                       {faq.q}
-                      <span className={cn("text-2xl transition-transform duration-300", open && "rotate-45")}>+</span>
+                      <span className={cn("grid size-8 shrink-0 place-items-center rounded-full bg-site-light text-site-text transition-transform duration-300", open && "rotate-45 bg-site-primary text-white")}><Plus size={18} /></span>
                     </button>
                     <div className={cn("grid transition-[grid-template-rows] duration-400 ease-in-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
                       <div className="overflow-hidden">
-                        <div className="px-4 pb-4 text-site-text sm:px-5 sm:pb-5">{faq.a}</div>
+                        <div className="px-4 pb-4 leading-relaxed text-site-text sm:px-6 sm:pb-5">{faq.a}</div>
                       </div>
                     </div>
                   </div>
@@ -444,22 +463,22 @@ export default function LandingPage() {
         <section className={cn(section, "bg-site-light")} id="contact">
           <div className={cn(container, "grid items-start gap-9 lg:grid-cols-[.8fr_1.2fr] lg:gap-[70px]")}>
             <div>
-              <span className="font-extrabold text-site-primary uppercase">Contact</span>
+              <span className={eyebrowPill}>Contact</span>
               <h2 className={cn(sectionTitle, "mb-[18px]")}>Parlons de votre projet ERP</h2>
               <p className="mb-[30px] text-site-text">
                 Présentez-nous vos besoins. Notre équipe vous proposera une démonstration
                 et une configuration adaptée à votre entreprise.
               </p>
 
-              {[["✉", "support@kassbusiness.com"], ["☎", "+243 832 103 454 / +243 852 177 034"], ["📍", "Kinshasa, République Démocratique du Congo"]].map(([icon, text]) => (
+              {contactInfos.map(({ icon: Icon, text }) => (
                 <div key={text} className="mb-[18px] flex items-center gap-3.5 text-site-text">
-                  <span className={cn(iconBox, "size-[42px] shrink-0")}>{icon}</span>
+                  <span className={cn(iconBox, "size-[42px] shrink-0 rounded-xl")}><Icon size={19} /></span>
                   <span>{text}</span>
                 </div>
               ))}
             </div>
 
-            <form className="rounded-[22px] border border-site-line bg-white p-[22px] shadow-site sm:p-[34px]" onSubmit={handleFormSubmit}>
+            <form className="rounded-2xl border border-site-line bg-white p-6 shadow-site sm:p-8" onSubmit={handleFormSubmit}>
               <div className="grid sm:grid-cols-2 sm:gap-x-[18px]">
                 <FormRow id="name" label="Nom complet"><input id="name" type="text" placeholder="Votre nom" required className={siteInput} /></FormRow>
                 <FormRow id="company" label="Entreprise"><input id="company" type="text" placeholder="Nom de l’entreprise" required className={siteInput} /></FormRow>
@@ -470,7 +489,7 @@ export default function LandingPage() {
                 </FormRow>
               </div>
 
-              <button type="submit" className={cn(btn, btnPrimary)}>Envoyer la demande</button>
+              <button type="submit" className={cn(btn, btnPrimary, "max-sm:w-full")}>Envoyer la demande <Send size={16} /></button>
               {formMessage && <p className="mt-[15px] font-semibold text-site-accent">{formMessage}</p>}
             </form>
           </div>
@@ -507,7 +526,7 @@ export default function LandingPage() {
       {/* Notifications en direct */}
       {notification && (
         <div className="fixed bottom-[30px] left-4 z-[9999] flex max-w-[calc(100vw-110px)] animate-toast-in items-center gap-[15px] rounded-xl border border-site-line bg-white px-5 py-[15px] shadow-site sm:left-[30px]">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-site-light text-[1.2rem]">🔔</div>
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-site-primary/10 text-site-primary"><Bell size={19} /></div>
           <div>
             <div className="text-[0.95rem] font-bold text-site-ink">{notification.title}</div>
             <div className="text-[0.85rem] text-site-text">{notification.desc}</div>
@@ -529,7 +548,7 @@ export default function LandingPage() {
               <span className="size-2.5 rounded-full bg-green-500 shadow-[0_0_0_2px_rgb(255_255_255/0.2)]"></span>
               Support en ligne
             </span>
-            <button type="button" aria-label="Fermer le chat" className="cursor-pointer text-xl text-white/80 transition-colors hover:text-white" onClick={() => setIsChatOpen(false)}>✕</button>
+            <button type="button" aria-label="Fermer le chat" className="cursor-pointer text-xl text-white/80 transition-colors hover:text-white" onClick={() => setIsChatOpen(false)}><X size={20} /></button>
           </div>
           <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-site-light p-5" id="chat-body">
             {chatMessages.map((msg, i) => (
@@ -594,7 +613,7 @@ export default function LandingPage() {
                 onChange={(e) => setChatInput(e.target.value)}
                 className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-base text-site-ink outline-none sm:text-[0.95rem]"
               />
-              <button type="submit" aria-label="Envoyer" className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-site-primary text-white transition-transform hover:scale-105">➤</button>
+              <button type="submit" aria-label="Envoyer" className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-site-primary text-white transition-transform hover:scale-105"><Send size={16} /></button>
             </form>
           </div>
         </div>
@@ -605,7 +624,7 @@ export default function LandingPage() {
           onClick={() => setIsChatOpen(!isChatOpen)}
           aria-label="Ouvrir le chat"
         >
-          {isChatOpen ? '✕' : '💬'}
+          {isChatOpen ? <X size={24} /> : <MessageCircle size={26} />}
         </button>
       </div>
     </div>
@@ -614,25 +633,28 @@ export default function LandingPage() {
 
 /* ---------- Styles partagés du site vitrine (classes Tailwind) ---------- */
 
-const container = "mx-auto w-[min(1160px,92%)]"
-const section = "py-14 sm:py-[72px] lg:py-24"
+const container = "mx-auto w-[min(1200px,92%)]"
+const section = "py-14 sm:py-20 lg:py-28"
 /** Apparition au défilement : la classe animate-on-scroll sert de repère à l'IntersectionObserver, qui ajoute « visible ». */
 const reveal = "animate-on-scroll translate-y-[30px] opacity-0 transition-all duration-800 ease-out [&.visible]:translate-y-0 [&.visible]:opacity-100"
 const gradientBg = "bg-linear-135 from-site-primary to-site-secondary"
 const gradientText = "bg-linear-135 from-site-primary to-site-secondary bg-clip-text text-transparent"
-const sectionTitle = "text-[1.6rem] leading-[1.2] font-bold sm:text-[clamp(2rem,4vw,3rem)] sm:leading-[1.15]"
-const iconBox = "grid size-[52px] place-items-center rounded-[14px] bg-indigo-50 text-[1.45rem]"
-const btn = "inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-transparent px-[22px] py-3.5 font-bold transition-all duration-250 ease-out"
-const btnPrimary = cn(gradientBg, "text-white shadow-[0_12px_30px_rgb(49_87_246/0.28)] hover:-translate-y-0.5 hover:text-white hover:shadow-[0_16px_36px_rgb(49_87_246/0.36)]")
-const btnOutline = "border-site-line bg-white text-site-ink hover:border-site-primary hover:text-site-primary"
+const sectionTitle = "text-[1.6rem] leading-[1.2] font-bold tracking-tight text-balance sm:text-4xl sm:leading-[1.15] lg:text-[2.6rem]"
+const eyebrowPill = "mb-4 inline-flex items-center gap-2 rounded-full border border-site-primary/15 bg-site-primary/5 px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] text-site-primary-dark uppercase sm:text-[.8rem]"
+const iconBox = "grid size-12 place-items-center rounded-2xl bg-site-primary/8 text-site-primary"
+/** Boutons du site vitrine : forme « pilule », taille normale (en-tête, cartes) ou grande (btnLg, appels principaux). */
+const btn = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3 text-[15px] font-semibold transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-primary"
+const btnLg = "px-7 py-3.5 text-base"
+const btnPrimary = cn(gradientBg, "text-white shadow-[0_8px_24px_-6px_rgb(49_87_246/0.5)] hover:-translate-y-0.5 hover:text-white hover:shadow-[0_14px_30px_-8px_rgb(49_87_246/0.6)]")
+const btnOutline = "border-site-line bg-white text-site-ink shadow-sm hover:border-site-primary/40 hover:bg-site-light"
 const siteInput = "w-full rounded-[11px] border border-site-line px-[15px] py-3.5 text-site-ink outline-none transition-all duration-200 focus:border-site-primary focus:shadow-[0_0_0_4px_rgb(49_87_246/0.1)]"
 
 function SectionHeading({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto mb-[34px] max-w-[720px] text-center sm:mb-14">
-      <span className="mb-3 inline-block text-[.76rem] font-bold tracking-[0.08em] text-site-primary uppercase sm:text-[0.9rem]">{eyebrow}</span>
-      <h2 className={cn(sectionTitle, "mb-[18px]")}>{title}</h2>
-      <p className="text-[.97rem] text-site-text sm:text-[1.05rem]">{children}</p>
+    <div className="mx-auto mb-10 max-w-[680px] text-center sm:mb-14">
+      <span className={eyebrowPill}>{eyebrow}</span>
+      <h2 className={cn(sectionTitle, "mb-4")}>{title}</h2>
+      <p className="text-base leading-relaxed text-site-text sm:text-lg">{children}</p>
     </div>
   )
 }
@@ -662,14 +684,28 @@ function FormRow({ id, label, className, children }: { id: string; label: string
 
 const clients = ["Pharmacies Plus", "TechCorp Solutions", "Supermarchés K", "BTP Construction", "Agence Digitale PRO"]
 
-const modules = [
-  { icon: "📊", title: "Finance & Comptabilité", text: "Facturation, dépenses, trésorerie, budgets, journaux comptables et rapports financiers." },
-  { icon: "🧾", title: "Facturation & Abonnements", text: "Abonnements clients, factures récurrentes générées à chaque échéance, relances et suivi des impayés." },
-  { icon: "📦", title: "Stocks & Entrepôts", text: "Suivi des mouvements, inventaires, alertes de rupture, lots et gestion multi-entrepôts." },
-  { icon: "🤝", title: "CRM & Ventes", text: "Prospects, clients, opportunités, devis, commandes et suivi complet du cycle commercial." },
-  { icon: "👥", title: "Ressources humaines", text: "Dossiers employés, présence, congés, contrats, paie, évaluations et recrutement." },
-  { icon: "🛒", title: "Achats & Fournisseurs", text: "Demandes d’achat, bons de commande, fournisseurs, réceptions et contrôle des coûts." },
-  { icon: "📁", title: "Projets & Opérations", text: "Planification, tâches, équipes, budgets, échéances, documents et suivi de performance." },
+const sectors: { label: string; icon: LucideIcon }[] = [
+  { label: "Industrie", icon: Factory },
+  { label: "Santé", icon: HeartPulse },
+  { label: "Commerce", icon: Store },
+  { label: "Services", icon: Briefcase },
+  { label: "Administration", icon: Landmark },
+]
+
+const contactInfos: { icon: LucideIcon; text: string }[] = [
+  { icon: Mail, text: "support@kassbusiness.com" },
+  { icon: Phone, text: "+243 832 103 454 / +243 852 177 034" },
+  { icon: MapPin, text: "Kinshasa, République Démocratique du Congo" },
+]
+
+const modules: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: ChartColumn, title: "Finance & Comptabilité", text: "Facturation, dépenses, trésorerie, budgets, journaux comptables et rapports financiers." },
+  { icon: ReceiptText, title: "Facturation & Abonnements", text: "Abonnements clients, factures récurrentes générées à chaque échéance, relances et suivi des impayés." },
+  { icon: Boxes, title: "Stocks & Entrepôts", text: "Suivi des mouvements, inventaires, alertes de rupture, lots et gestion multi-entrepôts." },
+  { icon: Handshake, title: "CRM & Ventes", text: "Prospects, clients, opportunités, devis, commandes et suivi complet du cycle commercial." },
+  { icon: Users, title: "Ressources humaines", text: "Dossiers employés, présence, congés, contrats, paie, évaluations et recrutement." },
+  { icon: ShoppingCart, title: "Achats & Fournisseurs", text: "Demandes d’achat, bons de commande, fournisseurs, réceptions et contrôle des coûts." },
+  { icon: FolderKanban, title: "Projets & Opérations", text: "Planification, tâches, équipes, budgets, échéances, documents et suivi de performance." },
 ]
 
 const benefits = [
