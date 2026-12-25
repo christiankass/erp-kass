@@ -1,18 +1,26 @@
 import { getRoles, createRole } from "@/app/actions"
 import { getCompanyInfo } from "@/app/settings-actions"
 import { CompanySettingsForm, SaveCompanyButton } from "./CompanySettingsForm"
+import { CompanyLogoForm } from "./CompanyLogoForm"
+import { getCompanyLogoUrl } from "@/lib/company-logo"
 import { Button, ButtonLink, Card, Checkbox, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { CURRENCIES } from "@/lib/invoicing"
 
 export default async function SettingsPage() {
   const roles = await getRoles()
-  const company = await getCompanyInfo()
+  const [company, logoUrl] = await Promise.all([getCompanyInfo(), getCompanyLogoUrl()])
 
   return (
     <div>
       <PageHeader title="Paramètres de l'Entreprise" subtitle="Configuration de votre espace et des informations légales" />
 
       <div className="flex flex-col gap-8">
+        {/* Logo affiché sur les documents de l'entreprise */}
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Logo de l&apos;entreprise</h2>
+          <CompanyLogoForm logoUrl={logoUrl} companyName={company?.name || "Votre entreprise"} />
+        </Card>
+
         {/* Profil entreprise & Facturation */}
         <Card>
           <h2 className="mb-6 text-[1.1rem] font-bold">Profil de l&apos;entreprise (Facturation)</h2>

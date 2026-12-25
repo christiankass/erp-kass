@@ -29,13 +29,18 @@ export function DocumentHeader({
   title: ReactNode
   meta?: ReactNode
   stamp?: { label: string; tone: "success" | "danger" }
-  company: { name: string; address?: string | null; legal?: string[] }
+  /** logoUrl : logo envoyé par l'entreprise dans Paramètres ; sans logo, son nom en tient lieu. */
+  company: { name: string; address?: string | null; legal?: string[]; logoUrl?: string | null }
 }) {
   return (
     <div className="mb-8 grid items-start gap-6 border-b-2 border-slate-100 pb-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-8 md:mb-12">
       <div className="min-w-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo_v2.png" alt="Logo" className="mb-6 h-[50px] w-auto object-contain" />
+        {company.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={company.logoUrl} alt={`Logo ${company.name}`} className="mb-6 h-16 w-auto max-w-[240px] object-contain object-left" />
+        ) : (
+          <div className="mb-6 text-2xl leading-tight font-extrabold break-words text-ink">{company.name}</div>
+        )}
         <h2 className="text-3xl leading-tight font-extrabold text-primary-dark xl:text-[2.5rem]">{title}</h2>
         {meta && <div className="mt-2 flex flex-col gap-1 text-slate-500">{meta}</div>}
         {stamp && (
@@ -50,7 +55,8 @@ export function DocumentHeader({
         )}
       </div>
       <div className="sm:max-w-[260px] sm:text-right">
-        <h3 className="mb-2 text-[1.2rem] font-bold text-slate-700">{company.name.toUpperCase()}</h3>
+        {/* Sans logo, le nom est déjà en tête à gauche */}
+        {company.logoUrl && <h3 className="mb-2 text-[1.2rem] font-bold text-slate-700">{company.name.toUpperCase()}</h3>}
         {company.address ? (
           <p className="text-[0.9rem] whitespace-pre-line text-slate-500">{company.address}</p>
         ) : (

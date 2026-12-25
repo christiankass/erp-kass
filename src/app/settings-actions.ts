@@ -11,6 +11,7 @@ import bcrypt from "bcryptjs"
 import { promises as fs } from "fs"
 import path from "path"
 import { CURRENCIES } from "@/lib/invoicing"
+import { LOGO_MAX_BYTES, detectLogoType } from "@/lib/company-logo"
 
 
 async function getSessionCompanyId() {
@@ -171,6 +172,56 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
   revalidatePath('/sales/quotes/[id]', 'page')
   revalidatePath('/finance/invoices/[id]', 'page')
   revalidatePath('/finance/invoices')
+  return { success: true }
+}
+
+// Pages qui affichent le logo de l'entreprise
+function revalidateLogoPages() {
+  revalidatePath('/settings')
+  revalidatePath('/sales/quotes/[id]', 'page')
+  revalidatePath('/sales/invoices/[id]', 'page')
+  revalidatePath('/finance/invoices/[id]', 'page')
+  revalidatePath('/billing/invoices/[id]', 'page')
+  revalidatePath('/hr/payroll/[id]', 'page')
+  revalidatePath('/retail/pos')
+  revalidatePath('/pharmacy/pos')
+}
+
+// Envoie ou remplace le logo de l'entreprise connectée (PNG, JPEG ou WebP, 2 Mo max)
+export async function uploadCompanyLogo(formData: FormData): Promise<{ success: true } | { error: string }> {
+  const companyId = await getAdminCompanyId()
+  if (!companyId) return { error: "Seul un administrateur peut changer le logo de l'entreprise." }
+
+  const file = formData.get('logo')
+  if (!(file instanceof File) || file.size === 0) return { error: "Choisissez une image." }
+  if (file.size > LOGO_MAX_BYTES) return { error: "Le logo ne doit pas dépasser 2 Mo." }
+
+  const data = Buffer.from(await file.arrayBuffer())
+  const mimeType = detectLogoType(data)
+  if (!mimeType) return { error: "Format non supporté : envoyez une image PNG, JPEG ou WebP." }
+
+  try {
+    await prisma.companyLogo.upsert({
+      where: { companyId },
+      create: { companyId, data, mimeType },
+      update: { data, mimeType },
+    })
+  } catch (error) {
+    console.error("Company logo upload error:", error)
+    return { error: "Une erreur est survenue lors de l'enregistrement du logo." }
+  }
+
+  revalidateLogoPages()
+  return { success: true }
+}
+
+// Retire le logo : les documents affichent alors le nom de l'entreprise
+export async function removeCompanyLogo(): Promise<{ success: true } | { error: string }> {
+  const companyId = await getAdminCompanyId()
+  if (!companyId) return { error: "Seul un administrateur peut changer le logo de l'entreprise." }
+
+  await prisma.companyLogo.deleteMany({ where: { companyId } })
+  revalidateLogoPages()
   return { success: true }
 }
 
