@@ -15,7 +15,9 @@ export default async function SettingsPage() {
         {/* Profil entreprise & Facturation */}
         <Card>
           <h2 className="mb-6 text-[1.1rem] font-bold">Profil de l&apos;entreprise (Facturation)</h2>
-          <form action={updateCompanyInfo} className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* key : après l'enregistrement React réinitialise le formulaire ; sans nouvelle clé,
+              la liste des devises reviendrait à l'ancienne valeur affichée au chargement */}
+          <form key={company?.updatedAt?.toISOString()} action={updateCompanyInfo} className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="md:col-span-2">
               <Label htmlFor="name">Nom de l&apos;entreprise *</Label>
               <Input id="name" type="text" name="name" defaultValue={company?.name} required />
