@@ -1,6 +1,6 @@
-import { createPlan, getBillingSettings, getPlans, setPlanActive } from "@/app/billing-actions"
+import { createPlan, getBillingSettings, getPlans } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
-import ActionButton from "@/components/billing/ActionButton"
+import PlanActions from "@/components/billing/PlanActions"
 import { BILLING_INTERVALS } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
 import { Badge, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
@@ -14,7 +14,8 @@ export default async function PlansPage() {
     <div>
       <PageHeader title="Formules d'abonnement" subtitle="Les offres que vous vendez par abonnement : prix HT, TVA et périodicité de facturation." />
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(300px,1fr)_2fr]">
+      <div className="grid grid-cols-1 items-start gap-6 2xl:grid-cols-[minmax(320px,1fr)_2fr]">
+        {/* Sous 1536 px, la liste passe au-dessus du formulaire pour garder les boutons des formules en vue */}
         <ActionForm action={createPlan} success="Formule créée" submitLabel="Créer la formule">
           <h2 className="mb-4 text-[1.1rem] font-bold">Nouvelle formule</h2>
           <Field label="Nom *" htmlFor="plan-name">
@@ -45,32 +46,49 @@ export default async function PlansPage() {
           </Field>
         </ActionForm>
 
-        <Card className="min-w-0">
+        <Card className="order-first min-w-0 2xl:order-none">
           <h2 className="mb-4 text-[1.1rem] font-bold">Formules ({plans.length})</h2>
           <Table>
             <THead>
-              <tr><Th>Formule</Th><Th>Périodicité</Th><Th>Prix HT</Th><Th>TVA</Th><Th>Abonnés actifs</Th><Th>Statut</Th><Th></Th></tr>
+              <tr><Th>Formule</Th><Th>Périodicité</Th><Th>Prix HT</Th><Th>Abonnés</Th><Th className="hidden text-right md:table-cell">Actions</Th></tr>
             </THead>
             <TBody>
-              {plans.map(plan => (
-                <Tr key={plan.id} className={cn(!plan.active && "opacity-60")}>
-                  <Td className="font-semibold">
-                    {plan.name}
+              {plans.map(plan => {
+                const activeCount = plan.subscriptions.filter(s => s.status === "ACTIVE").length
+                const actions = (
+                  <PlanActions
+                    plan={plan}
+                    subscriptionCount={plan.subscriptions.length}
+                    activeCount={activeCount}
+                    currency={currency}
+                    taxEnabled={settings?.taxEnabled !== false}
+                  />
+                )
+                return (
+                <Tr key={plan.id} className={cn(!plan.active && "bg-slate-50/60")}>
+                  <Td className={cn("font-semibold", !plan.active && "text-muted")}>
+                    <span className="flex flex-wrap items-center gap-2">
+                      {plan.name}
+                      <Badge tone={plan.active ? "success" : "info"}>{plan.active ? "En vente" : "Archivée"}</Badge>
+                    </span>
                     {plan.description && <span className="block text-[0.8rem] font-normal text-muted">{plan.description}</span>}
+                    {/* Sur téléphone, les boutons passent sous le nom pour rester visibles sans faire défiler le tableau */}
+                    <div className="mt-3 md:hidden">{actions}</div>
                   </Td>
                   <Td>{BILLING_INTERVALS[plan.interval]?.label || plan.interval}</Td>
-                  <Td className="whitespace-nowrap">{formatMoney(plan.price, currency)}</Td>
-                  <Td className="whitespace-nowrap">{plan.taxRate} %</Td>
-                  <Td>{plan._count.subscriptions}</Td>
-                  <Td><Badge tone={plan.active ? "success" : "info"}>{plan.active ? "En vente" : "Archivée"}</Badge></Td>
-                  <Td>
-                    <ActionButton action={setPlanActive.bind(null, plan.id, !plan.active)} success={plan.active ? "Formule archivée" : "Formule remise en vente"} size="sm">
-                      {plan.active ? "Archiver" : "Réactiver"}
-                    </ActionButton>
+                  <Td className="whitespace-nowrap">
+                    {formatMoney(plan.price, currency)}
+                    <span className="block text-[0.8rem] text-muted">TVA {plan.taxRate} %</span>
                   </Td>
+                  <Td className="whitespace-nowrap">
+                    {activeCount} actif{activeCount > 1 ? "s" : ""}
+                    {plan.subscriptions.length > activeCount && <span className="block text-[0.8rem] text-muted">{plan.subscriptions.length} au total</span>}
+                  </Td>
+                  <Td className="hidden md:table-cell">{actions}</Td>
                 </Tr>
-              ))}
-              {plans.length === 0 && <EmptyRow colSpan={7}>Aucune formule. Créez-en une pour commencer à vendre des abonnements.</EmptyRow>}
+                )
+              })}
+              {plans.length === 0 && <EmptyRow colSpan={5}>Aucune formule. Créez-en une pour commencer à vendre des abonnements.</EmptyRow>}
             </TBody>
           </Table>
         </Card>
