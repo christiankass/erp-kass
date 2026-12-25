@@ -44,12 +44,15 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
         </>}
         actions={<>
           <ButtonLink href={basePath} variant="outline">Retour aux factures</ButtonLink>
+          {invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID') && (
+            <ButtonLink href="#encaissement">Encaisser</ButtonLink>
+          )}
           <PrintButton />
         </>}
       />
 
       {invoice.source !== 'POS' && ['DRAFT', 'SENT', 'PARTIALLY_PAID'].includes(invoice.status) && (
-        <InvoiceActions basePath={basePath} key={`${invoice.status}-${balance}`} invoiceId={invoice.id} status={invoice.status} balance={balance} currency={invoice.currency} />
+        <InvoiceActions basePath={basePath} key={`${invoice.status}-${balance}`} invoiceId={invoice.id} status={invoice.status} total={invoice.total} balance={balance} currency={invoice.currency} />
       )}
 
       <DocumentSheet>

@@ -134,7 +134,7 @@ export async function getQuotes() {
   if (!companyId) return []
   return await prisma.quotation.findMany({
     where: { companyId },
-    include: { customer: true, lines: true },
+    include: { customer: true, lines: true, invoice: { select: { id: true, status: true } } },
     orderBy: { createdAt: 'desc' }
   })
 }

@@ -73,10 +73,17 @@ export default async function QuotesPage() {
                         <form action={async () => {
                           "use server";
                           const invoice = await convertQuoteToInvoice(quote.id);
-                          redirect(`/finance/invoices/${invoice.id}`)
+                          redirect(`/sales/invoices/${invoice.id}`)
                         }}>
                           <Button type="submit" size="sm">{dict.sales.btnInvoice}</Button>
                         </form>
+                      )}
+                      {quote.status === 'INVOICED' && quote.invoice && (
+                        <ButtonLink href={`/sales/invoices/${quote.invoice.id}`} size="sm" variant={quote.invoice.status === 'PAID' ? 'outline' : 'primary'}>
+                          {quote.invoice.status === 'DRAFT' ? dict.sales.btnOpenInvoice
+                            : quote.invoice.status === 'SENT' || quote.invoice.status === 'PARTIALLY_PAID' ? dict.sales.btnCollect
+                            : dict.sales.btnViewInvoice}
+                        </ButtonLink>
                       )}
                     </div>
                   </Td>
