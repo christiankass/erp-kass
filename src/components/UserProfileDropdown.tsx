@@ -47,7 +47,7 @@ export default function UserProfileDropdown({ session, companyName, dict, avatar
           )}
         </div>
         <div style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div>
+          <div className="user-profile-text">
             <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{session?.user?.name || 'Visiteur'}</div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{session ? companyName : dict.topbar.notConnected}</div>
           </div>

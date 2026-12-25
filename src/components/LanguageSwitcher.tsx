@@ -19,6 +19,7 @@ export default function LanguageSwitcher({ currentLocale }: { currentLocale: str
 
   return (
     <button 
+      className="language-switcher"
       onClick={toggleLanguage}
       disabled={isPending}
       style={{ 
