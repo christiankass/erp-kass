@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/db"
+import type { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { getActiveCompanyId } from "@/lib/session"
 import { generateReference } from "@/lib/reference"
@@ -324,25 +325,120 @@ export async function markInvoiceAsPaid(id: string, paymentMethod: string): Prom
   return recordPayment(id, { amount: round2(invoice.total - invoice.amountPaid), method: paymentMethod })
 }
 
-// Annulation d'une facture sans paiement. Une facture émise est contre-passée dans le journal.
-export async function cancelInvoice(id: string): Promise<ActionResult> {
+// Contre-passe un encaissement : il reste dans l'historique, marqué annulé, avec son motif.
+// L'écriture de règlement est inversée (411 au débit, caisse / banque / mobile money au crédit).
+async function reversePayment(
+  tx: Prisma.TransactionClient,
+  companyId: string,
+  invoiceReference: string,
+  payment: { id: string; amount: number; method: string },
+  reason: string,
+  now: Date
+) {
+  const claimed = await tx.invoicePayment.updateMany({
+    where: { id: payment.id, companyId, cancelledAt: null },
+    data: { cancelledAt: now, cancelReason: reason }
+  })
+  if (claimed.count === 0) throw new Error("Cet encaissement a déjà été annulé")
+  await tx.journalEntry.create({
+    data: {
+      reference: `ANN-PAY-${invoiceReference}`,
+      description: `Annulation règlement facture ${invoiceReference} (${PAYMENT_METHODS[payment.method] || payment.method})${reason ? ` : ${reason}` : ''}`,
+      date: now,
+      companyId,
+      lines: {
+        create: [
+          { accountId: await getOrCreateAccount(tx, companyId, ACCOUNTS.customers), debit: payment.amount, credit: 0 },
+          { accountId: await getOrCreateAccount(tx, companyId, paymentAccount(payment.method)), debit: 0, credit: payment.amount }
+        ]
+      }
+    }
+  })
+}
+
+function cleanReason(reason: string | undefined) {
+  return (reason || '').trim().slice(0, 500)
+}
+
+// Annulation d'un encaissement : la facture retrouve son reste à payer et son statut
+export async function cancelPayment(paymentId: string, reason: string): Promise<ActionResult> {
   const companyId = await getSessionCompanyId()
   if (!companyId) return { ok: false, error: "Non autorisé" }
+  const motif = cleanReason(reason)
+  if (motif.length < 3) return { ok: false, error: "Indiquez le motif de l'annulation" }
+
+  let invoiceId = ''
+  try {
+    await prisma.$transaction(async (tx) => {
+      const payment = await tx.invoicePayment.findFirst({
+        where: { id: paymentId, companyId },
+        include: { invoice: true }
+      })
+      if (!payment) throw new Error("Encaissement introuvable")
+      if (payment.cancelledAt) throw new Error("Cet encaissement a déjà été annulé")
+      const invoice = payment.invoice
+      invoiceId = invoice.id
+      if (invoice.source === 'POS') throw new Error("Un ticket de caisse s'annule depuis la caisse")
+      if (!['SENT', 'PARTIALLY_PAID', 'PAID'].includes(invoice.status)) throw new Error("Cette facture ne permet pas d'annuler ses encaissements")
+
+      const now = new Date()
+      const amountPaid = Math.max(0, round2(invoice.amountPaid - payment.amount))
+      const status = amountPaid <= 0 ? 'SENT' : amountPaid >= invoice.total ? 'PAID' : 'PARTIALLY_PAID'
+      const lastActive = await tx.invoicePayment.findFirst({
+        where: { invoiceId: invoice.id, companyId, cancelledAt: null, id: { not: payment.id } },
+        orderBy: { date: 'desc' },
+        select: { method: true }
+      })
+      // Verrou optimiste : échoue si un autre paiement a été enregistré ou annulé entre-temps
+      const updated = await tx.invoice.updateMany({
+        where: { id: invoice.id, companyId, amountPaid: invoice.amountPaid, status: invoice.status },
+        data: { amountPaid, status, paymentMethod: lastActive?.method ?? null }
+      })
+      if (updated.count === 0) throw new Error("La facture a été modifiée entre-temps, réessayez")
+
+      await reversePayment(tx, companyId, invoice.reference, payment, motif, now)
+    })
+  } catch (e) {
+    return { ok: false, error: (e as Error).message || "Erreur lors de l'annulation de l'encaissement" }
+  }
+  revalidateInvoices(invoiceId)
+  return { ok: true, id: invoiceId }
+}
+
+// Annulation d'une facture validée : elle garde son numéro et apparaît « Annulée ».
+// L'écriture de vente est contre-passée. Si la facture a reçu des paiements, ils sont
+// annulés dans la même opération (et contre-passés), puisque l'argent doit être rendu au client.
+export async function cancelInvoice(id: string, reason?: string): Promise<ActionResult> {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return { ok: false, error: "Non autorisé" }
+  const motif = cleanReason(reason)
 
   try {
     await prisma.$transaction(async (tx) => {
-      const invoice = await tx.invoice.findFirst({ where: { id, companyId } })
-      if (!invoice || !['DRAFT', 'SENT'].includes(invoice.status) || invoice.amountPaid > 0) {
-        throw new Error("Seule une facture sans paiement peut être annulée")
+      const invoice = await tx.invoice.findFirst({
+        where: { id, companyId },
+        include: { payments: { where: { cancelledAt: null } } }
+      })
+      if (!invoice || !['DRAFT', 'SENT', 'PARTIALLY_PAID', 'PAID'].includes(invoice.status)) {
+        throw new Error("Cette facture ne peut pas être annulée")
       }
+      if (invoice.source === 'POS') throw new Error("Un ticket de caisse s'annule depuis la caisse")
+      if (invoice.status !== 'DRAFT' && motif.length < 3) throw new Error("Indiquez le motif de l'annulation")
+
+      const now = new Date()
       const claimed = await tx.invoice.updateMany({
-        where: { id, companyId, status: invoice.status, amountPaid: 0 },
-        data: { status: 'CANCELLED', quotationId: null }
+        where: { id, companyId, status: invoice.status, amountPaid: invoice.amountPaid },
+        data: { status: 'CANCELLED', quotationId: null, amountPaid: 0, cancelledAt: now, cancelReason: motif || null }
       })
       if (claimed.count === 0) throw new Error("La facture a été modifiée entre-temps, réessayez")
 
       if (invoice.quotationId) {
         await tx.quotation.updateMany({ where: { id: invoice.quotationId, companyId, status: 'INVOICED' }, data: { status: 'ACCEPTED' } })
+      }
+
+      // Les encaissements d'abord, puis la vente
+      for (const payment of invoice.payments) {
+        await reversePayment(tx, companyId, invoice.reference, payment, motif, now)
       }
 
       // Contre-passation de l'écriture de vente (mêmes comptes, débit et crédit inversés)
@@ -355,7 +451,8 @@ export async function cancelInvoice(id: string): Promise<ActionResult> {
           await tx.journalEntry.create({
             data: {
               reference: `ANN-${invoice.reference}`,
-              description: `Annulation facture ${invoice.reference}`,
+              description: `Annulation facture ${invoice.reference}${motif ? ` : ${motif}` : ''}`,
+              date: now,
               companyId,
               lines: { create: sale.lines.map(l => ({ accountId: l.accountId, debit: l.credit, credit: l.debit })) }
             }

@@ -22,8 +22,8 @@ export default async function FinanceDashboard() {
 
   // Encaissements = paiements reçus sur factures + ventes comptoir (POS)
   const [paymentsMonth, paymentsTotal, posMonth, posTotal, pending, journalCount, unpaidInvoices] = await Promise.all([
-    prisma.invoicePayment.aggregate({ where: { companyId, date: { gte: startOfMonth } }, _sum: { amount: true } }),
-    prisma.invoicePayment.aggregate({ where: { companyId }, _sum: { amount: true } }),
+    prisma.invoicePayment.aggregate({ where: { companyId, cancelledAt: null, date: { gte: startOfMonth } }, _sum: { amount: true } }),
+    prisma.invoicePayment.aggregate({ where: { companyId, cancelledAt: null }, _sum: { amount: true } }),
     prisma.invoice.aggregate({ where: { companyId, source: "POS", status: "PAID", createdAt: { gte: startOfMonth } }, _sum: { total: true } }),
     prisma.invoice.aggregate({ where: { companyId, source: "POS", status: "PAID" }, _sum: { total: true } }),
     prisma.invoice.aggregate({ where: { companyId, status: { in: ["SENT", "PARTIALLY_PAID"] } }, _count: true, _sum: { total: true, amountPaid: true } }),

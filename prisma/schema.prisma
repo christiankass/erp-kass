@@ -221,6 +221,8 @@ model Invoice {
   subscriptionId String?  // Facture générée par un abonnement (application Facturation)
   periodStart   DateTime? // Période couverte par la facture d'abonnement
   periodEnd     DateTime?
+  cancelledAt   DateTime? // Annulation : la facture garde son numéro, l'écriture de vente est contre-passée
+  cancelReason  String?
   companyId     String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -256,6 +258,8 @@ model InvoicePayment {
   method    String   // CASH, BANK, MOBILE_MONEY
   reference String?  // N° de transaction mobile money, chèque, virement...
   date      DateTime @default(now())
+  cancelledAt  DateTime? // Encaissement annulé : gardé pour la trace, écriture contre-passée
+  cancelReason String?
   companyId String?
   createdAt DateTime @default(now())
 

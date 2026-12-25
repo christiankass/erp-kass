@@ -4,9 +4,11 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import PrintButton from "@/components/PrintButton"
 import InvoiceActions from "@/components/InvoiceActions"
-import { Badge, ButtonLink, PageHeader } from "@/components/ui"
+import PaymentHistory from "@/components/invoices/PaymentHistory"
+import { cn } from "@/lib/cn"
+import { Alert, Badge, ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, DocumentLabel, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
-import { INVOICE_STATUSES, PAYMENT_METHODS, formatMoney, isOverdue, lineAmounts, round2, taxBreakdown } from "@/lib/invoicing"
+import { INVOICE_STATUSES, formatMoney, isOverdue, lineAmounts, round2, taxBreakdown } from "@/lib/invoicing"
 
 export default async function InvoiceDetailView({ id, basePath }: { id: string; basePath: string }) {
   const [invoice, company] = await Promise.all([getInvoiceById(id), getCompanyInfo()])
@@ -53,8 +55,17 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
         </>}
       />
 
-      {invoice.source !== 'POS' && ['DRAFT', 'SENT', 'PARTIALLY_PAID'].includes(invoice.status) && (
-        <InvoiceActions basePath={basePath} key={`${invoice.status}-${balance}`} invoiceId={invoice.id} status={invoice.status} total={invoice.total} balance={balance} currency={invoice.currency} />
+      {invoice.status === 'CANCELLED' && (
+        <Alert tone="danger" className="mx-auto mb-6 max-w-[800px] print:hidden">
+          <strong>Facture annulée{invoice.cancelledAt && <> le {invoice.cancelledAt.toLocaleDateString('fr-FR')}</>}.</strong>{' '}
+          {invoice.cancelReason && <>Motif : {invoice.cancelReason}. </>}
+          L&apos;écriture de vente a été contre-passée dans le journal{invoice.payments.length > 0 && ', ainsi que les encaissements'}.
+        </Alert>
+      )}
+
+      {invoice.source !== 'POS' && ['DRAFT', 'SENT', 'PARTIALLY_PAID', 'PAID'].includes(invoice.status) && (
+        <InvoiceActions basePath={basePath} key={`${invoice.status}-${balance}`} invoiceId={invoice.id} invoiceReference={invoice.reference} noTax={noTax}
+          status={invoice.status} total={invoice.total} balance={balance} currency={invoice.currency} />
       )}
 
       <DocumentSheet>
@@ -117,19 +128,10 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
         </TotalsBox>
 
         {invoice.payments.length > 0 && (
-          <div className="mt-8">
+          <div className={cn("mt-8", invoice.payments.every(p => p.cancelledAt) && "print:hidden")}>
             <DocumentLabel>Paiements reçus</DocumentLabel>
-            <table className="w-full border-collapse text-[0.9rem]">
-              <tbody>
-                {invoice.payments.map(p => (
-                  <tr key={p.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-2 whitespace-nowrap text-slate-600">{p.date.toLocaleDateString('fr-FR')}</td>
-                    <td className="px-2 py-2 text-slate-600">{PAYMENT_METHODS[p.method] || p.method}{p.reference && ` · ${p.reference}`}</td>
-                    <td className="py-2 pl-2 text-right font-semibold whitespace-nowrap">{money(p.amount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <PaymentHistory payments={invoice.payments} currency={invoice.currency}
+              canCancel={invoice.source !== 'POS' && ['SENT', 'PARTIALLY_PAID', 'PAID'].includes(invoice.status)} />
           </div>
         )}
 
