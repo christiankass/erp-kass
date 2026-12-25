@@ -5,6 +5,7 @@ import Link from "next/link"
 import PrintButton from "@/components/PrintButton"
 import InvoiceActions from "@/components/InvoiceActions"
 import PaymentHistory from "@/components/invoices/PaymentHistory"
+import DeleteCancelledInvoiceButton from "@/components/invoices/DeleteCancelledInvoiceButton"
 import { cn } from "@/lib/cn"
 import { Alert, Badge, ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, DocumentLabel, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
@@ -60,6 +61,11 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           <strong>Facture annulée{invoice.cancelledAt && <> le {invoice.cancelledAt.toLocaleDateString('fr-FR')}</>}.</strong>{' '}
           {invoice.cancelReason && <>Motif : {invoice.cancelReason}. </>}
           L&apos;écriture de vente a été contre-passée dans le journal{invoice.payments.length > 0 && ', ainsi que les encaissements'}.
+          {invoice.source !== 'POS' && (
+            <div className="mt-3">
+              <DeleteCancelledInvoiceButton invoiceId={invoice.id} invoiceReference={invoice.reference} basePath={basePath} />
+            </div>
+          )}
         </Alert>
       )}
 

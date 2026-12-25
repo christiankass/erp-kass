@@ -467,3 +467,21 @@ export async function cancelInvoice(id: string, reason?: string): Promise<Action
   revalidatePath('/sales/quotes')
   return { ok: true, id }
 }
+
+// Suppression définitive d'une facture déjà annulée : elle disparaît des listes avec ses
+// paiements annulés. Les écritures du journal (vente, règlements et leurs contre-passations)
+// restent en place puisqu'elles se compensent, et le numéro n'est jamais réattribué.
+export async function deleteCancelledInvoice(id: string): Promise<ActionResult> {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return { ok: false, error: "Non autorisé" }
+
+  const invoice = await prisma.invoice.findFirst({ where: { id, companyId }, select: { status: true, source: true } })
+  if (!invoice) return { ok: false, error: "Facture introuvable" }
+  if (invoice.source === 'POS') return { ok: false, error: "Un ticket de caisse ne peut pas être supprimé ici" }
+  if (invoice.status !== 'CANCELLED') return { ok: false, error: "Annulez d'abord la facture : seule une facture annulée peut être supprimée" }
+
+  const deleted = await prisma.invoice.deleteMany({ where: { id, companyId, status: 'CANCELLED', source: { not: 'POS' } } })
+  if (deleted.count === 0) return { ok: false, error: "La facture a été modifiée entre-temps, réessayez" }
+  revalidateInvoices()
+  return { ok: true }
+}

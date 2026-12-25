@@ -55,7 +55,7 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
       )}
       {status === 'PAID' && (
         <Alert tone="success" className="mb-4">
-          Facture soldée. En cas d&apos;erreur, vous pouvez annuler un encaissement (dans « Paiements reçus ») ou annuler toute la facture.
+          Facture soldée. En cas d&apos;erreur, vous pouvez annuler un encaissement (dans « Paiements reçus ») ou annuler toute la facture, puis la supprimer.
         </Alert>
       )}
       <div className="flex flex-wrap items-center gap-3">
@@ -112,7 +112,7 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
         reasonPlaceholder="Erreur de client, commande annulée…"
         onConfirm={(motif) => run(() => cancelInvoice(invoiceId, motif), 'Facture annulée')}
       >
-        <p>Une facture validée ne se supprime pas : elle garde son numéro, passe au statut « Annulée » et son écriture de vente est contre-passée dans le journal.</p>
+        <p>La facture garde son numéro, passe au statut « Annulée » et son écriture de vente est contre-passée dans le journal. Une fois annulée, vous pourrez la supprimer si besoin.</p>
         {paid > 0 && (
           <Alert tone="warning">
             <strong>{money(paid)} déjà encaissés</strong> seront annulés en même temps (écritures de règlement contre-passées). Pensez à rembourser le client.
