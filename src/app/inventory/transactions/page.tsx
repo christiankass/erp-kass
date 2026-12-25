@@ -1,10 +1,12 @@
 import { getInventoryTransactions, createInventoryTransaction } from "@/app/purchases-actions"
 import { getProducts } from "@/app/sales-actions"
+import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
-const typeMap: Record<string, { label: string; bg: string; color: string }> = {
-  PURCHASE:   { label: 'Entrée fournisseur', bg: '#dcfce7', color: '#166534' },
-  SALE:       { label: 'Sortie client',       bg: '#fee2e2', color: '#991b1b' },
-  ADJUSTMENT: { label: 'Ajustement',          bg: '#fef3c7', color: '#92400e' },
+const typeMap: Record<string, { label: string; tone: BadgeTone }> = {
+  PURCHASE:   { label: 'Entrée fournisseur', tone: 'success' },
+  SALE:       { label: 'Sortie client',       tone: 'danger' },
+  ADJUSTMENT: { label: 'Ajustement',          tone: 'warning' },
 }
 
 export default async function InventoryTransactionsPage() {
@@ -13,98 +15,82 @@ export default async function InventoryTransactionsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Mouvements de Stock</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Historique des entrées, sorties et ajustements</p>
-        </div>
-      </div>
+      <PageHeader title="Mouvements de Stock" subtitle="Historique des entrées, sorties et ajustements" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2rem', alignItems: 'start' }}>
-
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Historique ({transactions.length})</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Produit</th>
-                  <th>Type</th>
-                  <th>Quantité</th>
-                  <th>Motif</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map(t => {
-                  const m = typeMap[t.type] || { label: t.type, bg: '#f1f5f9', color: '#475569' }
-                  return (
-                    <tr key={t.id}>
-                      <td style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                        {new Date(t.createdAt).toLocaleDateString('fr-FR')}
-                      </td>
-                      <td style={{ fontWeight: 600 }}>{t.product.name}</td>
-                      <td>
-                        <span style={{ padding: '0.25rem 0.65rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: m.bg, color: m.color }}>
-                          {m.label}
-                        </span>
-                      </td>
-                      <td style={{ fontWeight: 700, color: t.quantity > 0 ? '#166534' : '#991b1b', fontSize: '1rem' }}>
-                        {t.quantity > 0 ? `+${t.quantity}` : t.quantity}
-                      </td>
-                      <td style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t.description || '—'}</td>
-                    </tr>
-                  )
-                })}
-                {transactions.length === 0 && (
-                  <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem' }}>Aucun mouvement enregistré.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Nouvel Ajustement</h2>
-          {products.length === 0 ? (
-            <div style={{ padding: '1rem', background: '#fef9c3', borderRadius: '8px', color: '#713f12', fontSize: '0.9rem' }}>
-              ⚠️ Aucun produit dans votre catalogue. Ajoutez-en d&apos;abord dans <strong>Ventes → Produits</strong>.
-            </div>
-          ) : (
-            <form action={createInventoryTransaction} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label className="form-label">Produit *</label>
-                <select name="productId" className="form-select" required>
-                  <option value="">-- Choisir un produit --</option>
-                  {products.map(p => (
-                    <option key={p.id} value={p.id}>{p.name} — Stock actuel : {p.stock}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="form-label">Quantité (+ entrée / - sortie) *</label>
-                <input type="number" name="quantity" className="form-input" placeholder="+10 ou -5" required />
-              </div>
-              <div>
-                <label className="form-label">Type de mouvement *</label>
-                <select name="type" className="form-select" required>
-                  <option value="ADJUSTMENT">Ajustement Manuel</option>
-                  <option value="PURCHASE">Réception Fournisseur</option>
-                  <option value="SALE">Sortie Client</option>
-                </select>
-              </div>
-              <div>
-                <label className="form-label">Motif</label>
-                <input type="text" name="description" className="form-input" placeholder="Raison du mouvement..." />
-              </div>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-                Enregistrer le mouvement
-              </button>
-            </form>
-          )}
-        </div>
-
-      </div>
+      <SplitLayout
+        asideWidth="320px"
+        aside={
+          <Card>
+            <h2 className="mb-6 text-[1.1rem] font-bold">Nouvel Ajustement</h2>
+            {products.length === 0 ? (
+              <Alert tone="warning">
+                Aucun produit dans votre catalogue. Ajoutez-en d&apos;abord dans <strong>Ventes → Produits</strong>.
+              </Alert>
+            ) : (
+              <form action={createInventoryTransaction} className="flex flex-col gap-4">
+                <div>
+                  <Label htmlFor="tx-product">Produit *</Label>
+                  <Select id="tx-product" name="productId" required>
+                    <option value="">-- Choisir un produit --</option>
+                    {products.map(p => (
+                      <option key={p.id} value={p.id}>{p.name} — Stock actuel : {p.stock}</option>
+                    ))}
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="tx-qty">Quantité (+ entrée / - sortie) *</Label>
+                  <Input id="tx-qty" type="number" name="quantity" placeholder="+10 ou -5" required />
+                </div>
+                <div>
+                  <Label htmlFor="tx-type">Type de mouvement *</Label>
+                  <Select id="tx-type" name="type" required>
+                    <option value="ADJUSTMENT">Ajustement Manuel</option>
+                    <option value="PURCHASE">Réception Fournisseur</option>
+                    <option value="SALE">Sortie Client</option>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="tx-desc">Motif</Label>
+                  <Input id="tx-desc" type="text" name="description" placeholder="Raison du mouvement..." />
+                </div>
+                <Button type="submit" className="mt-2 w-full">Enregistrer le mouvement</Button>
+              </form>
+            )}
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Historique ({transactions.length})</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>Date</Th>
+                <Th>Produit</Th>
+                <Th>Type</Th>
+                <Th>Quantité</Th>
+                <Th>Motif</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {transactions.map(t => {
+                const m = typeMap[t.type] || { label: t.type, tone: 'neutral' as const }
+                return (
+                  <Tr key={t.id}>
+                    <Td className="text-[0.85rem] whitespace-nowrap text-muted">{new Date(t.createdAt).toLocaleDateString('fr-FR')}</Td>
+                    <Td className="font-semibold">{t.product.name}</Td>
+                    <Td><Badge tone={m.tone} dot={false} className="rounded">{m.label}</Badge></Td>
+                    <Td className={cn("text-base font-bold", t.quantity > 0 ? "text-green-800" : "text-red-800")}>
+                      {t.quantity > 0 ? `+${t.quantity}` : t.quantity}
+                    </Td>
+                    <Td className="text-[0.85rem] text-muted">{t.description || '—'}</Td>
+                  </Tr>
+                )
+              })}
+              {transactions.length === 0 && <EmptyRow colSpan={5}>Aucun mouvement enregistré.</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }

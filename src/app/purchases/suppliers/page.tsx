@@ -1,75 +1,64 @@
 import { getSuppliers, createSupplier } from "@/app/purchases-actions"
+import { Avatar, Button, Card, Input, Label, PageHeader, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
 export default async function SuppliersPage() {
   const suppliers = await getSuppliers()
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Fournisseurs</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Gérez votre chaîne d&apos;approvisionnement</p>
-        </div>
-      </div>
+      <PageHeader title="Fournisseurs" subtitle="Gérez votre chaîne d'approvisionnement" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2rem', alignItems: 'start' }}>
-
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Liste ({suppliers.length})</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>Fournisseur</th>
-                  <th>Email</th>
-                  <th>Téléphone</th>
-                </tr>
-              </thead>
-              <tbody>
-                {suppliers.map(s => (
-                  <tr key={s.id}>
-                    <td style={{ fontWeight: 600 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary-dark)', fontWeight: 700, fontSize: '0.8rem' }}>
-                          {s.name.substring(0, 2).toUpperCase()}
-                        </div>
-                        {s.name}
-                      </div>
-                    </td>
-                    <td style={{ color: 'var(--text-secondary)' }}>{s.email || '—'}</td>
-                    <td style={{ color: 'var(--text-secondary)' }}>{s.phone || '—'}</td>
-                  </tr>
-                ))}
-                {suppliers.length === 0 && (
-                  <tr><td colSpan={3} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem' }}>Aucun fournisseur enregistré.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Ajouter un fournisseur</h2>
-          <form action={createSupplier} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <label className="form-label">Nom / Raison sociale *</label>
-              <input type="text" name="name" className="form-input" placeholder="Fournisseur SARL" required />
-            </div>
-            <div>
-              <label className="form-label">Email</label>
-              <input type="email" name="email" className="form-input" placeholder="contact@fournisseur.com" />
-            </div>
-            <div>
-              <label className="form-label">Téléphone</label>
-              <input type="tel" name="phone" className="form-input" placeholder="+243 XX XXX XXXX" />
-            </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-              Ajouter le fournisseur
-            </button>
-          </form>
-        </div>
-
-      </div>
+      <SplitLayout
+        asideWidth="320px"
+        aside={
+          <Card>
+            <h2 className="mb-6 text-[1.1rem] font-bold">Ajouter un fournisseur</h2>
+            <form action={createSupplier} className="flex flex-col gap-4">
+              <div>
+                <Label htmlFor="sup-name">Nom / Raison sociale *</Label>
+                <Input id="sup-name" type="text" name="name" placeholder="Fournisseur SARL" required />
+              </div>
+              <div>
+                <Label htmlFor="sup-email">Email</Label>
+                <Input id="sup-email" type="email" name="email" placeholder="contact@fournisseur.com" />
+              </div>
+              <div>
+                <Label htmlFor="sup-phone">Téléphone</Label>
+                <Input id="sup-phone" type="tel" name="phone" placeholder="+243 XX XXX XXXX" />
+              </div>
+              <Button type="submit" className="mt-2 w-full">Ajouter le fournisseur</Button>
+            </form>
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Liste ({suppliers.length})</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>Fournisseur</Th>
+                <Th>Email</Th>
+                <Th>Téléphone</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {suppliers.map(s => (
+                <Tr key={s.id}>
+                  <Td className="font-semibold">
+                    <div className="flex items-center gap-3">
+                      <Avatar name={s.name} className="rounded-lg" />
+                      {s.name}
+                    </div>
+                  </Td>
+                  <Td className="text-muted">{s.email || '—'}</Td>
+                  <Td className="whitespace-nowrap text-muted">{s.phone || '—'}</Td>
+                </Tr>
+              ))}
+              {suppliers.length === 0 && <EmptyRow colSpan={3}>Aucun fournisseur enregistré.</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }

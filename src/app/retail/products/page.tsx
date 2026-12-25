@@ -1,3 +1,5 @@
+import { Badge, Button, Card, Field, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import { getRetailProducts, createRetailProduct } from "@/app/retail-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -7,90 +9,74 @@ export default async function ProductsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.retail.catalogTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.retail.catalogSubtitle}</p>
-        </div>
-      </div>
+      <PageHeader title={dict.retail.catalogTitle} subtitle={dict.retail.catalogSubtitle} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '2rem' }}>
-        
-        <div className="card">
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>{dict.retail.itemsList}</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>{dict.retail.tableRef}</th>
-                  <th>{dict.retail.tableName}</th>
-                  <th>{dict.retail.tableType}</th>
-                  <th>{dict.retail.tablePrice}</th>
-                  <th>{dict.retail.tableStock}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {products.map(product => (
-                  <tr key={product.id}>
-                    <td><span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{product.reference || '-'}</span></td>
-                    <td style={{ fontWeight: 500 }}>{product.name}</td>
-                    <td>
-                      <span className={`badge ${product.type === 'SERVICE' ? 'badge-info' : 'badge-neutral'}`}>
-                        {product.type === 'SERVICE' ? dict.retail.typeService : dict.retail.typeArticle}
-                      </span>
-                    </td>
-                    <td>{product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</td>
-                    <td>
-                      {product.type === 'SERVICE' ? (
-                        <span style={{ color: 'var(--text-secondary)' }}>—</span>
-                      ) : (
-                        <span style={{ color: product.stock <= product.minStock ? '#ef4444' : 'inherit', fontWeight: product.stock <= product.minStock ? 600 : 400 }}>
-                          {product.stock}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-                {products.length === 0 && (
-                  <tr><td colSpan={5} style={{textAlign: 'center'}}>{dict.retail.noProducts}</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>{dict.retail.addItem}</h2>
-          <form action={createRetailProduct}>
-            <div className="form-group">
-              <label className="form-label">{dict.retail.formName}</label>
-              <input type="text" name="name" className="form-input" required />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.retail.formRef}</label>
-              <input type="text" name="reference" className="form-input" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.retail.formType}</label>
-              <select name="type" className="form-select">
-                <option value="GOODS">{dict.retail.formMaterial}</option>
-                <option value="SERVICE">{dict.retail.typeService}</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.retail.formPrice}</label>
-              <input type="number" step="0.01" name="price" className="form-input" required />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.retail.formMinStock}</label>
-              <input type="number" name="minStock" className="form-input" defaultValue="0" />
-            </div>
-            
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }}>{dict.retail.btnAdd}</button>
-          </form>
-        </div>
-
-      </div>
+      <SplitLayout
+        asideWidth="300px"
+        aside={
+          <Card>
+            <h2 className="mb-4 text-xl font-semibold">{dict.retail.addItem}</h2>
+            <form action={createRetailProduct}>
+              <Field label={dict.retail.formName} htmlFor="rp-name">
+                <Input id="rp-name" type="text" name="name" required />
+              </Field>
+              <Field label={dict.retail.formRef} htmlFor="rp-ref">
+                <Input id="rp-ref" type="text" name="reference" />
+              </Field>
+              <Field label={dict.retail.formType} htmlFor="rp-type">
+                <Select id="rp-type" name="type">
+                  <option value="GOODS">{dict.retail.formMaterial}</option>
+                  <option value="SERVICE">{dict.retail.typeService}</option>
+                </Select>
+              </Field>
+              <Field label={dict.retail.formPrice} htmlFor="rp-price">
+                <Input id="rp-price" type="number" step="0.01" name="price" required />
+              </Field>
+              <Field label={dict.retail.formMinStock} htmlFor="rp-min">
+                <Input id="rp-min" type="number" name="minStock" defaultValue="0" />
+              </Field>
+              <Button type="submit" className="mt-4 w-full">{dict.retail.btnAdd}</Button>
+            </form>
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-4 text-xl font-semibold">{dict.retail.itemsList}</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>{dict.retail.tableRef}</Th>
+                <Th>{dict.retail.tableName}</Th>
+                <Th>{dict.retail.tableType}</Th>
+                <Th>{dict.retail.tablePrice}</Th>
+                <Th>{dict.retail.tableStock}</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {products.map(product => (
+                <Tr key={product.id}>
+                  <Td className="text-[0.85rem] text-muted">{product.reference || '-'}</Td>
+                  <Td className="font-medium">{product.name}</Td>
+                  <Td>
+                    <Badge tone={product.type === 'SERVICE' ? 'info' : 'neutral'}>
+                      {product.type === 'SERVICE' ? dict.retail.typeService : dict.retail.typeArticle}
+                    </Badge>
+                  </Td>
+                  <Td className="whitespace-nowrap">{product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                  <Td>
+                    {product.type === 'SERVICE' ? (
+                      <span className="text-muted">—</span>
+                    ) : (
+                      <span className={cn(product.stock <= product.minStock && "font-semibold text-red-500")}>{product.stock}</span>
+                    )}
+                  </Td>
+                </Tr>
+              ))}
+              {products.length === 0 && <EmptyRow colSpan={5}>{dict.retail.noProducts}</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }

@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/db"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import Link from "next/link"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow } from "@/components/dashboard/StatCard"
 import { Badge, ButtonLink, Card, CardHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"

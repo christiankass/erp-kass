@@ -1,3 +1,4 @@
+import { Button, Card, Field, Input, PageHeader, Select } from "@/components/ui"
 import { getProductsForWarehouse, transferStock } from "@/app/warehouse-actions"
 import { getLocations } from "@/app/inventory-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -7,91 +8,76 @@ export default async function TransfersPage() {
   const locations = await getLocations()
   const { dict } = await getDictionary()
 
+  const step = "rounded-control border border-line bg-slate-50 p-4 sm:p-6"
+  const stepTitle = "mb-4 text-base font-bold text-primary-dark"
+
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.warehouse.transfersTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.warehouse.transfersSubtitle}</p>
-        </div>
-      </div>
+      <PageHeader title={dict.warehouse.transfersTitle} subtitle={dict.warehouse.transfersSubtitle} />
 
-      <div className="card" style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '2rem' }}>{dict.warehouse.newStockMovement}</h2>
-        
-        <form action={transferStock} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-          <div style={{ padding: '1.5rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--primary-dark)' }}>{dict.warehouse.step1}</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem' }}>
-              <div>
-                <label className="form-label">{dict.warehouse.formProductRequired}</label>
-                <select name="productId" className="form-select" required>
+      <Card className="mx-auto max-w-[800px]">
+        <h2 className="mb-8 text-[1.2rem] font-extrabold">{dict.warehouse.newStockMovement}</h2>
+
+        <form action={transferStock} className="flex flex-col gap-6">
+          <div className={step}>
+            <h3 className={stepTitle}>{dict.warehouse.step1}</h3>
+            <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
+              <Field label={dict.warehouse.formProductRequired} htmlFor="tr-product">
+                <Select id="tr-product" name="productId" required>
                   <option value="">{dict.warehouse.selectProduct}</option>
                   {products.map(p => (
                     <option key={p.id} value={p.id}>{p.name} {p.reference ? `(${p.reference})` : ''}</option>
                   ))}
-                </select>
-              </div>
-              <div>
-                <label className="form-label">{dict.warehouse.formQtyRequired}</label>
-                <input type="number" name="quantity" min="1" className="form-input" required defaultValue="1" />
-              </div>
+                </Select>
+              </Field>
+              <Field label={dict.warehouse.formQtyRequired} htmlFor="tr-qty">
+                <Input id="tr-qty" type="number" name="quantity" min="1" required defaultValue="1" />
+              </Field>
             </div>
           </div>
 
-          <div style={{ padding: '1.5rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--primary-dark)' }}>{dict.warehouse.step2}</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', alignItems: 'end' }}>
-              <div>
-                <label className="form-label">{dict.warehouse.formFromLocation}</label>
-                <select name="fromLocationId" className="form-select">
+          <div className={step}>
+            <h3 className={stepTitle}>{dict.warehouse.step2}</h3>
+            <div className="grid items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
+              <Field label={dict.warehouse.formFromLocation} htmlFor="tr-from" hint={dict.warehouse.leaveEmptyForNewStock}>
+                <Select id="tr-from" name="fromLocationId">
                   <option value="">{dict.warehouse.initialEntry}</option>
                   {locations.map(l => (
                     <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
                   ))}
-                </select>
-                <small style={{ color: 'var(--text-secondary)', display: 'block', marginTop: '0.25rem' }}>{dict.warehouse.leaveEmptyForNewStock}</small>
-              </div>
-              <div style={{ paddingBottom: '1.5rem', textAlign: 'center', color: '#94a3b8' }}>
-                ➔
-              </div>
-              <div>
-                <label className="form-label">{dict.warehouse.formToLocationRequired}</label>
-                <select name="toLocationId" className="form-select" required>
+                </Select>
+              </Field>
+              <div aria-hidden className="text-center text-slate-400 max-md:rotate-90 md:pt-9">➔</div>
+              <Field label={dict.warehouse.formToLocationRequired} htmlFor="tr-to">
+                <Select id="tr-to" name="toLocationId" required>
                   <option value="">{dict.warehouse.selectLocation}</option>
                   {locations.map(l => (
                     <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </Field>
             </div>
           </div>
 
-          <div style={{ padding: '1.5rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--primary-dark)' }}>{dict.warehouse.step3Lots}</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div>
-                <label className="form-label">{dict.warehouse.formBatchNumber}</label>
-                <input type="text" name="batchNumber" className="form-input" placeholder={dict.warehouse.phBatchNumber} />
-              </div>
-              <div>
-                <label className="form-label">{dict.warehouse.formExpDate}</label>
-                <input type="date" name="expirationDate" className="form-input" />
-              </div>
+          <div className={step}>
+            <h3 className={stepTitle}>{dict.warehouse.step3Lots}</h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label={dict.warehouse.formBatchNumber} htmlFor="tr-batch">
+                <Input id="tr-batch" type="text" name="batchNumber" placeholder={dict.warehouse.phBatchNumber} />
+              </Field>
+              <Field label={dict.warehouse.formExpDate} htmlFor="tr-exp">
+                <Input id="tr-exp" type="date" name="expirationDate" />
+              </Field>
             </div>
           </div>
 
-          <div>
-            <label className="form-label">{dict.warehouse.formNotes}</label>
-            <input type="text" name="notes" className="form-input" placeholder={dict.warehouse.phNotes} />
-          </div>
+          <Field label={dict.warehouse.formNotes} htmlFor="tr-notes">
+            <Input id="tr-notes" type="text" name="notes" placeholder={dict.warehouse.phNotes} />
+          </Field>
 
-          <button type="submit" className="btn btn-primary" style={{ padding: '1rem', fontSize: '1.1rem' }}>
-            {dict.warehouse.btnSaveMovement}
-          </button>
+          <Button type="submit" size="lg" className="w-full">{dict.warehouse.btnSaveMovement}</Button>
         </form>
-      </div>
+      </Card>
     </div>
   )
 }

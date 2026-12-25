@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, X } from "lucide-react"
+import { Plus } from "lucide-react"
+import { Button, Input, Label, Modal, Select } from "@/components/ui"
 import { receiveStock } from "@/app/warehouse-actions"
 import toast from "react-hot-toast"
 
@@ -27,63 +28,50 @@ export default function ReceiveStockModal({ products, locations }: { products: {
 
   return (
     <>
-      <button onClick={() => setIsOpen(true)} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      <Button onClick={() => setIsOpen(true)}>
         <Plus size={18} /> Recevoir Stock
-      </button>
+      </Button>
 
-      {isOpen && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="card" style={{ width: '100%', maxWidth: '500px', padding: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Réception de Marchandises</h2>
-              <button onClick={() => setIsOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <X size={24} color="var(--text-secondary)" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label className="form-label">Produit</label>
-                <select name="productId" className="form-input" required>
-                  <option value="">Sélectionnez un produit...</option>
-                  {products.map(p => (
-                    <option key={p.id} value={p.id}>{p.name} (Réf: {p.reference || '-'})</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="form-label">Emplacement de stockage</label>
-                <select name="locationId" className="form-input" required>
-                  <option value="">Où stocker la marchandise ?</option>
-                  {locations.map(l => (
-                    <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="form-label">Quantité Reçue</label>
-                <input type="number" name="quantity" min="1" className="form-input" required />
-              </div>
-
-              <div>
-                <label className="form-label">Numéro de Lot (Optionnel)</label>
-                <input type="text" name="batchNumber" className="form-input" placeholder="Ex: LOT-2026-X" />
-              </div>
-
-              <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
-                <button type="button" onClick={() => setIsOpen(false)} className="btn btn-secondary">
-                  Annuler
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={loading}>
-                  {loading ? 'Enregistrement...' : 'Valider la réception'}
-                </button>
-              </div>
-            </form>
+      <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Réception de Marchandises">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div>
+            <Label htmlFor="rs-product">Produit</Label>
+            <Select id="rs-product" name="productId" required>
+              <option value="">Sélectionnez un produit...</option>
+              {products.map(p => (
+                <option key={p.id} value={p.id}>{p.name} (Réf: {p.reference || '-'})</option>
+              ))}
+            </Select>
           </div>
-        </div>
-      )}
+
+          <div>
+            <Label htmlFor="rs-location">Emplacement de stockage</Label>
+            <Select id="rs-location" name="locationId" required>
+              <option value="">Où stocker la marchandise ?</option>
+              {locations.map(l => (
+                <option key={l.id} value={l.id}>{l.name} ({l.type})</option>
+              ))}
+            </Select>
+          </div>
+
+          <div>
+            <Label htmlFor="rs-qty">Quantité Reçue</Label>
+            <Input id="rs-qty" type="number" name="quantity" min="1" required />
+          </div>
+
+          <div>
+            <Label htmlFor="rs-batch">Numéro de Lot (Optionnel)</Label>
+            <Input id="rs-batch" type="text" name="batchNumber" placeholder="Ex: LOT-2026-X" />
+          </div>
+
+          <div className="mt-4 flex flex-wrap justify-end gap-3">
+            <Button variant="secondary" onClick={() => setIsOpen(false)}>Annuler</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Enregistrement...' : 'Valider la réception'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </>
   )
 }
