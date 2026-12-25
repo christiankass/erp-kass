@@ -59,7 +59,7 @@ export default async function PlansPage() {
                   <PlanActions
                     plan={plan}
                     subscriptionCount={plan.subscriptions.length}
-                    activeCount={activeCount}
+                    ongoingCount={plan.subscriptions.filter(s => s.status === "ACTIVE" || s.status === "PAUSED").length}
                     currency={currency}
                     taxEnabled={settings?.taxEnabled !== false}
                   />

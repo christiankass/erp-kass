@@ -228,9 +228,9 @@ export async function deleteDraftInvoice(id: string): Promise<ActionResult> {
     await tx.invoice.delete({ where: { id } })
     // Brouillon d'abonnement supprimé : sa période, si c'est la dernière, redevient à facturer
     if (invoice.subscriptionId && invoice.periodStart) {
-      const sub = await tx.subscription.findFirst({ where: { id: invoice.subscriptionId, companyId }, include: { plan: { select: { interval: true } } } })
+      const sub = await tx.subscription.findFirst({ where: { id: invoice.subscriptionId, companyId }, select: { id: true, startDate: true, interval: true, cyclesDone: true, status: true } })
       if (sub && sub.cyclesDone > 0 && (sub.status === 'ACTIVE' || sub.status === 'ENDED')) {
-        const last = billingPeriod(sub.startDate, sub.plan.interval, sub.cyclesDone - 1)
+        const last = billingPeriod(sub.startDate, sub.interval, sub.cyclesDone - 1)
         if (last.start.getTime() === invoice.periodStart.getTime()) {
           await tx.subscription.update({ where: { id: sub.id }, data: { cyclesDone: sub.cyclesDone - 1, nextBillingDate: last.start, status: 'ACTIVE' } })
         }

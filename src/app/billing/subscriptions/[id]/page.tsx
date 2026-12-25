@@ -15,13 +15,13 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
   const totals = invoiceTotals([{ quantity: sub.quantity, unitPrice: sub.unitPrice, taxRate: sub.taxRate }])
   const currency = sub.invoices[0]?.currency || settings?.currency || "CDF"
   const money = (n: number) => formatMoney(n, currency)
-  const next = sub.status === "ACTIVE" && sub.nextBillingDate ? billingPeriod(sub.startDate, sub.plan.interval, sub.cyclesDone) : null
+  const next = sub.status === "ACTIVE" && sub.nextBillingDate ? billingPeriod(sub.startDate, sub.interval, sub.cyclesDone) : null
   const open = sub.invoices.filter(i => i.status === "SENT" || i.status === "PARTIALLY_PAID")
   const due = round2(open.reduce((s, i) => s + i.total - i.amountPaid, 0))
 
   const info: [string, React.ReactNode][] = [
     ["Client", sub.customer.name],
-    ["Formule", `${sub.plan.name} · ${BILLING_INTERVALS[sub.plan.interval]?.label}`],
+    ["Formule", `${sub.planName} · ${BILLING_INTERVALS[sub.interval]?.label}`],
     ["Montant par période", <>{money(totals.total)} TTC <span className="text-[0.8rem] text-muted">({sub.quantity} × {money(sub.unitPrice)} HT, TVA {sub.taxRate} %)</span></>],
     ["Début", formatDay(sub.startDate)],
     ["Date de fin", sub.endDate ? formatDay(sub.endDate) : "Sans date de fin"],
