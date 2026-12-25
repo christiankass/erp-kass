@@ -136,35 +136,6 @@
     @apply mx-auto w-full max-w-[450px] rounded-card border border-line/80 bg-surface p-10 shadow-auth;
   }
 
-  /* Caisse (POS) sur téléphone : articles puis ticket, l'un sous l'autre */
-  @media (width < 48rem) {
-    .pos-layout {
-      height: auto !important;
-      gap: 1rem !important;
-    }
-    .erp-content .pos-products {
-      flex: none !important;
-      max-height: 60vh;
-      grid-auto-rows: max-content;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
-    }
-    .pos-product {
-      padding: 0.9rem !important;
-      min-height: 0 !important;
-    }
-    .pos-product-footer {
-      flex-wrap: wrap;
-      gap: 0.25rem 0.5rem;
-      margin-top: 0.75rem !important;
-    }
-    .pos-product-footer > span:last-child {
-      font-size: 1.05rem !important;
-    }
-    .pos-cart {
-      min-height: 360px;
-    }
-  }
-
   /*
    * Rattrapage mobile des styles écrits en ligne (style={{…}}), ajouté par la PR #9.
    * Ces règles disparaissent au fur et à mesure que les écrans passent à Tailwind.
@@ -185,7 +156,7 @@
     }
 
     /* Grilles en ligne : une seule colonne sur téléphone, sauf les très petites grilles */
-    .erp-content [style*="grid-template-columns"]:not([style*="minmax(1"]):not(.pos-products):not(.pos-payments) {
+    .erp-content [style*="grid-template-columns"]:not([style*="minmax(1"]) {
       grid-template-columns: 1fr !important;
     }
     .erp-content [style*="grid-template-columns"] > * {

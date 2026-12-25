@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui"
 import { getPosProducts, processPosSale } from "@/app/pos-actions"
 import PosInterface from "@/components/pos/PosInterface"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -19,13 +20,8 @@ export default async function PosPage() {
   }
 
   return (
-    <div style={{ padding: '0 1rem' }}>
-      <div className="page-header" style={{ marginBottom: 0 }}>
-        <div>
-          <h1 className="page-title">{dict.pharmacy.posTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.pharmacy.posSubtitle}</p>
-        </div>
-      </div>
+    <div className="lg:px-4">
+      <PageHeader className="mb-0 md:mb-0" title={dict.pharmacy.posTitle} subtitle={dict.pharmacy.posSubtitle} />
 
       <PosInterface products={products} onCheckout={handleCheckout} />
     </div>
