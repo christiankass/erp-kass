@@ -92,6 +92,7 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
         { href: "/crm/leads", label: dict.sidebar.leads, icon: <Users size={18} /> },
         { href: "/crm/customers", label: dict.sidebar.b2bCustomers, icon: <Building2 size={18} /> },
         { href: "/sales/quotes", label: dict.sidebar.quotesAndSales, icon: <ShoppingCart size={18} /> },
+        { href: "/sales/invoices", label: dict.sidebar.invoicesAndPayments, icon: <FileText size={18} /> },
         { href: "/crm/support", label: dict.sidebar.customerSupport, icon: <MessageSquare size={18} /> },
       ]
     },

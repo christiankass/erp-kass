@@ -99,6 +99,7 @@ function revalidateInvoices(id?: string) {
   revalidatePath('/finance/dashboard')
   revalidatePath('/finance/journal')
   revalidatePath('/billing', 'layout')
+  revalidatePath('/sales', 'layout')
   if (id) revalidatePath(`/finance/invoices/${id}`)
 }
 

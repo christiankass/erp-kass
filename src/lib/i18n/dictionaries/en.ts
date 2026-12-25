@@ -32,6 +32,7 @@ export const en = {
     leads: "Leads",
     b2bCustomers: "B2B Customers",
     quotesAndSales: "Quotes & Sales",
+    invoicesAndPayments: "Invoices & Payments",
     customerSupport: "Customer Support",
     financeApp: "Finance App",
     invoices: "Invoices",
@@ -147,6 +148,9 @@ export const en = {
     btnAccept: "✓ Accept",
     btnReject: "✗ Reject",
     btnInvoice: "🧾 Generate Invoice",
+    btnOpenInvoice: "Issue invoice",
+    btnCollect: "Collect payment",
+    btnViewInvoice: "View invoice",
     noQuotes: "No quotes generated yet."
   },
 

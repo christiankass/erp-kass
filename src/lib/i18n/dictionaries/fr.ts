@@ -32,6 +32,7 @@ export const fr = {
     leads: "Prospects",
     b2bCustomers: "Clients B2B",
     quotesAndSales: "Devis & Ventes",
+    invoicesAndPayments: "Factures & Encaissements",
     customerSupport: "Support Client",
     financeApp: "Application Finance",
     invoices: "Factures",
@@ -147,6 +148,9 @@ export const fr = {
     btnAccept: "✓ Accepter",
     btnReject: "✗ Refuser",
     btnInvoice: "🧾 Générer Facture",
+    btnOpenInvoice: "Valider la facture",
+    btnCollect: "Encaisser",
+    btnViewInvoice: "Voir la facture",
     noQuotes: "Aucun devis généré."
   },
 
