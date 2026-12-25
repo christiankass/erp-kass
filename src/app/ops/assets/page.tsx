@@ -1,3 +1,4 @@
+import { Badge, Button, Card, Field, Input, PageHeader, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { getAssets, createAsset, deleteAsset } from "@/app/ops-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -8,82 +9,70 @@ export default async function AssetsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.ops.assetsTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.ops.assetsSubtitle}</p>
-        </div>
-        <div className="card" style={{ padding: '1rem 1.5rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase' }}>{dict.ops.totalValue}</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary-dark)' }}>
-            {totalValue.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2rem', alignItems: 'start' }}>
-
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>{dict.ops.inventoryCount} ({assets.length})</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>{dict.ops.tableEquipment}</th>
-                  <th>{dict.ops.tableCategory}</th>
-                  <th>{dict.ops.tableValue}</th>
-                  <th>{dict.ops.tableAction}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {assets.map(asset => (
-                  <tr key={asset.id}>
-                    <td style={{ fontWeight: 600 }}>{asset.name}</td>
-                    <td>
-                      <span className="badge badge-info">{asset.category || dict.ops.uncategorized}</span>
-                    </td>
-                    <td style={{ fontWeight: 500 }}>
-                      {(asset.value ?? 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
-                    </td>
-                    <td>
-                      <form action={async () => { "use server"; await deleteAsset(asset.id) }}>
-                        <button type="submit" style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}>
-                          {dict.ops.btnRemove}
-                        </button>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
-                {assets.length === 0 && (
-                  <tr><td colSpan={4} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem' }}>{dict.ops.noAssets}</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>{dict.ops.addAsset}</h2>
-          <form action={createAsset} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <label className="form-label">{dict.ops.formNameModelRequired}</label>
-              <input type="text" name="name" className="form-input" placeholder={dict.ops.phNameModel} required />
+      <PageHeader
+        title={dict.ops.assetsTitle}
+        subtitle={dict.ops.assetsSubtitle}
+        actions={
+          <Card className="px-6 py-4 text-center">
+            <div className="text-[0.8rem] font-semibold text-muted uppercase">{dict.ops.totalValue}</div>
+            <div className="text-2xl font-extrabold text-primary-dark">
+              {totalValue.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
             </div>
-            <div>
-              <label className="form-label">{dict.ops.formCategory}</label>
-              <input type="text" name="category" className="form-input" placeholder={dict.ops.phCategory} />
-            </div>
-            <div>
-              <label className="form-label">{dict.ops.formPurchaseValueRequired}</label>
-              <input type="number" step="0.01" min="0" name="value" className="form-input" placeholder={dict.ops.phPurchaseValue} required />
-            </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-              {dict.ops.btnSaveAsset}
-            </button>
-          </form>
-        </div>
+          </Card>
+        }
+      />
 
-      </div>
+      <SplitLayout
+        asideWidth="320px"
+        aside={
+          <Card>
+            <h2 className="mb-6 text-[1.1rem] font-bold">{dict.ops.addAsset}</h2>
+            <form action={createAsset}>
+              <Field label={dict.ops.formNameModelRequired} htmlFor="as-name">
+                <Input id="as-name" type="text" name="name" placeholder={dict.ops.phNameModel} required />
+              </Field>
+              <Field label={dict.ops.formCategory} htmlFor="as-cat">
+                <Input id="as-cat" type="text" name="category" placeholder={dict.ops.phCategory} />
+              </Field>
+              <Field label={dict.ops.formPurchaseValueRequired} htmlFor="as-value">
+                <Input id="as-value" type="number" step="0.01" min="0" name="value" placeholder={dict.ops.phPurchaseValue} required />
+              </Field>
+              <Button type="submit" className="w-full">{dict.ops.btnSaveAsset}</Button>
+            </form>
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">{dict.ops.inventoryCount} ({assets.length})</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>{dict.ops.tableEquipment}</Th>
+                <Th>{dict.ops.tableCategory}</Th>
+                <Th>{dict.ops.tableValue}</Th>
+                <Th>{dict.ops.tableAction}</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {assets.map(asset => (
+                <Tr key={asset.id}>
+                  <Td className="font-semibold">{asset.name}</Td>
+                  <Td><Badge tone="info">{asset.category || dict.ops.uncategorized}</Badge></Td>
+                  <Td className="font-medium whitespace-nowrap">
+                    {(asset.value ?? 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+                  </Td>
+                  <Td>
+                    <form action={async () => { "use server"; await deleteAsset(asset.id) }}>
+                      <Button type="submit" variant="danger-ghost" size="sm">{dict.ops.btnRemove}</Button>
+                    </form>
+                  </Td>
+                </Tr>
+              ))}
+              {assets.length === 0 && <EmptyRow colSpan={4}>{dict.ops.noAssets}</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }

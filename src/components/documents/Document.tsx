@@ -32,11 +32,11 @@ export function DocumentHeader({
   company: { name: string; address?: string | null; legal?: string[] }
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-start justify-between gap-8 border-b-2 border-slate-100 pb-8 md:mb-12">
-      <div>
+    <div className="mb-8 grid items-start gap-6 border-b-2 border-slate-100 pb-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-8 md:mb-12">
+      <div className="min-w-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo_v2.png" alt="Logo" className="mb-6 h-[50px] w-auto object-contain" />
-        <h2 className="text-3xl font-extrabold text-primary-dark md:text-[2.5rem] md:leading-tight">{title}</h2>
+        <h2 className="text-3xl leading-tight font-extrabold text-primary-dark xl:text-[2.5rem]">{title}</h2>
         {meta && <div className="mt-2 flex flex-col gap-1 text-slate-500">{meta}</div>}
         {stamp && (
           <div
@@ -49,7 +49,7 @@ export function DocumentHeader({
           </div>
         )}
       </div>
-      <div className="sm:text-right">
+      <div className="sm:max-w-[260px] sm:text-right">
         <h3 className="mb-2 text-[1.2rem] font-bold text-slate-700">{company.name.toUpperCase()}</h3>
         {company.address ? (
           <p className="text-[0.9rem] whitespace-pre-line text-slate-500">{company.address}</p>

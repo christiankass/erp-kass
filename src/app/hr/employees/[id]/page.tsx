@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { notFound, redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
-import Link from "next/link"
+import { Button, ButtonLink, Card, Field, FieldGrid, Input, PageHeader, Select } from "@/components/ui"
 
 export default async function EditEmployeePage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
@@ -43,90 +43,70 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
     redirect('/hr/employees')
   }
 
+  const section = "mb-5 rounded-control border border-line bg-slate-50 p-4 sm:p-6"
+
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
-            <Link href="/hr/employees" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.9rem' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-              Retour
-            </Link>
-          </div>
-          <h1 className="page-title">Modifier l&apos;employé</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Mise à jour des informations de {employee.firstName} {employee.lastName}</p>
-        </div>
-      </div>
+      <PageHeader
+        back={{ href: "/hr/employees", label: "Retour" }}
+        title="Modifier l'employé"
+        subtitle={`Mise à jour des informations de ${employee.firstName} ${employee.lastName}`}
+      />
 
-      <div className="card" style={{ maxWidth: '600px' }}>
-        <form action={updateEmployee} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div>
-              <label className="form-label">Prénom *</label>
-              <input type="text" name="firstName" className="form-input" defaultValue={employee.firstName} required />
-            </div>
-            <div>
-              <label className="form-label">Nom *</label>
-              <input type="text" name="lastName" className="form-input" defaultValue={employee.lastName} required />
-            </div>
-          </div>
+      <Card className="max-w-[600px]">
+        <form action={updateEmployee}>
+          <FieldGrid>
+            <Field label="Prénom *" htmlFor="ed-first">
+              <Input id="ed-first" type="text" name="firstName" defaultValue={employee.firstName} required />
+            </Field>
+            <Field label="Nom *" htmlFor="ed-last">
+              <Input id="ed-last" type="text" name="lastName" defaultValue={employee.lastName} required />
+            </Field>
+            <Field label="Email professionnel" htmlFor="ed-email">
+              <Input id="ed-email" type="email" name="email" defaultValue={employee.email || ''} />
+            </Field>
+            <Field label="Poste / Fonction" htmlFor="ed-position">
+              <Input id="ed-position" type="text" name="position" defaultValue={employee.position || ''} />
+            </Field>
+          </FieldGrid>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div>
-              <label className="form-label">Email professionnel</label>
-              <input type="email" name="email" className="form-input" defaultValue={employee.email || ''} />
-            </div>
-            <div>
-              <label className="form-label">Poste / Fonction</label>
-              <input type="text" name="position" className="form-input" defaultValue={employee.position || ''} />
-            </div>
+          <div className={section}>
+            <h3 className="mb-4 text-base font-semibold text-ink">Contact & Personnels</h3>
+            <Field label="Contact d'urgence (Nom et Numéro)" htmlFor="ed-emergency" className="mb-0">
+              <Input id="ed-emergency" type="text" name="emergencyContact" defaultValue={employee.emergencyContact || ''} placeholder="Ex: Jean Martin - 06 12 34 56 78" />
+            </Field>
           </div>
 
-          <div style={{ padding: '1.5rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: '#0f172a' }}>Contact & Personnels</h3>
-            <div>
-              <label className="form-label">Contact d&apos;urgence (Nom et Numéro)</label>
-              <input type="text" name="emergencyContact" className="form-input" defaultValue={employee.emergencyContact || ''} placeholder="Ex: Jean Martin - 06 12 34 56 78" />
-            </div>
-          </div>
-
-          <div style={{ padding: '1.5rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: '#0f172a' }}>Contrat & Paie</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-              <div>
-                <label className="form-label">Type de contrat</label>
-                <select name="contractType" className="form-select" defaultValue={employee.contractType}>
+          <div className={section}>
+            <h3 className="mb-4 text-base font-semibold text-ink">Contrat & Paie</h3>
+            <FieldGrid>
+              <Field label="Type de contrat" htmlFor="ed-contract">
+                <Select id="ed-contract" name="contractType" defaultValue={employee.contractType}>
                   <option value="CDI">CDI</option>
                   <option value="CDD">CDD</option>
                   <option value="STAGE">Stage</option>
                   <option value="INTERIM">Intérim</option>
                   <option value="FREELANCE">Freelance</option>
-                </select>
+                </Select>
+              </Field>
+              <Field label="Date d'embauche" htmlFor="ed-hire">
+                <Input id="ed-hire" type="date" name="hireDate" defaultValue={employee.hireDate.toISOString().split('T')[0]} />
+              </Field>
+            </FieldGrid>
+            <Field label="Salaire de Base Brut Mensuel" htmlFor="ed-salary" hint="Ce montant sera utilisé par défaut lors de la génération des fiches de paie." className="mb-0">
+              <div className="flex items-center gap-2">
+                <Input id="ed-salary" type="number" name="baseSalary" defaultValue={employee.baseSalary} min="0" step="100" className="flex-1" />
+                <span className="font-semibold text-muted">€</span>
               </div>
-              <div>
-                <label className="form-label">Date d&apos;embauche</label>
-                <input type="date" name="hireDate" className="form-input" defaultValue={employee.hireDate.toISOString().split('T')[0]} />
-              </div>
-            </div>
-            <div>
-              <label className="form-label">Salaire de Base Brut Mensuel</label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <input type="number" name="baseSalary" className="form-input" defaultValue={employee.baseSalary} min="0" step="100" style={{ flex: 1 }} />
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>€</span>
-              </div>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
-                Ce montant sera utilisé par défaut lors de la génération des fiches de paie.
-              </p>
-            </div>
+            </Field>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
-            <Link href="/hr/employees" className="btn">Annuler</Link>
-            <button type="submit" className="btn btn-primary">Enregistrer les modifications</button>
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <ButtonLink href="/hr/employees" variant="outline">Annuler</ButtonLink>
+            <Button type="submit">Enregistrer les modifications</Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   )
 }

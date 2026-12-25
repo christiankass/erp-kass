@@ -1,5 +1,6 @@
 import { getPayslips, generateMonthlyPayroll } from "@/app/hr-actions"
-import Link from "next/link"
+import { FileText } from "lucide-react"
+import { Badge, Button, ButtonLink, Card, CardHeader, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
 export default async function PayrollPage({ searchParams }: { searchParams: Promise<{ m?: string, y?: string }> }) {
   const resolvedSearchParams = await searchParams;
@@ -15,77 +16,71 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
     return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount)
   }
 
+  const prev = `/hr/payroll?m=${currentMonth === 1 ? 12 : currentMonth - 1}&y=${currentMonth === 1 ? currentYear - 1 : currentYear}`
+  const next = `/hr/payroll?m=${currentMonth === 12 ? 1 : currentMonth + 1}&y=${currentMonth === 12 ? currentYear + 1 : currentYear}`
+
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Paie & Salaires</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Gestion des bulletins de paie de vos collaborateurs</p>
-        </div>
-        <form action={async () => { "use server"; await generateMonthlyPayroll(currentMonth, currentYear) }}>
-          <button type="submit" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><path d="M14 3v5h5M16 13H8M16 17H8M10 9H8"/></svg>
-            Générer les Fiches ({monthNames[currentMonth - 1]})
-          </button>
-        </form>
-      </div>
+      <PageHeader
+        title="Paie & Salaires"
+        subtitle="Gestion des bulletins de paie de vos collaborateurs"
+        actions={
+          <form action={async () => { "use server"; await generateMonthlyPayroll(currentMonth, currentYear) }}>
+            <Button type="submit">
+              <FileText size={18} />
+              Générer les Fiches ({monthNames[currentMonth - 1]})
+            </Button>
+          </form>
+        }
+      />
 
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-            Fiches de paie - {monthNames[currentMonth - 1]} {currentYear}
-          </h2>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <Link href={`/hr/payroll?m=${currentMonth === 1 ? 12 : currentMonth - 1}&y=${currentMonth === 1 ? currentYear - 1 : currentYear}`} className="btn">Mois Précédent</Link>
-            <Link href={`/hr/payroll?m=${currentMonth === 12 ? 1 : currentMonth + 1}&y=${currentMonth === 12 ? currentYear + 1 : currentYear}`} className="btn">Mois Suivant</Link>
-          </div>
-        </div>
+      <Card>
+        <CardHeader
+          className="mb-6 items-center"
+          title={<span className="text-[1.1rem] font-bold">Fiches de paie - {monthNames[currentMonth - 1]} {currentYear}</span>}
+          actions={<>
+            <ButtonLink href={prev} variant="outline" size="sm">Mois Précédent</ButtonLink>
+            <ButtonLink href={next} variant="outline" size="sm">Mois Suivant</ButtonLink>
+          </>}
+        />
 
-        <div className="erp-table-container">
-          <table className="erp-table">
-            <thead>
-              <tr>
-                <th>Employé</th>
-                <th>Salaire de Base</th>
-                <th>Primes</th>
-                <th>Déductions</th>
-                <th>Net à Payer</th>
-                <th>Statut</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {payslips.map(p => (
-                <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.employee.firstName} {p.employee.lastName}</td>
-                  <td>{formatCurrency(p.baseSalary)}</td>
-                  <td style={{ color: '#10b981' }}>{p.bonuses > 0 ? `+${formatCurrency(p.bonuses)}` : '-'}</td>
-                  <td style={{ color: '#ef4444' }}>{p.deductions > 0 ? `-${formatCurrency(p.deductions)}` : '-'}</td>
-                  <td style={{ fontWeight: 700, fontSize: '1.05rem' }}>{formatCurrency(p.netSalary)}</td>
-                  <td>
-                    <span className={`badge ${p.status === 'PAID' ? 'badge-success' : 'badge-warning'}`}>
-                      {p.status === 'PAID' ? 'PAYÉ' : 'BROUILLON'}
-                    </span>
-                  </td>
-                  <td>
-                    <Link href={`/hr/payroll/${p.id}`} className="btn" style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}>
-                      Éditer / PDF →
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-              {payslips.length === 0 && (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '3rem' }}>
-                    Aucune fiche de paie générée pour {monthNames[currentMonth - 1]} {currentYear}.<br/>
-                    Cliquez sur &quot;Générer les Fiches&quot; pour préparer la paie de ce mois.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        <Table>
+          <THead>
+            <tr>
+              <Th>Employé</Th>
+              <Th>Salaire de Base</Th>
+              <Th>Primes</Th>
+              <Th>Déductions</Th>
+              <Th>Net à Payer</Th>
+              <Th>Statut</Th>
+              <Th>Actions</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {payslips.map(p => (
+              <Tr key={p.id}>
+                <Td className="font-semibold">{p.employee.firstName} {p.employee.lastName}</Td>
+                <Td className="whitespace-nowrap">{formatCurrency(p.baseSalary)}</Td>
+                <Td className="whitespace-nowrap text-emerald-500">{p.bonuses > 0 ? `+${formatCurrency(p.bonuses)}` : '-'}</Td>
+                <Td className="whitespace-nowrap text-red-500">{p.deductions > 0 ? `-${formatCurrency(p.deductions)}` : '-'}</Td>
+                <Td className="text-[1.05rem] font-bold whitespace-nowrap">{formatCurrency(p.netSalary)}</Td>
+                <Td>
+                  <Badge tone={p.status === 'PAID' ? 'success' : 'warning'}>{p.status === 'PAID' ? 'PAYÉ' : 'BROUILLON'}</Badge>
+                </Td>
+                <Td>
+                  <ButtonLink href={`/hr/payroll/${p.id}`} variant="outline" size="sm" className="whitespace-nowrap">Éditer / PDF →</ButtonLink>
+                </Td>
+              </Tr>
+            ))}
+            {payslips.length === 0 && (
+              <EmptyRow colSpan={7}>
+                Aucune fiche de paie générée pour {monthNames[currentMonth - 1]} {currentYear}.<br/>
+                Cliquez sur &quot;Générer les Fiches&quot; pour préparer la paie de ce mois.
+              </EmptyRow>
+            )}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

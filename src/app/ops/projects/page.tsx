@@ -1,3 +1,4 @@
+import { Badge, Button, Card, Field, Input, PageHeader, SplitLayout, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
 import { getProjects, createProject, updateProjectStatus, deleteProject } from "@/app/ops-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -5,98 +6,80 @@ export default async function ProjectsPage() {
   const projects = await getProjects()
   const { dict } = await getDictionary()
 
-  const statusMap: Record<string, { label: string; bg: string; color: string }> = {
-    PLANNING:  { label: dict.ops.statusPlanning, bg: '#e0f2fe', color: '#075985' },
-    ACTIVE:    { label: dict.ops.statusActive,      bg: '#dcfce7', color: '#166534' },
-    COMPLETED: { label: dict.ops.statusCompleted,       bg: '#f3f4f6', color: '#374151' },
+  const statusMap: Record<string, { label: string; tone: BadgeTone }> = {
+    PLANNING:  { label: dict.ops.statusPlanning,  tone: 'info' },
+    ACTIVE:    { label: dict.ops.statusActive,    tone: 'success' },
+    COMPLETED: { label: dict.ops.statusCompleted, tone: 'neutral' },
   }
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.ops.projectsTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.ops.projectsSubtitle}</p>
-        </div>
-      </div>
+      <PageHeader title={dict.ops.projectsTitle} subtitle={dict.ops.projectsSubtitle} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2rem', alignItems: 'start' }}>
-
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>{dict.ops.projectsCount} ({projects.length})</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>{dict.ops.tableName}</th>
-                  <th>{dict.ops.tableStatus}</th>
-                  <th>{dict.ops.tableTasks}</th>
-                  <th>{dict.ops.tableActions}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {projects.map(p => {
-                  const s = statusMap[p.status] || { label: p.status, bg: '#f1f5f9', color: '#475569' }
-                  return (
-                    <tr key={p.id}>
-                      <td>
-                        <div style={{ fontWeight: 600 }}>{p.name}</div>
-                        {p.description && <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>{p.description}</div>}
-                      </td>
-                      <td>
-                        <span style={{ padding: '0.25rem 0.65rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: s.bg, color: s.color }}>
-                          {s.label}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="badge badge-info">{p.tasks?.length || 0} {dict.ops.tasksCount}</span>
-                      </td>
-                      <td>
-                        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                          {p.status === 'PLANNING' && (
-                            <form action={async () => { "use server"; await updateProjectStatus(p.id, 'ACTIVE') }}>
-                              <button type="submit" className="btn" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', background: '#dcfce7', color: '#166534' }}>{dict.ops.btnStart}</button>
-                            </form>
-                          )}
-                          {p.status === 'ACTIVE' && (
-                            <form action={async () => { "use server"; await updateProjectStatus(p.id, 'COMPLETED') }}>
-                              <button type="submit" className="btn" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', background: '#f3f4f6', color: '#374151' }}>{dict.ops.btnClose}</button>
-                            </form>
-                          )}
-                          <form action={async () => { "use server"; await deleteProject(p.id) }}>
-                            <button type="submit" style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}>{dict.ops.btnDelete}</button>
+      <SplitLayout
+        asideWidth="320px"
+        aside={
+          <Card>
+            <h2 className="mb-6 text-[1.1rem] font-bold">{dict.ops.newProject}</h2>
+            <form action={createProject}>
+              <Field label={dict.ops.formName} htmlFor="pj-name">
+                <Input id="pj-name" type="text" name="name" placeholder={dict.ops.namePlaceholder} required />
+              </Field>
+              <Field label={dict.ops.formDesc} htmlFor="pj-desc">
+                <Textarea id="pj-desc" name="description" rows={3} placeholder={dict.ops.descPlaceholder} className="resize-y" />
+              </Field>
+              <Button type="submit" className="w-full">{dict.ops.btnSubmit}</Button>
+            </form>
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">{dict.ops.projectsCount} ({projects.length})</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>{dict.ops.tableName}</Th>
+                <Th>{dict.ops.tableStatus}</Th>
+                <Th>{dict.ops.tableTasks}</Th>
+                <Th>{dict.ops.tableActions}</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {projects.map(p => {
+                const s = statusMap[p.status] || { label: p.status, tone: 'neutral' as const }
+                return (
+                  <Tr key={p.id}>
+                    <Td>
+                      <div className="font-semibold">{p.name}</div>
+                      {p.description && <div className="mt-0.5 text-[0.8rem] text-muted">{p.description}</div>}
+                    </Td>
+                    <Td><Badge tone={s.tone}>{s.label}</Badge></Td>
+                    <Td><Badge tone="info" className="whitespace-nowrap">{p.tasks?.length || 0} {dict.ops.tasksCount}</Badge></Td>
+                    <Td>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {p.status === 'PLANNING' && (
+                          <form action={async () => { "use server"; await updateProjectStatus(p.id, 'ACTIVE') }}>
+                            <Button type="submit" variant="success-soft" size="sm">{dict.ops.btnStart}</Button>
                           </form>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-                {projects.length === 0 && (
-                  <tr><td colSpan={4} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem' }}>{dict.ops.noProjects}</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>{dict.ops.newProject}</h2>
-          <form action={createProject} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <label className="form-label">{dict.ops.formName}</label>
-              <input type="text" name="name" className="form-input" placeholder={dict.ops.namePlaceholder} required />
-            </div>
-            <div>
-              <label className="form-label">{dict.ops.formDesc}</label>
-              <textarea name="description" className="form-input" rows={3} placeholder={dict.ops.descPlaceholder} style={{ resize: 'vertical' }}></textarea>
-            </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-              {dict.ops.btnSubmit}
-            </button>
-          </form>
-        </div>
-
-      </div>
+                        )}
+                        {p.status === 'ACTIVE' && (
+                          <form action={async () => { "use server"; await updateProjectStatus(p.id, 'COMPLETED') }}>
+                            <Button type="submit" variant="secondary" size="sm">{dict.ops.btnClose}</Button>
+                          </form>
+                        )}
+                        <form action={async () => { "use server"; await deleteProject(p.id) }}>
+                          <Button type="submit" variant="danger-ghost" size="sm">{dict.ops.btnDelete}</Button>
+                        </form>
+                      </div>
+                    </Td>
+                  </Tr>
+                )
+              })}
+              {projects.length === 0 && <EmptyRow colSpan={4}>{dict.ops.noProjects}</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }
