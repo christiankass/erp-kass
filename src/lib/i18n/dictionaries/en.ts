@@ -7,6 +7,7 @@ export const en = {
   },
   sidebar: {
     general: "General",
+    home: "Home",
     dashboard: "Dashboard",
     pharmacyApp: "Pharmacy App",
     posAndSales: "POS & Sales",

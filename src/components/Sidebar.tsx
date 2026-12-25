@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import Image from "next/image"
 import { cn } from "@/lib/cn"
 import { 
+  Home,
   LayoutDashboard, 
   Users, 
   Building2, 
@@ -43,7 +44,7 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
     {
       title: dict.sidebar.general,
       links: [
-        { href: "/", label: dict.sidebar.dashboard, icon: <LayoutDashboard size={18} /> },
+        { href: "/", label: dict.sidebar.home, icon: <Home size={18} /> },
       ]
     },
     {
@@ -161,9 +162,9 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
 
   return (
     <aside className="flex h-full w-full flex-col bg-ink text-white shadow-[4px_0_15px_rgb(0_0_0/0.05)]">
-      <div className="flex h-topbar shrink-0 items-center justify-center border-b border-line bg-white px-6 py-2">
+      <Link href="/" aria-label={dict.sidebar.home} className="flex h-topbar shrink-0 items-center justify-center border-b border-line bg-white px-6 py-2">
         <Image src="/logo_v2.png" alt="kassOne Logo" width={160} height={60} className="h-14 w-auto object-contain" priority />
-      </div>
+      </Link>
       <nav className="flex-1 overflow-y-auto py-6">
         {sections.map(section => {
           if (section.moduleId && !activeModules.includes(section.moduleId)) {
