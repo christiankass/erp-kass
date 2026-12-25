@@ -77,9 +77,9 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
             <tr>
               <DocTh align="left">Description</DocTh>
               <DocTh>Qté</DocTh>
-              <DocTh>P.U. HT</DocTh>
+              <DocTh>{noTax ? "P.U." : "P.U. HT"}</DocTh>
               {!noTax && <DocTh>TVA</DocTh>}
-              <DocTh>Total HT</DocTh>
+              <DocTh>{noTax ? "Montant" : "Total HT"}</DocTh>
             </tr>
           </thead>
           <tbody>
@@ -99,7 +99,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
         </DocTable>
 
         <TotalsBox>
-          <TotalRow label="Total HT" value={money(invoice.subtotal)} />
+          {!noTax && <TotalRow label="Total HT" value={money(invoice.subtotal)} />}
           {noTax && <TotalRow label="TVA" value="Non applicable" />}
           {!noTax && breakdown.map(b => (
             <TotalRow key={b.rate} label={<>TVA {b.rate} % <span className="text-[0.8rem]">(base {money(b.base)})</span></>} value={money(b.tax)} />
