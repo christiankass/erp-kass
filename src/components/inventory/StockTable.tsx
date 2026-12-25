@@ -23,9 +23,17 @@ export type StockTableLabels = {
 
 const DAY = 24 * 60 * 60 * 1000
 
+/** Périmé, ou péremption dans moins de 30 jours. */
+function expiryStatus(date: Date | string | null) {
+  if (!date) return { isExpired: false, isWarning: false }
+  const exp = new Date(date).getTime()
+  const now = Date.now()
+  const isExpired = exp < now
+  return { isExpired, isWarning: !isExpired && exp < now + 30 * DAY }
+}
+
 /** Tableau des stocks par lot : lignes rouges si périmé, orange si péremption sous 30 jours. */
 export function StockTable({ stocks, labels }: { stocks: StockRow[]; labels: StockTableLabels }) {
-  const now = Date.now()
   return (
     <Card>
       <Table>
@@ -40,9 +48,7 @@ export function StockTable({ stocks, labels }: { stocks: StockRow[]; labels: Sto
         </THead>
         <TBody>
           {stocks.map(stock => {
-            const exp = stock.expirationDate ? new Date(stock.expirationDate).getTime() : null
-            const isExpired = exp !== null && exp < now
-            const isWarning = exp !== null && !isExpired && exp < now + 30 * DAY
+            const { isExpired, isWarning } = expiryStatus(stock.expirationDate)
 
             return (
               <Tr key={stock.id} className={cn(isExpired ? "[&>td]:bg-red-50" : isWarning && "[&>td]:bg-amber-50")}>
