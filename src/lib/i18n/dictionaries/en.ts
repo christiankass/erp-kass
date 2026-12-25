@@ -276,7 +276,7 @@ export const en = {
     formRef: "Reference (Barcode / SKU)",
     formType: "Type",
     formMaterial: "Material Item",
-    formPrice: "Selling Price (€)",
+    formPrice: "Selling Price",
     formMinStock: "Stock Alert Threshold (Min)",
     btnAdd: "Add to catalog",
     stocksTitle: "Stock Status (Retail)",
@@ -418,7 +418,7 @@ export const en = {
     phDosage: "e.g., 500mg, 1g",
     formManufacturer: "Manufacturer / Laboratory",
     phManufacturer: "e.g., Pfizer",
-    formPrice: "Selling Price (€)",
+    formPrice: "Selling Price",
     formMinStockAlert: "Min Stock Alert",
     btnAddMedication: "Add Medication",
     stocksTitle: "Stock Status",
@@ -618,7 +618,7 @@ export const en = {
     phNameModel: "e.g., MacBook Pro 16",
     formCategory: "Category",
     phCategory: "IT, Furniture...",
-    formPurchaseValueRequired: "Purchase Value (€) *",
+    formPurchaseValueRequired: "Purchase Value",
     phPurchaseValue: "0.00",
     btnSaveAsset: "Save Equipment"
   }

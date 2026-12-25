@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { saveQuote } from '@/app/sales-actions'
+import { formatMoney } from '@/lib/invoicing'
 import { Plus, Trash2, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Button, Field, Input, Select, Table, THead, TBody, Th, Td, cardClasses } from "@/components/ui"
@@ -13,9 +14,10 @@ type Product = { id: string, name: string, price: number }
 type QuoteFormProps = {
   customers: Customer[]
   products: Product[]
+  currency: string
 }
 
-export default function QuoteForm({ customers, products }: QuoteFormProps) {
+export default function QuoteForm({ customers, products, currency }: QuoteFormProps) {
   const router = useRouter()
   const [customerId, setCustomerId] = useState(customers[0]?.id || "")
   const [lines, setLines] = useState(() => [{ id: Date.now(), productId: "", quantity: 1, unitPrice: 0 }])
@@ -130,11 +132,11 @@ export default function QuoteForm({ customers, products }: QuoteFormProps) {
                   <div className="flex items-center gap-2">
                     <Input type="number" step="0.01" className="min-w-24" value={line.unitPrice} aria-label="Prix unitaire"
                       onChange={(e) => handleUnitPriceChange(index, parseFloat(e.target.value) || 0)} required />
-                    <span>€</span>
+                    <span className="text-[0.85rem] text-muted">{currency}</span>
                   </div>
                 </Td>
                 <Td className="font-semibold whitespace-nowrap">
-                  {(line.quantity * line.unitPrice).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+                  {formatMoney(line.quantity * line.unitPrice, currency)}
                 </Td>
                 <Td>
                   <button type="button" onClick={() => removeLine(index)} className="cursor-pointer p-1 text-red-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40" disabled={lines.length === 1} aria-label="Supprimer la ligne">
@@ -155,7 +157,7 @@ export default function QuoteForm({ customers, products }: QuoteFormProps) {
         <div className="text-right">
           <div className="mb-2 text-muted">Total du devis</div>
           <div className="text-[1.75rem] font-extrabold text-primary">
-            {calculateTotal().toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+            {formatMoney(calculateTotal(), currency)}
           </div>
           <Button type="submit" size="lg" className="mt-6" disabled={loading}>
             <Save size={18} /> {loading ? 'Enregistrement...' : 'Enregistrer le Devis'}

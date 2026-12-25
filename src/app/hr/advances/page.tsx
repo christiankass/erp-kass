@@ -1,12 +1,15 @@
 import { Badge, Button, Card, Field, Input, PageHeader, Select, SplitLayout, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { getSalaryAdvances, requestSalaryAdvance, updateAdvanceStatus, getEmployees } from "@/app/hr-actions"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function AdvancesPage() {
+  const currency = await getCompanyCurrency()
   const advances = await getSalaryAdvances()
   const employees = await getEmployees()
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount)
+    return formatMoney(amount, currency, 0)
   }
 
   return (
@@ -28,7 +31,7 @@ export default async function AdvancesPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Montant demandé (€) *" htmlFor="adv-amount">
+              <Field label={`Montant demandé (${currency}) *`} htmlFor="adv-amount">
                 <Input id="adv-amount" type="number" name="amount" placeholder="Ex: 500" required min="1" step="10" />
               </Field>
               <Field label="Motif de la demande" htmlFor="adv-reason">

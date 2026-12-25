@@ -4,15 +4,18 @@ import { notFound } from "next/navigation"
 import PrintButton from "@/components/PrintButton"
 import { ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function QuoteDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const currency = await getCompanyCurrency()
   const { id } = await params
   const quote = await getQuoteById(id)
   const company = await getCompanyInfo()
   
   if (!quote || !company) notFound()
 
-  const eur = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
+  const money = (n: number) => formatMoney(n, currency)
 
   return (
     <div>
@@ -55,17 +58,17 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
                   {line.product.reference && <span className="block text-[0.8rem] text-slate-400">{line.product.reference}</span>}
                 </DocTd>
                 <DocTd>{line.quantity}</DocTd>
-                <DocTd>{eur(line.unitPrice)}</DocTd>
-                <DocTd className="font-semibold text-slate-800">{eur(line.quantity * line.unitPrice)}</DocTd>
+                <DocTd>{money(line.unitPrice)}</DocTd>
+                <DocTd className="font-semibold text-slate-800">{money(line.quantity * line.unitPrice)}</DocTd>
               </tr>
             ))}
           </tbody>
         </DocTable>
 
         <TotalsBox>
-          <TotalRow label="Total HT" value={eur(quote.total)} />
-          <TotalRow label="TVA (0%)" value="0,00 €" />
-          <TotalRow variant="grand" label="Total TTC" value={eur(quote.total)} />
+          <TotalRow label="Total HT" value={money(quote.total)} />
+          <TotalRow label="TVA (0%)" value={money(0)} />
+          <TotalRow variant="grand" label="Total TTC" value={money(quote.total)} />
         </TotalsBox>
 
         <DocumentFooter className="block">

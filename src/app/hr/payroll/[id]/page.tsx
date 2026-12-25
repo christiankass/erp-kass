@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { Alert, Badge, Button, Card, Field, Input, PageHeader, SplitLayout } from "@/components/ui"
 import { DocumentFooter, DocumentHeader, DocumentLabel, DocTable, DocTd, DocTh, DocumentSheet, TotalRow, TotalsBox } from "@/components/documents/Document"
 import PrintButton from "@/components/PrintButton"
+import { formatMoney } from "@/lib/invoicing"
 
 export default async function PayslipDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
@@ -11,9 +12,10 @@ export default async function PayslipDetailPage({ params }: { params: Promise<{ 
   const company = await getCompanyInfo()
   
   if (!payslip || !company) notFound()
+  const currency = company.currency || 'CDF'
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(amount)
+    return formatMoney(amount, currency)
   }
 
   const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
@@ -48,10 +50,10 @@ export default async function PayslipDetailPage({ params }: { params: Promise<{ 
             ) : (
               <form action={updatePayslip}>
                 <input type="hidden" name="id" value={payslip.id} />
-                <Field label={<span className="text-emerald-600">Primes & Avantages (€)</span>} htmlFor="ps-bonuses" hint="Ex: Prime d'ancienneté, transport...">
+                <Field label={<span className="text-emerald-600">Primes & Avantages ({currency})</span>} htmlFor="ps-bonuses" hint="Ex: Prime d'ancienneté, transport...">
                   <Input id="ps-bonuses" type="number" name="bonuses" defaultValue={payslip.bonuses} min="0" step="0.01" />
                 </Field>
-                <Field label={<span className="text-red-500">Déductions & Avances (€)</span>} htmlFor="ps-deductions" hint="Ex: Absences non rémunérées...">
+                <Field label={<span className="text-red-500">Déductions & Avances ({currency})</span>} htmlFor="ps-deductions" hint="Ex: Absences non rémunérées...">
                   <Input id="ps-deductions" type="number" name="deductions" defaultValue={payslip.deductions} min="0" step="0.01" />
                 </Field>
                 <Button type="submit" className="w-full">Mettre à jour la fiche</Button>

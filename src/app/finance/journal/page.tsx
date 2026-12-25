@@ -46,7 +46,7 @@ export default async function JournalPage() {
                     {accounts.map(a => <option key={a.id} value={a.id}>[{a.code}] {a.name}</option>)}
                   </Select>
                 </Field>
-                <Field label="Montant (€)" htmlFor="je-amount" hint="Montant appliqué au débit ET au crédit (partie double)">
+                <Field label={`Montant (${company?.currency || "CDF"})`} htmlFor="je-amount" hint="Montant appliqué au débit ET au crédit (partie double)">
                   <Input id="je-amount" type="number" step="0.01" min="0.01" name="amount" required />
                 </Field>
                 <Button type="submit" className="w-full">Enregistrer l&apos;écriture</Button>

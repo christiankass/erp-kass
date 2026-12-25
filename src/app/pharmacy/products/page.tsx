@@ -2,8 +2,11 @@ import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Split
 import { cn } from "@/lib/cn"
 import { getMedications, createMedication } from "@/app/pharmacy-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function ProductsPage() {
+  const currency = await getCompanyCurrency()
   const products = await getMedications()
   const { dict } = await getDictionary()
 
@@ -46,7 +49,7 @@ export default async function ProductsPage() {
               <Field label={dict.pharmacy.formManufacturer} htmlFor="md-manufacturer">
                 <Input id="md-manufacturer" type="text" name="manufacturer" placeholder={dict.pharmacy.phManufacturer} />
               </Field>
-              <Field label={dict.pharmacy.formPrice} htmlFor="md-price">
+              <Field label={`${dict.pharmacy.formPrice} (${currency})`} htmlFor="md-price">
                 <Input id="md-price" type="number" step="0.01" name="price" required />
               </Field>
               <Field label={dict.pharmacy.formMinStockAlert} htmlFor="md-min">
@@ -81,7 +84,7 @@ export default async function ProductsPage() {
                     <Td className="text-muted">{product.genericName || '-'}</Td>
                     <Td>{product.form || ''} {product.dosage || ''}</Td>
                     <Td><Badge tone="neutral">{product.therapeuticFamily || dict.pharmacy.familyOther}</Badge></Td>
-                    <Td className="whitespace-nowrap">{product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                    <Td className="whitespace-nowrap">{formatMoney(product.price, currency)}</Td>
                     <Td>
                       <span className={cn("rounded-full px-2 py-0.5 font-semibold whitespace-nowrap", isLowStock ? "bg-red-50 text-red-500" : "bg-green-50 text-green-600")}>
                         {totalStock} {isLowStock && '⚠️'}

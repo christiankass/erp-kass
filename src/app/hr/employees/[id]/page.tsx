@@ -4,8 +4,10 @@ import { authOptions } from "@/lib/auth"
 import { notFound, redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { Button, ButtonLink, Card, Field, FieldGrid, Input, PageHeader, Select } from "@/components/ui"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function EditEmployeePage({ params }: { params: Promise<{ id: string }> }) {
+  const currency = await getCompanyCurrency()
   const resolvedParams = await params;
   const session = await getServerSession(authOptions)
   const companyId = session?.user?.companyId as string | undefined
@@ -96,7 +98,7 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
             <Field label="Salaire de Base Brut Mensuel" htmlFor="ed-salary" hint="Ce montant sera utilisé par défaut lors de la génération des fiches de paie." className="mb-0">
               <div className="flex items-center gap-2">
                 <Input id="ed-salary" type="number" name="baseSalary" defaultValue={employee.baseSalary} min="0" step="100" className="flex-1" />
-                <span className="font-semibold text-muted">€</span>
+                <span className="font-semibold text-muted">{currency}</span>
               </div>
             </Field>
           </div>

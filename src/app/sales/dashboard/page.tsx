@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow, formatCurrency } from "@/components/dashboard/StatCard"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export const dynamic = "force-dynamic"
 
@@ -18,6 +19,7 @@ export default async function SalesDashboard() {
   const session = await getServerSession(authOptions)
   const companyId = session?.user?.companyId
   if (!companyId) redirect("/login")
+  const currency = await getCompanyCurrency()
 
   const startOfMonth = new Date()
   startOfMonth.setDate(1)
@@ -46,7 +48,7 @@ export default async function SalesDashboard() {
       <StatGrid>
         <StatCard title="Nouveaux prospects" value={newLeads} color="#8b5cf6" />
         <StatCard title="Clients" value={customersCount} color="#3b82f6" />
-        <StatCard title="Devis ce mois" value={quotesMonth._count} sub={`(${formatCurrency(quotesMonth._sum.total || 0)})`} color="#f59e0b" />
+        <StatCard title="Devis ce mois" value={quotesMonth._count} sub={`(${formatCurrency(quotesMonth._sum.total || 0, currency)})`} color="#f59e0b" />
         <StatCard title="Taux d'acceptation (mois)" value={`${conversion} %`} color="#10b981" />
       </StatGrid>
 
@@ -58,7 +60,7 @@ export default async function SalesDashboard() {
               <ListRow
                 key={q.id}
                 primary={<Link href={`/sales/quotes/${q.id}`}>{q.reference}</Link>}
-                secondary={`${q.customer?.name || "Client inconnu"} — ${formatCurrency(q.total)}`}
+                secondary={`${q.customer?.name || "Client inconnu"} — ${formatCurrency(q.total, currency)}`}
                 right={<span className={`badge ${s.badge}`}>{s.label}</span>}
               />
             )

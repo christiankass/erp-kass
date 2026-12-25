@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Card } from "@/components/ui/Card"
 import { cn } from "@/lib/cn"
+import { formatMoney } from "@/lib/invoicing"
 
 /** Carte de chiffre clé d'un tableau de bord, avec un trait de couleur en bas. */
 export function StatCard({ title, value, color, sub, valueClassName }: { title: string; value: ReactNode; color: string; sub?: ReactNode; valueClassName?: string }) {
@@ -72,5 +73,5 @@ export function ListRow({ primary, secondary, right }: { primary: ReactNode; sec
   )
 }
 
-export const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount)
+/** Montant arrondi à l'unité, dans la devise de l'entreprise. */
+export const formatCurrency = (amount: number, currency: string) => formatMoney(amount, currency, 0)

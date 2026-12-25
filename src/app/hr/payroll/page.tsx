@@ -1,8 +1,11 @@
 import { getPayslips, generateMonthlyPayroll } from "@/app/hr-actions"
 import { FileText } from "lucide-react"
 import { Badge, Button, ButtonLink, Card, CardHeader, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function PayrollPage({ searchParams }: { searchParams: Promise<{ m?: string, y?: string }> }) {
+  const currency = await getCompanyCurrency()
   const resolvedSearchParams = await searchParams;
   const currentDate = new Date()
   const currentMonth = resolvedSearchParams.m ? parseInt(resolvedSearchParams.m) : currentDate.getMonth() + 1
@@ -13,7 +16,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
   const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount)
+    return formatMoney(amount, currency, 0)
   }
 
   const prev = `/hr/payroll?m=${currentMonth === 1 ? 12 : currentMonth - 1}&y=${currentMonth === 1 ? currentYear - 1 : currentYear}`

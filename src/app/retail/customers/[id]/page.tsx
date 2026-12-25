@@ -4,8 +4,11 @@ import { authOptions } from "@/lib/auth"
 import { Badge, ButtonLink, Card, PageHeader, Table, THead, TBody, Tr, Th, Td } from "@/components/ui"
 import { StatCard, StatGrid } from "@/components/dashboard/StatCard"
 import { redirect } from "next/navigation"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function CustomerDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const currency = await getCompanyCurrency()
   const { id } = await params
   const session = await getServerSession(authOptions)
   const companyId = session?.user?.companyId
@@ -25,7 +28,7 @@ export default async function CustomerDetailsPage({ params }: { params: Promise<
   }
 
   const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount)
+    formatMoney(amount, currency)
 
   const totalRevenue = customer.invoices
     .filter(inv => inv.status === 'PAID')

@@ -3,8 +3,11 @@ import Link from "next/link"
 import { Badge, Button, ButtonLink, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
 import { redirect } from "next/navigation"
 import { getDictionary } from "@/lib/i18n/getDictionary"
+import { formatMoney } from "@/lib/invoicing"
+import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function QuotesPage() {
+  const currency = await getCompanyCurrency()
   const quotes = await getQuotes()
   const { dict } = await getDictionary()
 
@@ -46,7 +49,7 @@ export default async function QuotesPage() {
                     <Link href={`/sales/quotes/${quote.id}`} className="text-primary no-underline hover:text-primary-dark">{quote.reference}</Link>
                   </Td>
                   <Td>{quote.customer.name}</Td>
-                  <Td className="font-semibold whitespace-nowrap">{quote.total.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                  <Td className="font-semibold whitespace-nowrap">{formatMoney(quote.total, currency)}</Td>
                   <Td><Badge tone={s.badge}>{s.label}</Badge></Td>
                   <Td className="text-[0.85rem] whitespace-nowrap text-muted">{quote.createdAt.toLocaleDateString('fr-FR')}</Td>
                   <Td>
