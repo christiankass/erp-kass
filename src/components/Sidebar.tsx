@@ -5,6 +5,7 @@ import type { Dictionary } from "@/lib/i18n/getDictionary"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import Image from "next/image"
+import { cn } from "@/lib/cn"
 import { 
   LayoutDashboard, 
   Users, 
@@ -158,13 +159,11 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
   }
 
   return (
-    <aside className="erp-sidebar">
-      <div className="erp-sidebar-header" style={{ backgroundColor: 'white', borderBottom: '1px solid #e2e8f0', padding: '1rem 0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
-          <Image src="/logo_v2.png" alt="kassOne Logo" width={160} height={60} style={{ objectFit: 'contain' }} />
-        </div>
+    <aside className="flex h-full w-full flex-col bg-ink text-white shadow-[4px_0_15px_rgb(0_0_0/0.05)]">
+      <div className="flex h-topbar shrink-0 items-center justify-center border-b border-line bg-white px-6 py-2">
+        <Image src="/logo_v2.png" alt="kassOne Logo" width={160} height={60} className="h-14 w-auto object-contain" priority />
       </div>
-      <nav className="erp-sidebar-nav">
+      <nav className="flex-1 overflow-y-auto py-6">
         {sections.map(section => {
           if (section.moduleId && !activeModules.includes(section.moduleId)) {
             return null; // Cacher la section si le module n'est pas actif
@@ -172,21 +171,25 @@ export default function Sidebar({ activeModules = [], isMainCompany = false, dic
           return (
             <div key={section.title || 'general'}>
               {section.title && section.title !== "Général" && (
-                <div className="erp-sidebar-section">{section.title}</div>
+                <div className="px-6 pt-4 pb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">{section.title}</div>
               )}
-            {section.links.map(link => {
-              const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-              return (
-                <Link 
-                  key={link.href} 
-                  href={link.href} 
-                  className={`erp-sidebar-link ${isActive ? 'active' : ''}`}
-                >
-                  {link.icon}
-                  <span>{link.label}</span>
-                </Link>
-              )
-            })}
+              {section.links.map(link => {
+                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-3 border-l-3 border-transparent px-6 py-3.5 text-[0.95rem] font-medium text-slate-300 transition-colors duration-200 hover:bg-white/5 hover:text-white lg:py-3",
+                      isActive && "border-primary bg-white/10 text-primary hover:text-primary",
+                    )}
+                  >
+                    {link.icon}
+                    <span>{link.label}</span>
+                  </Link>
+                )
+              })}
             </div>
           )
         })}

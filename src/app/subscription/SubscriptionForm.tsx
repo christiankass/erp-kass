@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { activateLicenseCode } from "@/app/subscription-actions"
 import { ShieldCheck } from "lucide-react"
+import { Alert, Button, Input, Label } from "@/components/ui"
 
 export default function SubscriptionForm() {
   const [result, setResult] = useState<{ success?: boolean, error?: string, newValidUntil?: string } | null>(null)
@@ -27,38 +28,33 @@ export default function SubscriptionForm() {
   }
 
   return (
-    <form action={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '1.5rem' }}>
-      {result?.error && (
-        <div style={{ padding: '1rem', background: '#fef2f2', color: '#b91c1c', borderRadius: '8px', border: '1px solid #fca5a5' }}>
-          {result.error}
-        </div>
-      )}
+    <form action={handleSubmit} className="mt-6 flex flex-col gap-6">
+      {result?.error && <Alert tone="danger">{result.error}</Alert>}
 
       {result?.success && (
-        <div style={{ padding: '1rem', background: '#f0fdf4', color: '#166534', borderRadius: '8px', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <ShieldCheck size={20} />
+        <Alert tone="success" className="flex items-center gap-2">
+          <ShieldCheck size={20} className="shrink-0" />
           <span>Licence activée ! Valide jusqu&apos;au {result.newValidUntil}. Redirection...</span>
-        </div>
+        </Alert>
       )}
 
       <div>
-        <label className="erp-label">Code d&apos;activation</label>
-        <input 
-          type="text" 
-          name="code" 
-          className="erp-input" 
-          placeholder="Ex: KASS-XXX-XXXXXX" 
-          required 
-          style={{ fontFamily: 'monospace', fontSize: '1.2rem', textAlign: 'center', letterSpacing: '2px' }}
+        <Label htmlFor="code">Code d&apos;activation</Label>
+        <Input
+          id="code"
+          type="text"
+          name="code"
+          placeholder="Ex: KASS-XXX-XXXXXX"
+          required
+          autoComplete="off"
+          className="text-center font-mono text-xl tracking-[2px] md:text-xl"
         />
-        <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem', textAlign: 'center' }}>
-          Saisissez le code fourni par votre administrateur.
-        </p>
+        <p className="mt-2 text-center text-[0.8rem] text-muted">Saisissez le code fourni par votre administrateur.</p>
       </div>
 
-      <button type="submit" className="btn btn-primary" style={{ justifyContent: 'center', padding: '1rem', fontSize: '1.1rem' }} disabled={loading || result?.success}>
+      <Button type="submit" size="lg" className="py-4 text-[1.1rem]" disabled={loading || result?.success}>
         {loading ? 'Vérification...' : 'Activer la licence'}
-      </button>
+      </Button>
     </form>
   )
 }

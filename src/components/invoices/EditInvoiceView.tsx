@@ -1,8 +1,7 @@
 import { getInvoiceById, getInvoiceFormData } from "@/app/finance-actions"
 import InvoiceForm from "@/components/InvoiceForm"
-import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { PageHeader } from "@/components/ui"
 
 export default async function EditInvoiceView({ id, basePath }: { id: string; basePath: string }) {
   const [invoice, data] = await Promise.all([getInvoiceById(id), getInvoiceFormData()])
@@ -11,14 +10,7 @@ export default async function EditInvoiceView({ id, basePath }: { id: string; ba
 
   return (
     <div>
-      <div className="page-header" style={{ marginBottom: '1.5rem' }}>
-        <div>
-          <Link href={`${basePath}/${id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)', textDecoration: 'none', marginBottom: '0.5rem', fontSize: '0.9rem', fontWeight: 500 }}>
-            <ArrowLeft size={16} /> Retour à la facture
-          </Link>
-          <h1 className="page-title">Modifier le brouillon</h1>
-        </div>
-      </div>
+      <PageHeader back={{ href: `${basePath}/${id}`, label: "Retour à la facture" }} title="Modifier le brouillon" className="md:mb-6" />
 
       <InvoiceForm
         basePath={basePath}

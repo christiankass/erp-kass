@@ -1,7 +1,8 @@
-import Link from "next/link"
 import { createBillingCustomer, getBillingCustomers, getBillingSettings } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
 import { formatMoney, round2 } from "@/lib/invoicing"
+import { ButtonLink, Card, Field, Input, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
 export default async function BillingCustomersPage() {
   const [customers, settings] = await Promise.all([getBillingCustomers(), getBillingSettings()])
@@ -9,60 +10,48 @@ export default async function BillingCustomersPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Clients</h1>
-          <p style={{ color: "var(--text-secondary)" }}>Vos clients, leurs abonnements actifs et ce qu&apos;ils vous doivent.</p>
-        </div>
-      </div>
+      <PageHeader title="Clients" subtitle="Vos clients, leurs abonnements actifs et ce qu'ils vous doivent." />
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "flex-start" }}>
-        <ActionForm action={createBillingCustomer} success="Client ajouté" submitLabel="Ajouter le client" style={{ flex: "1 1 300px" }}>
-          <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1rem" }}>Nouveau client</h2>
-          <div className="form-group">
-            <label className="form-label">Nom ou raison sociale *</label>
-            <input name="name" className="form-input" required />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Téléphone</label>
-            <input name="phone" className="form-input" placeholder="+243 …" />
-          </div>
-          <div className="form-group">
-            <label className="form-label">E-mail</label>
-            <input name="email" type="email" className="form-input" />
-          </div>
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(300px,1fr)_2fr]">
+        <ActionForm action={createBillingCustomer} success="Client ajouté" submitLabel="Ajouter le client">
+          <h2 className="mb-4 text-[1.1rem] font-bold">Nouveau client</h2>
+          <Field label="Nom ou raison sociale *" htmlFor="bc-name">
+            <Input id="bc-name" name="name" required />
+          </Field>
+          <Field label="Téléphone" htmlFor="bc-phone">
+            <Input id="bc-phone" name="phone" type="tel" placeholder="+243 …" />
+          </Field>
+          <Field label="E-mail" htmlFor="bc-email">
+            <Input id="bc-email" name="email" type="email" />
+          </Field>
         </ActionForm>
 
-        <div className="card" style={{ flex: "2 1 520px", minWidth: 0 }}>
-          <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1rem" }}>Clients ({customers.length})</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr><th>Client</th><th>Téléphone</th><th>E-mail</th><th>Abonnements actifs</th><th>Reste à payer</th><th></th></tr>
-              </thead>
-              <tbody>
-                {customers.map(c => {
-                  const balance = round2(c.invoices.reduce((s, i) => s + i.total - i.amountPaid, 0))
-                  return (
-                    <tr key={c.id}>
-                      <td style={{ fontWeight: 600 }}>{c.name}</td>
-                      <td>{c.phone || "—"}</td>
-                      <td>{c.email || "—"}</td>
-                      <td>{c.subscriptions.length}</td>
-                      <td style={{ fontWeight: balance > 0 ? 700 : undefined }}>{formatMoney(balance, currency)}</td>
-                      <td>
-                        <Link href={`/billing/subscriptions/new?customerId=${c.id}`} className="btn" style={{ fontSize: "0.8rem", padding: "0.3rem 0.75rem" }}>+ Abonnement</Link>
-                      </td>
-                    </tr>
-                  )
-                })}
-                {customers.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: "center", color: "var(--text-secondary)", padding: "2rem" }}>Aucun client.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Card className="min-w-0">
+          <h2 className="mb-4 text-[1.1rem] font-bold">Clients ({customers.length})</h2>
+          <Table>
+            <THead>
+              <tr><Th>Client</Th><Th>Téléphone</Th><Th>E-mail</Th><Th>Abonnements actifs</Th><Th>Reste à payer</Th><Th></Th></tr>
+            </THead>
+            <TBody>
+              {customers.map(c => {
+                const balance = round2(c.invoices.reduce((s, i) => s + i.total - i.amountPaid, 0))
+                return (
+                  <Tr key={c.id}>
+                    <Td className="font-semibold">{c.name}</Td>
+                    <Td className="whitespace-nowrap">{c.phone || "—"}</Td>
+                    <Td>{c.email || "—"}</Td>
+                    <Td>{c.subscriptions.length}</Td>
+                    <Td className={cn("whitespace-nowrap", balance > 0 && "font-bold")}>{formatMoney(balance, currency)}</Td>
+                    <Td>
+                      <ButtonLink href={`/billing/subscriptions/new?customerId=${c.id}`} variant="outline" size="sm">+ Abonnement</ButtonLink>
+                    </Td>
+                  </Tr>
+                )
+              })}
+              {customers.length === 0 && <EmptyRow colSpan={6}>Aucun client.</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
       </div>
     </div>
   )

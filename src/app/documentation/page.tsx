@@ -1,14 +1,14 @@
 "use client"
 
-import Link from "next/link";
-
-import { useState } from 'react';
+import { useEffect, useState } from "react"
+import { PublicShell } from "@/components/public/PublicShell"
+import { cn } from "@/lib/cn"
 
 const docsData = [
   {
     id: 'premiers-pas',
     icon: '🚀',
-    color: 'var(--primary)',
+    color: 'text-indigo-600',
     title: 'Premiers pas',
     desc: 'Apprenez à configurer votre entreprise, inviter vos collaborateurs et personnaliser votre tableau de bord.',
     content: `
@@ -23,7 +23,7 @@ const docsData = [
   {
     id: 'stocks',
     icon: '📦',
-    color: 'var(--accent)',
+    color: 'text-cyan-500',
     title: 'Gestion des stocks',
     desc: 'Gérez vos inventaires, configurez les alertes de réapprovisionnement et suivez vos mouvements.',
     content: `
@@ -38,7 +38,7 @@ const docsData = [
   {
     id: 'finance',
     icon: '💳',
-    color: 'var(--primary-dark)',
+    color: 'text-indigo-700',
     title: 'Finance & Facturation',
     desc: 'Découvrez comment créer des devis, facturer vos clients et suivre vos indicateurs financiers.',
     content: `
@@ -53,7 +53,7 @@ const docsData = [
   {
     id: 'api',
     icon: '⚙️',
-    color: '#8b5cf6',
+    color: 'text-violet-500',
     title: 'API & Intégrations',
     desc: 'Documentation technique pour connecter kassOne à vos propres outils (Webhooks, API REST).',
     content: `
@@ -70,119 +70,68 @@ const docsData = [
 export default function DocumentationPage() {
   const [selectedDoc, setSelectedDoc] = useState<(typeof docsData)[number] | null>(null);
 
+  useEffect(() => {
+    if (!selectedDoc) return
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelectedDoc(null)
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [selectedDoc])
+
   return (
-    <>
-      <style dangerouslySetInnerHTML={{__html: `
-        :root {
-          --primary: #4f46e5;
-          --primary-dark: #4338ca;
-          --accent: #06b6d4;
-          --dark: #0f172a;
-          --darker: #020617;
-          --light: #f8fafc;
-          --white: #ffffff;
-          --text: #334155;
-          --muted: #64748b;
-          --border: #e2e8f0;
-        }
-        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg, var(--white)); color: var(--text); }
-        .navbar { padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(226, 232, 240, 0.5); }
-        .hero-banner { padding: 100px 5% 80px; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; text-align: center; position: relative; overflow: hidden; }
-        .hero-title { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; margin-bottom: 20px; letter-spacing: -0.02em; }
-        .hero-subtitle { font-size: 1.2rem; color: #cbd5e1; max-width: 700px; margin: 0 auto; line-height: 1.6; }
-        .page-container { max-width: 1000px; margin: 0 auto; padding: 80px 5%; }
-        
-        .doc-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 30px; transition: all 0.3s ease; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); cursor: pointer; }
-        .doc-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); border-color: rgba(79, 70, 229, 0.3); }
-        
-        /* Modal Styles */
-        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(5px); z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 20px; animation: fadeIn 0.2s ease-out; }
-        .modal-content { background: var(--white); width: 100%; max-width: 700px; max-height: 85vh; border-radius: 20px; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); animation: slideUp 0.3s ease-out; display: flex; flex-direction: column; }
-        .modal-header { padding: 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--white); z-index: 10; border-top-left-radius: 20px; border-top-right-radius: 20px; }
-        .modal-body { padding: 40px 30px; line-height: 1.8; color: var(--text); }
-        .modal-body h3 { color: var(--dark); margin-top: 0; margin-bottom: 15px; font-size: 1.2rem; }
-        .modal-body p { margin-bottom: 30px; }
-        .modal-close { background: var(--light); border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: background 0.2s; font-size: 1.2rem; color: var(--muted); }
-        .modal-close:hover { background: #f1f5f9; color: var(--dark); }
-        
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        
-        .footer { background: var(--light); padding: 80px 5% 40px; border-top: 1px solid var(--border); }
-        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
-        .footer h4 { color: var(--dark); font-size: 1.1rem; margin-bottom: 20px; }
-        .footer a { display: block; color: var(--muted); text-decoration: none; margin-bottom: 12px; transition: color 0.2s; }
-        .footer a:hover { color: var(--primary); }
-      `}} />
-      
-      {/* Modal Render */}
+    <PublicShell
+      title="Centre de Documentation"
+      subtitle={<>Retrouvez tous les guides, tutoriels et références d&apos;API pour maîtriser la plateforme kassOne.</>}
+      hero="indigo"
+    >
+      {/* Fenêtre de lecture */}
       {selectedDoc && (
-        <div className="modal-overlay" onClick={() => setSelectedDoc(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <div style={{ width: 45, height: 45, background: 'var(--light)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: selectedDoc.color }}>{selectedDoc.icon}</div>
-                <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--dark)' }}>{selectedDoc.title}</h2>
+        <div className="fixed inset-0 z-[1000] flex animate-fade-in items-center justify-center bg-slate-900/70 p-4 backdrop-blur-[5px] sm:p-5" onClick={() => setSelectedDoc(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="doc-title"
+            className="flex max-h-[85vh] w-full max-w-[700px] animate-slide-up flex-col overflow-y-auto rounded-[20px] bg-white shadow-[0_25px_50px_-12px_rgb(0_0_0/0.25)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 rounded-t-[20px] border-b border-slate-200 bg-white p-6 sm:p-[30px]">
+              <div className="flex items-center gap-4">
+                <div className={cn("flex size-[45px] shrink-0 items-center justify-center rounded-[10px] bg-slate-50 text-xl", selectedDoc.color)}>{selectedDoc.icon}</div>
+                <h2 id="doc-title" className="text-2xl font-bold text-slate-900">{selectedDoc.title}</h2>
               </div>
-              <button className="modal-close" onClick={() => setSelectedDoc(null)}>✕</button>
+              <button
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setSelectedDoc(null)}
+                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-50 text-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              >
+                ✕
+              </button>
             </div>
-            <div className="modal-body" dangerouslySetInnerHTML={{ __html: selectedDoc.content }} />
+            <div
+              className="px-6 py-8 leading-[1.8] text-slate-700 sm:px-[30px] sm:py-10 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_h3]:mb-4 [&_h3]:text-[1.2rem] [&_h3]:font-bold [&_h3]:text-slate-900 [&_p]:mb-8"
+              dangerouslySetInnerHTML={{ __html: selectedDoc.content }}
+            />
           </div>
         </div>
       )}
 
-      <header className="navbar">
-        <Link href="/"><img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain' }} /></Link>
-        <Link href="/" style={{ color: 'var(--dark)', textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem' }}>Retour à l&apos;accueil</Link>
-      </header>
-      
-      <div className="hero-banner">
-        <h1 className="hero-title">Centre de Documentation</h1>
-        <p className="hero-subtitle">Retrouvez tous les guides, tutoriels et références d&apos;API pour maîtriser la plateforme kassOne.</p>
-      </div>
-      
-      <main className="page-container">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '30px' }}>
-          
-          {docsData.map((doc) => (
-            <div key={doc.id} className="doc-card" onClick={() => setSelectedDoc(doc)}>
-              <div style={{ width: 50, height: 50, background: 'var(--light)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', marginBottom: '20px', color: doc.color }}>{doc.icon}</div>
-              <h3 style={{ fontSize: '1.3rem', color: 'var(--dark)', marginBottom: '10px' }}>{doc.title}</h3>
-              <p style={{ color: 'var(--text)', lineHeight: 1.6 }}>{doc.desc}</p>
-              <div style={{ marginTop: '20px', color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                Lire la suite <span style={{ fontSize: '1.2rem' }}>→</span>
-              </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-[30px]">
+        {docsData.map((doc) => (
+          <button
+            type="button"
+            key={doc.id}
+            onClick={() => setSelectedDoc(doc)}
+            className="cursor-pointer rounded-card border border-slate-200 bg-white p-[30px] text-left shadow-[0_4px_6px_-1px_rgb(0_0_0/0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-600/30 hover:shadow-[0_20px_25px_-5px_rgb(0_0_0/0.1)]"
+          >
+            <div className={cn("mb-5 flex size-[50px] items-center justify-center rounded-xl bg-slate-50 text-2xl", doc.color)}>{doc.icon}</div>
+            <h3 className="mb-2.5 text-[1.3rem] font-bold text-slate-900">{doc.title}</h3>
+            <p className="leading-relaxed">{doc.desc}</p>
+            <div className="mt-5 flex items-center gap-1 text-[0.9rem] font-semibold text-indigo-600">
+              Lire la suite <span className="text-[1.2rem]">→</span>
             </div>
-          ))}
-
-        </div>
-      </main>
-
-      <footer className="footer">
-        <div className="footer-grid">
-          <div style={{ gridColumn: '1 / -1', maxWidth: '300px' }}>
-            <img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} style={{ objectFit: 'contain', marginBottom: '20px' }} />
-            <p style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>La plateforme de gestion tout-en-un conçue pour accompagner la transformation numérique des entreprises.</p>
-          </div>
-          <div>
-            <h4>Solution</h4>
-            <Link href="/#modules">Modules</Link>
-            <Link href="/#tarifs">Tarifs</Link>
-          </div>
-          <div>
-            <h4>Entreprise</h4>
-            <Link href="/about">À propos</Link>
-            <Link href="/partners">Partenaires</Link>
-            <Link href="/careers">Carrières</Link>
-          </div>
-          <div>
-            <h4>Support</h4>
-            <Link href="/#contact">Contact</Link>
-            <Link href="/documentation">Documentation</Link>
-            <Link href="/privacy">Confidentialité</Link>
-          </div>
-        </div>
-      </footer>
-    </>
+          </button>
+        ))}
+      </div>
+    </PublicShell>
   )
 }

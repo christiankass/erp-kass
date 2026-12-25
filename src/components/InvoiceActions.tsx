@@ -1,11 +1,12 @@
 "use client"
 
 import { useState } from 'react'
-import Link from 'next/link'
+import { Check, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { cancelInvoice, deleteDraftInvoice, issueInvoice, recordPayment } from '@/app/finance-actions'
 import { PAYMENT_METHODS, formatMoney } from '@/lib/invoicing'
+import { Button, ButtonLink, Card, Input, Label, Select } from '@/components/ui'
 
 type Props = {
   invoiceId: string
@@ -39,34 +40,32 @@ export default function InvoiceActions({ invoiceId, status, balance, currency, b
   const canCancel = status === 'DRAFT' || status === 'SENT'
 
   return (
-    <div className="card no-print" style={{ maxWidth: '800px', margin: '0 auto 1.5rem auto' }}>
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+    <Card className="mx-auto mb-6 max-w-[800px] print:hidden">
+      <div className="flex flex-wrap items-center gap-3">
         {status === 'DRAFT' && (
           <>
-            <button className="btn btn-primary" disabled={busy}
+            <Button disabled={busy}
               onClick={() => confirm('Valider la facture ? Elle recevra son numéro définitif et ne pourra plus être modifiée.') &&
                 run(() => issueInvoice(invoiceId), 'Facture validée')}>
-              ✓ Valider la facture
-            </button>
-            <Link href={`${basePath}/${invoiceId}/edit`} className="btn">Modifier</Link>
-            <button className="btn" disabled={busy} style={{ background: '#fee2e2', color: '#991b1b' }}
+              <Check size={16} /> Valider la facture
+            </Button>
+            <ButtonLink href={`${basePath}/${invoiceId}/edit`} variant="outline">Modifier</ButtonLink>
+            <Button variant="danger-soft" disabled={busy}
               onClick={() => confirm('Supprimer ce brouillon ?') &&
                 run(() => deleteDraftInvoice(invoiceId), 'Brouillon supprimé', () => { router.push(basePath); router.refresh() })}>
               Supprimer le brouillon
-            </button>
+            </Button>
           </>
         )}
         {canCancel && status !== 'DRAFT' && (
-          <button className="btn" disabled={busy} style={{ background: '#fee2e2', color: '#991b1b' }}
+          <Button variant="danger-soft" disabled={busy}
             onClick={() => confirm("Annuler cette facture ? L'écriture de vente sera contre-passée.") &&
               run(() => cancelInvoice(invoiceId), 'Facture annulée')}>
-            ✗ Annuler la facture
-          </button>
+            <X size={16} /> Annuler la facture
+          </Button>
         )}
         {status === 'PARTIALLY_PAID' && (
-          <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-            Une facture qui a reçu un paiement ne peut plus être annulée.
-          </span>
+          <span className="text-[0.85rem] text-muted">Une facture qui a reçu un paiement ne peut plus être annulée.</span>
         )}
       </div>
 
@@ -76,35 +75,35 @@ export default function InvoiceActions({ invoiceId, status, balance, currency, b
             e.preventDefault()
             run(() => recordPayment(invoiceId, { amount, method, date, reference }), 'Paiement enregistré')
           }}
-          style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}
+          className="mt-5 border-t border-line pt-5"
         >
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.75rem' }}>
-            Enregistrer un paiement <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>(reste : {formatMoney(balance, currency)})</span>
+          <h3 className="mb-3 text-base font-bold">
+            Enregistrer un paiement <span className="font-normal text-muted">(reste : {formatMoney(balance, currency)})</span>
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem', alignItems: 'end' }}>
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,1fr)_auto]">
             <div>
-              <label className="form-label">Montant</label>
-              <input type="number" className="form-input" min="0.01" step="0.01" max={balance} value={amount}
+              <Label htmlFor="pay-amount">Montant</Label>
+              <Input id="pay-amount" type="number" min="0.01" step="0.01" max={balance} value={amount}
                 onChange={(e) => setAmount(parseFloat(e.target.value) || 0)} required />
             </div>
             <div>
-              <label className="form-label">Mode</label>
-              <select className="form-select" value={method} onChange={(e) => setMethod(e.target.value)}>
+              <Label htmlFor="pay-method">Mode</Label>
+              <Select id="pay-method" value={method} onChange={(e) => setMethod(e.target.value)}>
                 {Object.entries(PAYMENT_METHODS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
-              <label className="form-label">Date</label>
-              <input type="date" className="form-input" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <Label htmlFor="pay-date">Date</Label>
+              <Input id="pay-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
             </div>
             <div>
-              <label className="form-label">Référence</label>
-              <input type="text" className="form-input" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° transaction, chèque..." />
+              <Label htmlFor="pay-ref">Référence</Label>
+              <Input id="pay-ref" type="text" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° transaction, chèque..." />
             </div>
-            <button type="submit" className="btn btn-primary" disabled={busy}>Enregistrer</button>
+            <Button type="submit" disabled={busy} className="py-3">Enregistrer</Button>
           </div>
         </form>
       )}
-    </div>
+    </Card>
   )
 }

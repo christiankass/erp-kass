@@ -1,3 +1,5 @@
+import { Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import { getDailyAttendance, saveAttendance } from "@/app/hr-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -10,84 +12,67 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.hr.attendanceTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.hr.attendanceSubtitle}</p>
-        </div>
-      </div>
+      <PageHeader title={dict.hr.attendanceTitle} subtitle={dict.hr.attendanceSubtitle} />
 
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <form style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <label className="form-label" style={{ margin: 0 }}>{dict.hr.attendanceDate}</label>
-            <input type="date" name="d" defaultValue={dateStr} className="form-input" style={{ width: 'auto' }} />
-            <button type="submit" className="btn btn-primary">{dict.hr.btnConsult}</button>
+      <Card>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <form className="flex flex-wrap items-center gap-3">
+            <Label htmlFor="att-date" className="mb-0">{dict.hr.attendanceDate}</Label>
+            <Input id="att-date" type="date" name="d" defaultValue={dateStr} className="w-auto" />
+            <Button type="submit">{dict.hr.btnConsult}</Button>
           </form>
-          
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div className="badge badge-success" style={{ padding: '0.5rem 1rem' }}>{dict.hr.presentCount} {attendanceRecords.filter(r => r.attendance?.status === 'PRESENT').length}</div>
-            <div className="badge badge-warning" style={{ padding: '0.5rem 1rem' }}>{dict.hr.absentCount} {attendanceRecords.filter(r => r.attendance?.status === 'ABSENT').length}</div>
+
+          <div className="flex flex-wrap gap-3">
+            <Badge tone="success" className="px-4 py-2">{dict.hr.presentCount} {attendanceRecords.filter(r => r.attendance?.status === 'PRESENT').length}</Badge>
+            <Badge tone="warning" className="px-4 py-2">{dict.hr.absentCount} {attendanceRecords.filter(r => r.attendance?.status === 'ABSENT').length}</Badge>
           </div>
         </div>
 
-        <div className="erp-table-container">
-          <table className="erp-table">
-            <thead>
-              <tr>
-                <th>{dict.hr.tableEmployee}</th>
-                <th>{dict.hr.tablePosition}</th>
-                <th>{dict.hr.statusToday}</th>
-                <th>{dict.hr.notesProof}</th>
-                <th>{dict.hr.tableAction}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {attendanceRecords.map(record => (
-                <tr key={record.employee.id}>
-                  <td style={{ fontWeight: 600 }}>{record.employee.firstName} {record.employee.lastName}</td>
-                  <td style={{ color: 'var(--text-secondary)' }}>{record.employee.position || '—'}</td>
-                  
-                  {/* Form inline to update attendance */}
-                  <td colSpan={3} style={{ padding: 0 }}>
-                    <form action={async (formData) => {
-                      "use server"
-                      const status = formData.get('status') as string
-                      const notes = formData.get('notes') as string
-                      await saveAttendance(dateStr, record.employee.id, status, notes)
-                    }} style={{ display: 'flex', width: '100%' }}>
-                      
-                      <div style={{ padding: '0.75rem 1rem', width: '33%', display: 'flex', alignItems: 'center' }}>
-                        <select name="status" className="form-select" defaultValue={record.attendance?.status || 'PRESENT'} style={{ background: record.attendance?.status === 'ABSENT' ? '#fef2f2' : record.attendance?.status === 'PRESENT' ? '#f0fdf4' : 'white' }}>
-                          <option value="PRESENT">{dict.hr.statusPresent}</option>
-                          <option value="ABSENT">{dict.hr.statusAbsent}</option>
-                          <option value="LATE">{dict.hr.statusLate}</option>
-                          <option value="HALF_DAY">{dict.hr.statusHalfDay}</option>
-                        </select>
-                      </div>
-                      
-                      <div style={{ padding: '0.75rem 1rem', width: '33%' }}>
-                        <input type="text" name="notes" className="form-input" placeholder={dict.hr.notesPlaceholder} defaultValue={record.attendance?.notes || ''} />
-                      </div>
-                      
-                      <div style={{ padding: '0.75rem 1rem', width: '34%', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                        <button type="submit" className="btn" style={{ fontSize: '0.85rem' }}>{dict.hr.btnSave}</button>
-                      </div>
-                    </form>
-                  </td>
-                </tr>
-              ))}
-              {attendanceRecords.length === 0 && (
-                <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-                    {dict.hr.noEmployeeFound}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        <Table>
+          <THead>
+            <tr>
+              <Th>{dict.hr.tableEmployee}</Th>
+              <Th>{dict.hr.tablePosition}</Th>
+              <Th>{dict.hr.statusToday}</Th>
+              <Th>{dict.hr.notesProof}</Th>
+              <Th>{dict.hr.tableAction}</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {attendanceRecords.map(record => (
+              <Tr key={record.employee.id}>
+                <Td className="font-semibold">{record.employee.firstName} {record.employee.lastName}</Td>
+                <Td className="text-muted">{record.employee.position || '—'}</Td>
+
+                {/* Formulaire en ligne pour mettre à jour la présence */}
+                <Td colSpan={3} className="p-0">
+                  <form action={async (formData) => {
+                    "use server"
+                    const status = formData.get('status') as string
+                    const notes = formData.get('notes') as string
+                    await saveAttendance(dateStr, record.employee.id, status, notes)
+                  }} className="grid min-w-[520px] grid-cols-[1fr_1fr_auto] items-center gap-4 px-4 py-3">
+                    <Select
+                      name="status"
+                      aria-label={dict.hr.statusToday}
+                      defaultValue={record.attendance?.status || 'PRESENT'}
+                      className={cn(record.attendance?.status === 'ABSENT' && "bg-red-50", record.attendance?.status === 'PRESENT' && "bg-green-50")}
+                    >
+                      <option value="PRESENT">{dict.hr.statusPresent}</option>
+                      <option value="ABSENT">{dict.hr.statusAbsent}</option>
+                      <option value="LATE">{dict.hr.statusLate}</option>
+                      <option value="HALF_DAY">{dict.hr.statusHalfDay}</option>
+                    </Select>
+                    <Input type="text" name="notes" aria-label={dict.hr.notesProof} placeholder={dict.hr.notesPlaceholder} defaultValue={record.attendance?.notes || ''} />
+                    <Button type="submit" variant="outline" size="sm" className="justify-self-end">{dict.hr.btnSave}</Button>
+                  </form>
+                </Td>
+              </Tr>
+            ))}
+            {attendanceRecords.length === 0 && <EmptyRow colSpan={5}>{dict.hr.noEmployeeFound}</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

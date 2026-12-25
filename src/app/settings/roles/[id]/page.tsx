@@ -1,6 +1,6 @@
 import { getRoleById, getAllPermissions, createPermission, toggleRolePermission } from "@/app/settings-actions"
-import Link from "next/link"
 import { redirect } from "next/navigation"
+import { Button, Card, Field, Input, PageHeader } from "@/components/ui"
 
 export default async function RolePermissionsPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -17,65 +17,51 @@ export default async function RolePermissionsPage(props: { params: Promise<{ id:
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <Link href="/settings" style={{ color: 'var(--primary-color)', textDecoration: 'none', marginBottom: '0.5rem', display: 'inline-block', fontSize: '0.875rem', fontWeight: 600 }}>&larr; Retour aux Paramètres</Link>
-          <h1 className="page-title">Édition du Rôle : <span style={{ color: 'var(--primary-color)' }}>{role.name}</span></h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Cochez les permissions pour accorder l&apos;accès.</p>
-        </div>
-      </div>
+      <PageHeader
+        back={{ href: "/settings", label: "Retour aux Paramètres" }}
+        title={<>Édition du Rôle : <span className="text-primary">{role.name}</span></>}
+        subtitle="Cochez les permissions pour accorder l'accès."
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '2rem' }}>
-        
-        <div className="card">
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Permissions Disponibles</h2>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_350px]">
+        <Card>
+          <h2 className="mb-4 text-xl font-bold">Permissions Disponibles</h2>
+
+          <div className="flex flex-col gap-2">
             {allPermissions.map(perm => {
               const isAssigned = assignedPermissionIds.includes(perm.id)
-              
               return (
-                <div key={perm.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
-                  <div>
-                    <div style={{ fontWeight: 600, fontFamily: 'monospace' }}>{perm.name}</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>ID: {perm.id}</div>
+                <div key={perm.id} className="flex items-center justify-between gap-3 rounded-lg border border-line p-3">
+                  <div className="min-w-0">
+                    <div className="font-mono font-semibold break-all">{perm.name}</div>
+                    <div className="text-xs break-all text-muted">ID: {perm.id}</div>
                   </div>
                   <form action={async () => { "use server"; await toggleRolePermission(role.id, perm.id, !isAssigned); }}>
-                    <button 
-                      type="submit" 
-                      className="btn" 
-                      style={{ 
-                        background: isAssigned ? '#fee2e2' : '#dcfce7', 
-                        color: isAssigned ? '#b91c1c' : '#166534',
-                        width: '100px'
-                      }}
-                    >
+                    <Button type="submit" variant={isAssigned ? "danger-soft" : "success-soft"} className="w-[100px]">
                       {isAssigned ? 'Retirer' : 'Ajouter'}
-                    </button>
+                    </Button>
                   </form>
                 </div>
               )
             })}
 
             {allPermissions.length === 0 && (
-              <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-secondary)', background: '#f8fafc', borderRadius: '8px' }}>
+              <div className="rounded-lg bg-slate-50 p-4 text-center text-muted">
                 Aucune permission créée pour le moment. Utilisez le formulaire ci-contre.
               </div>
             )}
           </div>
-        </div>
+        </Card>
 
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Nouvelle Permission</h2>
+        <Card>
+          <h2 className="mb-4 text-xl font-bold">Nouvelle Permission</h2>
           <form action={createPermission}>
-            <div className="form-group">
-              <label className="form-label">Nom de l&apos;Action (ex: VIEW_FINANCE)</label>
-              <input type="text" name="name" className="form-input" placeholder="NOM_DE_LA_PERMISSION" required />
-            </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Créer la permission</button>
+            <Field label="Nom de l'Action (ex: VIEW_FINANCE)" htmlFor="perm-name">
+              <Input id="perm-name" type="text" name="name" placeholder="NOM_DE_LA_PERMISSION" required />
+            </Field>
+            <Button type="submit" className="w-full">Créer la permission</Button>
           </form>
-        </div>
-
+        </Card>
       </div>
     </div>
   )

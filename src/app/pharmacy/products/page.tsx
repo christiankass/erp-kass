@@ -1,3 +1,5 @@
+import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import { getMedications, createMedication } from "@/app/pharmacy-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -7,116 +9,92 @@ export default async function ProductsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.pharmacy.catalogTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.pharmacy.catalogSubtitle}</p>
-        </div>
-      </div>
+      <PageHeader title={dict.pharmacy.catalogTitle} subtitle={dict.pharmacy.catalogSubtitle} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '2rem' }}>
-        
-        <div className="card">
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>{dict.pharmacy.medicationsList}</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>{dict.pharmacy.tableName}</th>
-                  <th>{dict.pharmacy.tableGenericName}</th>
-                  <th>{dict.pharmacy.tableFormDosage}</th>
-                  <th>{dict.pharmacy.tableFamily}</th>
-                  <th>{dict.pharmacy.tablePrice}</th>
-                  <th>{dict.pharmacy.tableGlobalStock}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {products.map(product => {
-                  const totalStock = product.stocks ? product.stocks.reduce((acc: number, s: { quantity: number }) => acc + s.quantity, 0) : 0;
-                  const isLowStock = totalStock <= product.minStock;
+      <SplitLayout
+        asideWidth="300px"
+        aside={
+          <Card>
+            <h2 className="mb-4 text-xl font-semibold">{dict.pharmacy.newMedication}</h2>
+            <form action={createMedication}>
+              <Field label={dict.pharmacy.formTradeName} htmlFor="md-name">
+                <Input id="md-name" type="text" name="name" placeholder={dict.pharmacy.phTradeName} required />
+              </Field>
+              <Field label={dict.pharmacy.formGenericName} htmlFor="md-generic">
+                <Input id="md-generic" type="text" name="genericName" placeholder={dict.pharmacy.phGenericName} />
+              </Field>
+              <Field label={dict.pharmacy.formFamily} htmlFor="md-family">
+                <Input id="md-family" type="text" name="therapeuticFamily" placeholder={dict.pharmacy.phFamily} />
+              </Field>
+              <FieldGrid>
+                <Field label={dict.pharmacy.formForm} htmlFor="md-form">
+                  <Select id="md-form" name="form">
+                    <option value="">{dict.pharmacy.select}</option>
+                    <option value="Comprimé">{dict.pharmacy.formPill}</option>
+                    <option value="Gélule">{dict.pharmacy.formCapsule}</option>
+                    <option value="Sirop">{dict.pharmacy.formSyrup}</option>
+                    <option value="Injectable">{dict.pharmacy.formInjectable}</option>
+                    <option value="Pommade">{dict.pharmacy.formOintment}</option>
+                    <option value="Sachet">{dict.pharmacy.formSachet}</option>
+                    <option value="Suppositoire">{dict.pharmacy.formSuppository}</option>
+                  </Select>
+                </Field>
+                <Field label={dict.pharmacy.formDosage} htmlFor="md-dosage">
+                  <Input id="md-dosage" type="text" name="dosage" placeholder={dict.pharmacy.phDosage} />
+                </Field>
+              </FieldGrid>
+              <Field label={dict.pharmacy.formManufacturer} htmlFor="md-manufacturer">
+                <Input id="md-manufacturer" type="text" name="manufacturer" placeholder={dict.pharmacy.phManufacturer} />
+              </Field>
+              <Field label={dict.pharmacy.formPrice} htmlFor="md-price">
+                <Input id="md-price" type="number" step="0.01" name="price" required />
+              </Field>
+              <Field label={dict.pharmacy.formMinStockAlert} htmlFor="md-min">
+                <Input id="md-min" type="number" name="minStock" defaultValue="10" />
+              </Field>
+              <Button type="submit" className="mt-4 w-full">{dict.pharmacy.btnAddMedication}</Button>
+            </form>
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-4 text-xl font-semibold">{dict.pharmacy.medicationsList}</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>{dict.pharmacy.tableName}</Th>
+                <Th>{dict.pharmacy.tableGenericName}</Th>
+                <Th>{dict.pharmacy.tableFormDosage}</Th>
+                <Th>{dict.pharmacy.tableFamily}</Th>
+                <Th>{dict.pharmacy.tablePrice}</Th>
+                <Th>{dict.pharmacy.tableGlobalStock}</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {products.map(product => {
+                const totalStock = product.stocks ? product.stocks.reduce((acc: number, s: { quantity: number }) => acc + s.quantity, 0) : 0;
+                const isLowStock = totalStock <= product.minStock;
 
-                  return (
-                    <tr key={product.id}>
-                      <td style={{ fontWeight: 600 }}>{product.name}</td>
-                      <td style={{ color: 'var(--text-secondary)' }}>{product.genericName || '-'}</td>
-                      <td>{product.form || ''} {product.dosage || ''}</td>
-                      <td><span className="badge badge-neutral">{product.therapeuticFamily || dict.pharmacy.familyOther}</span></td>
-                      <td>{product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</td>
-                      <td>
-                        <span style={{ 
-                          color: isLowStock ? '#ef4444' : '#16a34a', 
-                          fontWeight: 600,
-                          backgroundColor: isLowStock ? '#fef2f2' : '#f0fdf4',
-                          padding: '2px 8px',
-                          borderRadius: '12px'
-                        }}>
-                          {totalStock} {isLowStock && '⚠️'}
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                })}
-                {products.length === 0 && (
-                  <tr><td colSpan={6} style={{textAlign: 'center', padding: '2rem'}}>{dict.pharmacy.noMedications}</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>{dict.pharmacy.newMedication}</h2>
-          <form action={createMedication}>
-            <div className="form-group">
-              <label className="form-label">{dict.pharmacy.formTradeName}</label>
-              <input type="text" name="name" className="form-input" placeholder={dict.pharmacy.phTradeName} required />
-            </div>
-            
-            <div className="form-group">
-              <label className="form-label">{dict.pharmacy.formGenericName}</label>
-              <input type="text" name="genericName" className="form-input" placeholder={dict.pharmacy.phGenericName} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.pharmacy.formFamily}</label>
-              <input type="text" name="therapeuticFamily" className="form-input" placeholder={dict.pharmacy.phFamily} />
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div className="form-group">
-                <label className="form-label">{dict.pharmacy.formForm}</label>
-                <select name="form" className="form-select">
-                  <option value="">{dict.pharmacy.select}</option>
-                  <option value="Comprimé">{dict.pharmacy.formPill}</option>
-                  <option value="Gélule">{dict.pharmacy.formCapsule}</option>
-                  <option value="Sirop">{dict.pharmacy.formSyrup}</option>
-                  <option value="Injectable">{dict.pharmacy.formInjectable}</option>
-                  <option value="Pommade">{dict.pharmacy.formOintment}</option>
-                  <option value="Sachet">{dict.pharmacy.formSachet}</option>
-                  <option value="Suppositoire">{dict.pharmacy.formSuppository}</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label className="form-label">{dict.pharmacy.formDosage}</label>
-                <input type="text" name="dosage" className="form-input" placeholder={dict.pharmacy.phDosage} />
-              </div>
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.pharmacy.formManufacturer}</label>
-              <input type="text" name="manufacturer" className="form-input" placeholder={dict.pharmacy.phManufacturer} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.pharmacy.formPrice}</label>
-              <input type="number" step="0.01" name="price" className="form-input" required />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{dict.pharmacy.formMinStockAlert}</label>
-              <input type="number" name="minStock" className="form-input" defaultValue="10" />
-            </div>
-
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }}>{dict.pharmacy.btnAddMedication}</button>
-          </form>
-        </div>
-
-      </div>
+                return (
+                  <Tr key={product.id}>
+                    <Td className="font-semibold">{product.name}</Td>
+                    <Td className="text-muted">{product.genericName || '-'}</Td>
+                    <Td>{product.form || ''} {product.dosage || ''}</Td>
+                    <Td><Badge tone="neutral">{product.therapeuticFamily || dict.pharmacy.familyOther}</Badge></Td>
+                    <Td className="whitespace-nowrap">{product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</Td>
+                    <Td>
+                      <span className={cn("rounded-full px-2 py-0.5 font-semibold whitespace-nowrap", isLowStock ? "bg-red-50 text-red-500" : "bg-green-50 text-green-600")}>
+                        {totalStock} {isLowStock && '⚠️'}
+                      </span>
+                    </Td>
+                  </Tr>
+                )
+              })}
+              {products.length === 0 && <EmptyRow colSpan={6}>{dict.pharmacy.noMedications}</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }

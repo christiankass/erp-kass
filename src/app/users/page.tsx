@@ -1,6 +1,7 @@
 import { getUsers, getRoles, createUser, deleteUser } from "@/app/actions"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { Avatar, Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
 export default async function UsersPage() {
   const session = await getServerSession(authOptions)
@@ -9,100 +10,81 @@ export default async function UsersPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Gestion des Utilisateurs</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Gérez les accès de votre entreprise</p>
-        </div>
-      </div>
+      <PageHeader title="Gestion des Utilisateurs" subtitle="Gérez les accès de votre entreprise" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '2rem', alignItems: 'start' }}>
-
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_340px]">
         {/* Liste */}
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', marginBottom: '1.5rem', fontWeight: 700 }}>
-            Membres de l&apos;équipe ({users.length})
-          </h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>Nom</th>
-                  <th>Email</th>
-                  <th>Rôle</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map(user => (
-                  <tr key={user.id}>
-                    <td style={{ fontWeight: 600 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary-dark)', fontWeight: 700, fontSize: '0.8rem' }}>
-                          {user.name.substring(0, 2).toUpperCase()}
-                        </div>
-                        {user.name}
-                      </div>
-                    </td>
-                    <td style={{ color: 'var(--text-secondary)' }}>{user.email}</td>
-                    <td>
-                      <span className={`badge ${user.role.name === 'ADMIN' ? 'badge-info' : 'badge-warning'}`}>
-                        {user.role.name}
-                      </span>
-                    </td>
-                    <td>
-                      {session?.user?.email !== user.email && (
-                        <form action={async () => {
-                          "use server"
-                          await deleteUser(user.id)
-                        }}>
-                          <button type="submit" style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}>
-                            Retirer
-                          </button>
-                        </form>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-                {users.length === 0 && (
-                  <tr><td colSpan={4} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem' }}>Aucun utilisateur trouvé.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Card className="min-w-0">
+          <h2 className="mb-6 text-[1.1rem] font-bold">Membres de l&apos;équipe ({users.length})</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>Nom</Th>
+                <Th>Email</Th>
+                <Th>Rôle</Th>
+                <Th>Action</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {users.map(user => (
+                <Tr key={user.id}>
+                  <Td className="font-semibold">
+                    <div className="flex items-center gap-3">
+                      <Avatar name={user.name} />
+                      {user.name}
+                    </div>
+                  </Td>
+                  <Td className="text-muted">{user.email}</Td>
+                  <Td>
+                    <Badge tone={user.role.name === 'ADMIN' ? 'info' : 'warning'}>{user.role.name}</Badge>
+                  </Td>
+                  <Td>
+                    {session?.user?.email !== user.email && (
+                      <form action={async () => {
+                        "use server"
+                        await deleteUser(user.id)
+                      }}>
+                        <button type="submit" className="cursor-pointer text-[0.85rem] font-semibold text-red-500 hover:text-red-600">
+                          Retirer
+                        </button>
+                      </form>
+                    )}
+                  </Td>
+                </Tr>
+              ))}
+              {users.length === 0 && <EmptyRow colSpan={4}>Aucun utilisateur trouvé.</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
 
         {/* Formulaire Inviter */}
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.1rem', marginBottom: '1.5rem', fontWeight: 700 }}>Inviter un collaborateur</h2>
-          <form action={createUser} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Inviter un collaborateur</h2>
+          <form action={createUser} className="flex flex-col gap-4">
             <div>
-              <label className="form-label">Nom complet</label>
-              <input type="text" name="name" className="form-input" placeholder="Jean Dupont" required />
+              <Label htmlFor="name">Nom complet</Label>
+              <Input id="name" type="text" name="name" placeholder="Jean Dupont" required />
             </div>
             <div>
-              <label className="form-label">Adresse email</label>
-              <input type="email" name="email" className="form-input" placeholder="jean@entreprise.com" required />
+              <Label htmlFor="email">Adresse email</Label>
+              <Input id="email" type="email" name="email" placeholder="jean@entreprise.com" required />
             </div>
             <div>
-              <label className="form-label">Mot de passe provisoire</label>
-              <input type="password" name="password" className="form-input" placeholder="••••••••" required minLength={6} />
+              <Label htmlFor="password">Mot de passe provisoire</Label>
+              <Input id="password" type="password" name="password" placeholder="••••••••" required minLength={6} autoComplete="new-password" />
             </div>
             <div>
-              <label className="form-label">Rôle</label>
-              <select name="roleId" className="form-select" required>
+              <Label htmlFor="roleId">Rôle</Label>
+              <Select id="roleId" name="roleId" required>
                 <option value="">-- Choisir un rôle --</option>
                 {roles.map(r => (
                   <option key={r.id} value={r.id}>{r.name}</option>
                 ))}
-              </select>
+              </Select>
             </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-              Ajouter le membre
-            </button>
+            <Button type="submit" className="mt-2 w-full">Ajouter le membre</Button>
           </form>
-        </div>
-
+        </Card>
       </div>
     </div>
   )

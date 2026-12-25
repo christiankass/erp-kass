@@ -1,19 +1,23 @@
 "use client"
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
+import { Button, cardClasses } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
 type Result = { ok: true; id?: string; message?: string } | { ok: false; error: string }
 
 // Formulaire branché sur une action serveur qui renvoie { ok, error } : message, remise à zéro, redirection
-export default function ActionForm({ action, success, redirectBase, children, submitLabel, className = "card", style }: {
+export default function ActionForm({ action, success, redirectBase, children, submitLabel, className, bare = false }: {
   action: (formData: FormData) => Promise<Result>
   success: string
   redirectBase?: string
   submitLabel: string
+  /** Classes ajoutées à la carte du formulaire */
   className?: string
-  style?: CSSProperties
+  /** Sans l'apparence de carte */
+  bare?: boolean
   children: ReactNode
 }) {
   const router = useRouter()
@@ -32,11 +36,11 @@ export default function ActionForm({ action, success, redirectBase, children, su
   }
 
   return (
-    <form ref={ref} onSubmit={onSubmit} className={className} style={style}>
+    <form ref={ref} onSubmit={onSubmit} className={cn(!bare && cardClasses, className)}>
       {children}
-      <button type="submit" className="btn btn-primary" disabled={busy} style={{ marginTop: "1rem" }}>
+      <Button type="submit" disabled={busy} className="mt-4">
         {busy ? "Enregistrement…" : submitLabel}
-      </button>
+      </Button>
     </form>
   )
 }

@@ -5,6 +5,8 @@ import toast from "react-hot-toast"
 import { KeyRound, Mail, Copy, Pencil, X, Check, ShieldCheck, ShieldOff } from "lucide-react"
 import { resetCompanyUserPassword, updateCompanyUserEmail, disableCompanyUserTwoFactor } from "@/app/admin-actions"
 import type { getCompanyDetails } from "@/app/admin-actions"
+import { Badge, Button, Card, Input } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
 type CompanyDetails = NonNullable<Awaited<ReturnType<typeof getCompanyDetails>>>
 type CompanyUser = CompanyDetails["users"][number]
@@ -71,82 +73,82 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
   }
 
   return (
-    <div style={{ padding: '1rem', background: isAdmin ? '#eff6ff' : '#f8fafc', border: `1px solid ${isAdmin ? '#bfdbfe' : '#e2e8f0'}`, borderRadius: '8px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+    <div className={cn("rounded-lg border p-4", isAdmin ? "border-blue-200 bg-blue-50" : "border-line bg-slate-50")}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 font-semibold">
             {user.name}
-            <span className={`badge ${isAdmin ? 'badge-info' : 'badge-success'}`}>{user.role?.name || "—"}</span>
+            <Badge tone={isAdmin ? "info" : "success"}>{user.role?.name || "—"}</Badge>
             {twoFactor ? (
-              <span className="badge badge-success" title="Double authentification activée" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+              <Badge tone="success" dot={false} title="Double authentification activée">
                 <ShieldCheck size={12} /> 2FA
-              </span>
+              </Badge>
             ) : (
-              <span className="badge" title="Double authentification non activée" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', background: '#f1f5f9', color: '#64748b' }}>
+              <Badge tone="neutral" dot={false} title="Double authentification non activée" className="text-muted">
                 <ShieldOff size={12} /> Sans 2FA
-              </span>
+              </Badge>
             )}
           </div>
 
           {editing ? (
-            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', alignItems: 'center' }}>
-              <input
+            <div className="mt-2 flex items-center gap-2">
+              <Input
                 type="email"
-                className="erp-input"
                 value={draftEmail}
                 onChange={e => setDraftEmail(e.target.value)}
-                style={{ flex: 1 }}
+                className="flex-1 py-2"
+                aria-label="Nouvel email"
                 autoFocus
               />
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={handleSaveEmail} title="Enregistrer" style={{ padding: '0.4rem 0.6rem' }}>
+              <Button size="icon" disabled={busy} onClick={handleSaveEmail} title="Enregistrer" aria-label="Enregistrer">
                 <Check size={16} />
-              </button>
-              <button type="button" className="btn" disabled={busy} onClick={() => { setEditing(false); setDraftEmail(email) }} title="Annuler" style={{ padding: '0.4rem 0.6rem', background: '#f1f5f9', color: '#475569' }}>
+              </Button>
+              <Button size="icon" variant="secondary" disabled={busy} onClick={() => { setEditing(false); setDraftEmail(email) }} title="Annuler" aria-label="Annuler">
                 <X size={16} />
-              </button>
+              </Button>
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-              <Mail size={14} />
-              <span style={{ userSelect: 'all', wordBreak: 'break-all' }}>{email}</span>
-              <button type="button" onClick={() => copy(email)} title="Copier l'email" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', padding: 0 }}>
+            <div className="mt-1 flex items-center gap-2 text-[0.9rem] text-muted">
+              <Mail size={14} className="shrink-0" />
+              <span className="break-all select-all">{email}</span>
+              <button type="button" onClick={() => copy(email)} title="Copier l'email" aria-label="Copier l'email" className="cursor-pointer p-1 hover:text-ink">
                 <Copy size={14} />
               </button>
-              <button type="button" onClick={() => setEditing(true)} title="Modifier l'email" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', padding: 0 }}>
+              <button type="button" onClick={() => setEditing(true)} title="Modifier l'email" aria-label="Modifier l'email" className="cursor-pointer p-1 hover:text-ink">
                 <Pencil size={14} />
               </button>
             </div>
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="flex flex-wrap gap-2">
           {twoFactor && (
-            <button type="button" className="btn btn-danger" disabled={busy} onClick={handleDisable2fa} style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Button size="sm" variant="danger" disabled={busy} onClick={handleDisable2fa}>
               <ShieldOff size={16} />
               Désactiver la 2FA
-            </button>
+            </Button>
           )}
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={handleReset} style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+          <Button size="sm" disabled={busy} onClick={handleReset}>
             <KeyRound size={16} />
             Réinitialiser le mot de passe
-          </button>
+          </Button>
         </div>
       </div>
 
       {tempPassword && (
-        <div style={{ marginTop: '1rem', padding: '0.75rem 1rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', color: '#78350f', fontSize: '0.9rem' }}>
-          <div style={{ marginBottom: '0.5rem' }}>
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[0.9rem] text-amber-900">
+          <div className="mb-2">
             Nouveau mot de passe temporaire pour <strong>{email}</strong> (affiché une seule fois) :
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <code style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '0.05em', background: '#fff', padding: '0.25rem 0.75rem', borderRadius: '6px', border: '1px solid #fde68a', userSelect: 'all' }}>
+          <div className="flex flex-wrap items-center gap-3">
+            <code className="rounded-md border border-amber-200 bg-white px-3 py-1 text-[1.1rem] font-bold tracking-wide select-all">
               {tempPassword}
             </code>
-            <button type="button" className="btn" onClick={() => copy(tempPassword)} style={{ padding: '0.3rem 0.75rem', background: '#fff', color: '#78350f', border: '1px solid #fde68a', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+            <Button size="sm" variant="outline" onClick={() => copy(tempPassword)} className="border-amber-200 text-amber-900">
               <Copy size={14} /> Copier
-            </button>
+            </Button>
           </div>
-          <div style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>
+          <div className="mt-2 text-[0.8rem]">
             Transmettez-le à l&apos;utilisateur et demandez-lui de le changer dans Paramètres après connexion.
           </div>
         </div>
@@ -164,20 +166,18 @@ export default function CompanyUsers({ company }: { company: CompanyDetails }) {
   })
 
   return (
-    <div className="card" style={{ marginTop: '2rem' }}>
-      <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--primary-dark)' }}>
-        Comptes et accès
-      </h2>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+    <Card className="mt-8">
+      <h2 className="mb-2 text-[1.2rem] font-bold text-primary-dark">Comptes et accès</h2>
+      <p className="mb-6 text-[0.9rem] text-muted">
         Emails de connexion des utilisateurs de {company.name}. Vous pouvez corriger un email ou générer un nouveau mot de passe si l&apos;accès est perdu.
       </p>
       {users.length === 0 ? (
-        <div style={{ color: 'var(--text-secondary)' }}>Aucun utilisateur pour cette entreprise.</div>
+        <p className="text-muted">Aucun utilisateur pour cette entreprise.</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div className="flex flex-col gap-3">
           {users.map(u => <UserRow key={u.id} companyId={company.id} user={u} />)}
         </div>
       )}
-    </div>
+    </Card>
   )
 }

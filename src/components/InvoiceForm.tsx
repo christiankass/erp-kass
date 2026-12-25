@@ -6,6 +6,7 @@ import { saveInvoiceDraft } from '@/app/finance-actions'
 import { formatMoney, invoiceTotals, lineAmounts, taxBreakdown } from '@/lib/invoicing'
 import { Plus, Trash2, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { Button, Field, Input, Label, Select, Textarea, Table, THead, TBody, Th, Td, cardClasses } from "@/components/ui"
 
 type Customer = { id: string, name: string }
 type Product = { id: string, name: string, price: number }
@@ -89,99 +90,96 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+    <form onSubmit={handleSubmit} className={cardClasses}>
+      <div className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
-          <label className="form-label">Client *</label>
-          <select className="form-select" value={customerId} onChange={(e) => setCustomerId(e.target.value)} required>
+          <Label htmlFor="inv-customer">Client *</Label>
+          <Select id="inv-customer" value={customerId} onChange={(e) => setCustomerId(e.target.value)} required>
             <option value="" disabled>-- Sélectionner un client --</option>
             {customers.map(c => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
-          <label className="form-label">Date d&apos;échéance</label>
-          <input type="date" className="form-input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+          <Label htmlFor="inv-due">Date d&apos;échéance</Label>
+          <Input id="inv-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         </div>
       </div>
 
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem' }}>Lignes de la facture</h3>
+      <div className="mb-6">
+        <h3 className="mb-4 text-[1.1rem] font-semibold">Lignes de la facture</h3>
 
-        <div className="erp-table-container">
-          <table className="erp-table">
-            <thead>
-              <tr>
-                <th>Produit / Service</th>
-                <th style={{ width: '100px' }}>Quantité</th>
-                <th style={{ width: '150px' }}>Prix unitaire HT</th>
-                <th style={{ width: '100px' }}>TVA %</th>
-                <th style={{ width: '160px' }}>Total HT</th>
-                <th style={{ width: '50px' }}></th>
+        <Table>
+          <THead>
+            <tr>
+              <Th>Produit / Service</Th>
+              <Th className="w-[100px]">Quantité</Th>
+              <Th className="w-[150px]">Prix unitaire HT</Th>
+              <Th className="w-[100px]">TVA %</Th>
+              <Th className="w-[160px]">Total HT</Th>
+              <Th className="w-[50px]"><span className="sr-only">Actions</span></Th>
+            </tr>
+          </THead>
+          <TBody>
+            {lines.map((line, index) => (
+              <tr key={line.key}>
+                <Td>
+                  <Select className="min-w-48" value={line.productId} onChange={(e) => handleProductChange(index, e.target.value)} required aria-label="Produit">
+                    <option value="" disabled>Choisir un produit...</option>
+                    {products.map(p => (
+                      <option key={p.id} value={p.id}>{p.name}</option>
+                    ))}
+                  </Select>
+                </Td>
+                <Td>
+                  <Input type="number" min="1" step="1" className="min-w-20" value={line.quantity} aria-label="Quantité"
+                    onChange={(e) => updateLine(index, { quantity: parseInt(e.target.value) || 0 })} required />
+                </Td>
+                <Td>
+                  <Input type="number" min="0" step="0.01" className="min-w-28" value={line.unitPrice} aria-label="Prix unitaire HT"
+                    onChange={(e) => updateLine(index, { unitPrice: parseFloat(e.target.value) || 0 })} required />
+                </Td>
+                <Td>
+                  <Input type="number" min="0" max="100" step="0.01" className="min-w-20" value={line.taxRate} aria-label="TVA %"
+                    onChange={(e) => updateLine(index, { taxRate: parseFloat(e.target.value) || 0 })} required />
+                </Td>
+                <Td className="font-semibold whitespace-nowrap">{formatMoney(lineAmounts(line).subtotal, currency)}</Td>
+                <Td>
+                  <button type="button" onClick={() => removeLine(index)} className="cursor-pointer p-1 text-red-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40" disabled={lines.length === 1} aria-label="Supprimer la ligne">
+                    <Trash2 size={18} />
+                  </button>
+                </Td>
               </tr>
-            </thead>
-            <tbody>
-              {lines.map((line, index) => (
-                <tr key={line.key}>
-                  <td>
-                    <select className="form-select" value={line.productId} onChange={(e) => handleProductChange(index, e.target.value)} required>
-                      <option value="" disabled>Choisir un produit...</option>
-                      {products.map(p => (
-                        <option key={p.id} value={p.id}>{p.name}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <input type="number" min="1" step="1" className="form-input" value={line.quantity}
-                      onChange={(e) => updateLine(index, { quantity: parseInt(e.target.value) || 0 })} required />
-                  </td>
-                  <td>
-                    <input type="number" min="0" step="0.01" className="form-input" value={line.unitPrice}
-                      onChange={(e) => updateLine(index, { unitPrice: parseFloat(e.target.value) || 0 })} required />
-                  </td>
-                  <td>
-                    <input type="number" min="0" max="100" step="0.01" className="form-input" value={line.taxRate}
-                      onChange={(e) => updateLine(index, { taxRate: parseFloat(e.target.value) || 0 })} required />
-                  </td>
-                  <td style={{ fontWeight: 600 }}>{formatMoney(lineAmounts(line).subtotal, currency)}</td>
-                  <td>
-                    <button type="button" onClick={() => removeLine(index)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }} disabled={lines.length === 1} aria-label="Supprimer la ligne">
-                      <Trash2 size={18} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </TBody>
+        </Table>
 
-        <button type="button" onClick={addLine} className="btn" style={{ marginTop: '1rem', backgroundColor: 'var(--primary-light)', color: 'var(--primary-dark)' }}>
+        <Button variant="primary-soft" onClick={addLine} className="mt-4">
           <Plus size={18} /> Ajouter une ligne
-        </button>
+        </Button>
       </div>
 
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label className="form-label">Notes (affichées sur la facture)</label>
-        <textarea className="form-input" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Conditions particulières, bon de commande client..." />
-      </div>
+      <Field label="Notes (affichées sur la facture)" htmlFor="inv-notes" className="mb-6">
+        <Textarea id="inv-notes" rows={2} className="min-h-0" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Conditions particulières, bon de commande client..." />
+      </Field>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
-        <div style={{ width: '320px', maxWidth: '100%' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.35rem 0', color: 'var(--text-secondary)' }}>
+      <div className="flex justify-end border-t border-line pt-6">
+        <div className="w-full max-w-[320px]">
+          <div className="flex justify-between py-1.5 text-muted">
             <span>Total HT</span><span>{formatMoney(totals.subtotal, currency)}</span>
           </div>
           {breakdown.map(b => (
-            <div key={b.rate} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.35rem 0', color: 'var(--text-secondary)' }}>
+            <div key={b.rate} className="flex justify-between py-1.5 text-muted">
               <span>TVA {b.rate} %</span><span>{formatMoney(b.tax, currency)}</span>
             </div>
           ))}
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem 0', borderTop: '1px solid var(--border-color)', fontSize: '1.4rem', fontWeight: 800, color: 'var(--primary-color)' }}>
+          <div className="flex justify-between border-t border-line py-3 text-[1.4rem] font-extrabold text-primary">
             <span>Total TTC</span><span>{formatMoney(totals.total, currency)}</span>
           </div>
-          <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', padding: '0.75rem 2rem', width: '100%' }} disabled={loading}>
+          <Button type="submit" size="lg" className="mt-4 w-full" disabled={loading}>
             <Save size={18} /> {loading ? 'Enregistrement...' : 'Enregistrer le brouillon'}
-          </button>
+          </Button>
         </div>
       </div>
     </form>

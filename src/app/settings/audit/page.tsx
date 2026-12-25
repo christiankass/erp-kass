@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
+import { Badge, Card, EmptyState, PageHeader, Table, THead, TBody, Tr, Th, Td } from "@/components/ui"
 
 export default async function AuditLogsPage() {
   const session = await getServerSession(authOptions)
@@ -21,57 +22,44 @@ export default async function AuditLogsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Logs d&apos;Audit & Traçabilité</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Historique des actions critiques (Pharmacie et système)</p>
-        </div>
-      </div>
+      <PageHeader title="Logs d'Audit & Traçabilité" subtitle="Historique des actions critiques (Pharmacie et système)" />
 
-      <div className="card">
+      <Card>
         {logs.length === 0 ? (
-          <p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem 0' }}>Aucun log d&apos;audit enregistré pour le moment.</p>
+          <EmptyState title="Aucun log d'audit enregistré pour le moment." />
         ) : (
-          <div className="erp-table-container">
-            <table className="erp-table" style={{ fontSize: '0.9rem' }}>
-              <thead>
-                <tr>
-                  <th>Date & Heure</th>
-                  <th>Utilisateur</th>
-                  <th>Action</th>
-                  <th>Détails</th>
-                  <th>IP / Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logs.map((log) => (
-                  <tr key={log.id}>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <span style={{ fontWeight: 500 }}>{new Date(log.createdAt).toLocaleDateString('fr-FR')}</span>
-                      <br/>
-                      <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>{new Date(log.createdAt).toLocaleTimeString('fr-FR')}</span>
-                    </td>
-                    <td>
-                      <span style={{ fontWeight: 500 }}>{log.user?.name || 'Utilisateur inconnu'}</span>
-                      <br/>
-                      <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>{log.user?.email}</span>
-                    </td>
-                    <td>
-                      <span className="badge badge-neutral" style={{ fontWeight: 600 }}>{log.action}</span>
-                    </td>
-                    <td style={{ maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {log.details || '-'}
-                    </td>
-                    <td style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                      {'Locale'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <THead>
+              <tr>
+                <Th>Date & Heure</Th>
+                <Th>Utilisateur</Th>
+                <Th>Action</Th>
+                <Th>Détails</Th>
+                <Th>IP / Source</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {logs.map((log) => (
+                <Tr key={log.id}>
+                  <Td className="whitespace-nowrap">
+                    <span className="block font-medium">{new Date(log.createdAt).toLocaleDateString('fr-FR')}</span>
+                    <span className="text-[0.8rem] text-muted">{new Date(log.createdAt).toLocaleTimeString('fr-FR')}</span>
+                  </Td>
+                  <Td>
+                    <span className="block font-medium">{log.user?.name || 'Utilisateur inconnu'}</span>
+                    <span className="text-[0.8rem] text-muted">{log.user?.email}</span>
+                  </Td>
+                  <Td>
+                    <Badge tone="neutral">{log.action}</Badge>
+                  </Td>
+                  <Td className="max-w-[300px] truncate">{log.details || '-'}</Td>
+                  <Td className="text-[0.85rem] text-muted">Locale</Td>
+                </Tr>
+              ))}
+            </TBody>
+          </Table>
         )}
-      </div>
+      </Card>
     </div>
   )
 }

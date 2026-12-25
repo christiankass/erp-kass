@@ -83,13 +83,13 @@ export default async function RootLayout({
   }
 
   const topbar = (
-    <header className="erp-topbar">
-      <div className="topbar-left" style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-        <h2 className="topbar-title" style={{ color: 'var(--text-primary)', fontSize: '1.25rem', fontWeight: 700 }}>
+    <header className="z-[5] flex h-topbar shrink-0 items-center justify-between gap-3 bg-surface py-0 pr-4 pl-14 shadow-[0_1px_10px_rgb(0_0_0/0.03)] lg:px-8 print:hidden">
+      <div className="flex min-w-0 flex-1 items-center">
+        <h2 className="truncate text-base font-bold text-ink lg:text-xl">
           {session ? `${dict.topbar.space} ${companyName}` : dict.topbar.welcome}
         </h2>
       </div>
-      <div className="topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+      <div className="flex shrink-0 items-center gap-3 lg:gap-6">
         <LanguageSwitcher currentLocale={locale} />
         <UserProfileDropdown session={session} companyName={companyName} dict={dict} avatarUrl={avatarUrl} />
       </div>
@@ -98,7 +98,7 @@ export default async function RootLayout({
 
   return (
     <html lang="fr">
-      <body style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Oxygen, sans-serif" }}>
+      <body>
         <Toaster position="bottom-right" />
         <LicenseGuard isExpired={isExpired} validUntil={validUntil}>
           <I18nProvider dict={dict}>

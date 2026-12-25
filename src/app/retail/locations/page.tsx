@@ -1,4 +1,5 @@
 import { getLocations, createLocation, deleteLocation } from "@/app/inventory-actions"
+import { Badge, Button, Card, Input, Label, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
 export default async function RetailLocationsPage() {
@@ -12,86 +13,70 @@ export default async function RetailLocationsPage() {
     'STORE': dict.retail.typeStore
   }
 
-  const typeColors: Record<string, string> = {
-    'DEPOT': 'badge-warning',
-    'STORE': 'badge-success'
+  const typeColors: Record<string, BadgeTone> = {
+    'DEPOT': 'warning',
+    'STORE': 'success'
   }
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{dict.retail.locationsTitle}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{dict.retail.locationsSubtitle}</p>
-        </div>
-      </div>
+      <PageHeader title={dict.retail.locationsTitle} subtitle={dict.retail.locationsSubtitle} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '2rem', alignItems: 'start' }}>
-        
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>{dict.retail.savedLocations}</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>{dict.retail.tableLocationName}</th>
-                  <th>{dict.retail.tableType}</th>
-                  <th>{dict.retail.tableAddress}</th>
-                  <th style={{ textAlign: 'right' }}>{dict.retail.tableAction}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {locations.map(loc => (
-                  <tr key={loc.id}>
-                    <td style={{ fontWeight: 600 }}>{loc.name}</td>
-                    <td>
-                      <span className={`badge ${typeColors[loc.type] || 'badge-primary'}`}>
-                        {typeLabels[loc.type] || loc.type}
-                      </span>
-                    </td>
-                    <td style={{ color: 'var(--text-secondary)' }}>{loc.address || '—'}</td>
-                    <td style={{ textAlign: 'right' }}>
-                      <form action={async () => { "use server"; await deleteLocation(loc.id) }}>
-                        <button type="submit" style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}>
-                          {dict.retail.btnDelete}
-                        </button>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
-                {locations.length === 0 && (
-                  <tr><td colSpan={4} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-secondary)' }}>{dict.retail.noLocations}</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>{dict.retail.addLocation}</h2>
-          <form action={createLocation} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <label className="form-label">{dict.retail.formLocationName}</label>
-              <input type="text" name="name" className="form-input" placeholder={dict.retail.phLocationName} required />
-            </div>
-            <div>
-              <label className="form-label">{dict.retail.formLocationType}</label>
-              <select name="type" className="form-select" required>
+      <SplitLayout
+        asideWidth="350px"
+        aside={
+          <Card>
+            <h2 className="mb-6 text-[1.1rem] font-bold">{dict.retail.addLocation}</h2>
+            <form action={createLocation} className="flex flex-col gap-4">
+              <div>
+                <Label htmlFor="loc-name">{dict.retail.formLocationName}</Label>
+                <Input id="loc-name" type="text" name="name" placeholder={dict.retail.phLocationName} required />
+              </div>
+              <div>
+                <Label htmlFor="loc-type">{dict.retail.formLocationType}</Label>
+                <Select id="loc-type" name="type" required>
                 <option value="STORE">{dict.retail.typeStoreSelect}</option>
                 <option value="DEPOT">{dict.retail.typeDepotSelect}</option>
-              </select>
-            </div>
-            <div>
-              <label className="form-label">{dict.retail.formAddress}</label>
-              <input type="text" name="address" className="form-input" placeholder={dict.retail.phAddress} />
-            </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-              {dict.retail.btnSaveLocation}
-            </button>
-          </form>
-        </div>
-
-      </div>
+              </Select>
+              </div>
+              <div>
+                <Label htmlFor="loc-address">{dict.retail.formAddress}</Label>
+                <Input id="loc-address" type="text" name="address" placeholder={dict.retail.phAddress} />
+              </div>
+              <Button type="submit" className="mt-2 w-full">{dict.retail.btnSaveLocation}</Button>
+            </form>
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">{dict.retail.savedLocations}</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>{dict.retail.tableLocationName}</Th>
+                <Th>{dict.retail.tableType}</Th>
+                <Th>{dict.retail.tableAddress}</Th>
+                <Th className="text-right">{dict.retail.tableAction}</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {locations.map(loc => (
+                <Tr key={loc.id}>
+                  <Td className="font-semibold">{loc.name}</Td>
+                  <Td><Badge tone={typeColors[loc.type] || 'purple'}>{typeLabels[loc.type] || loc.type}</Badge></Td>
+                  <Td className="text-muted">{loc.address || '—'}</Td>
+                  <Td className="text-right">
+                    <form action={async () => { "use server"; await deleteLocation(loc.id) }}>
+                      <Button type="submit" variant="danger-ghost" size="sm">{dict.retail.btnDelete}</Button>
+                    </form>
+                  </Td>
+                </Tr>
+              ))}
+              {locations.length === 0 && <EmptyRow colSpan={4}>{dict.retail.noLocations}</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }

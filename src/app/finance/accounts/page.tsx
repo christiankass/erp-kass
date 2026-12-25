@@ -1,3 +1,4 @@
+import { Badge, Button, Card, Field, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
 import { getAccounts, createAccount } from "@/app/finance-actions"
 
 const typeLabels: Record<string, string> = {
@@ -8,12 +9,12 @@ const typeLabels: Record<string, string> = {
   EXPENSE:   'Charges',
 }
 
-const typeBadges: Record<string, string> = {
-  ASSET:     'badge-success',
-  LIABILITY: 'badge-danger',
-  EQUITY:    'badge-info',
-  REVENUE:   'badge-info',
-  EXPENSE:   'badge-warning',
+const typeTones: Record<string, BadgeTone> = {
+  ASSET:     'success',
+  LIABILITY: 'danger',
+  EQUITY:    'info',
+  REVENUE:   'info',
+  EXPENSE:   'warning',
 }
 
 export default async function AccountsPage() {
@@ -21,79 +22,57 @@ export default async function AccountsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Plan Comptable</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Structure comptable de votre entreprise</p>
-        </div>
-      </div>
+      <PageHeader title="Plan Comptable" subtitle="Structure comptable de votre entreprise" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2rem', alignItems: 'start' }}>
-
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Comptes ({accounts.length})</h2>
-          <div className="erp-table-container">
-            <table className="erp-table">
-              <thead>
-                <tr>
-                  <th>Code</th>
-                  <th>Nom du Compte</th>
-                  <th>Type</th>
-                </tr>
-              </thead>
-              <tbody>
-                {accounts.map(a => (
-                  <tr key={a.id}>
-                    <td>
-                      <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '1rem', color: 'var(--primary-dark)' }}>{a.code}</span>
-                    </td>
-                    <td style={{ fontWeight: 500 }}>{a.name}</td>
-                    <td>
-                      <span className={`badge ${typeBadges[a.type] || 'badge-warning'}`}>
-                        {typeLabels[a.type] || a.type}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-                {accounts.length === 0 && (
-                  <tr><td colSpan={3} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem' }}>
-                    Plan comptable vide. Commencez par créer vos comptes ci-contre.
-                  </td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Nouveau Compte</h2>
-          <form action={createAccount} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <label className="form-label">Code comptable *</label>
-              <input type="text" name="code" className="form-input" placeholder="411" required />
-              <small style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>Ex: 411 = Clients, 401 = Fournisseurs</small>
-            </div>
-            <div>
-              <label className="form-label">Nom du compte *</label>
-              <input type="text" name="name" className="form-input" placeholder="Clients" required />
-            </div>
-            <div>
-              <label className="form-label">Type de compte</label>
-              <select name="type" className="form-select">
-                <option value="ASSET">Actif</option>
-                <option value="LIABILITY">Passif</option>
-                <option value="EQUITY">Capitaux Propres</option>
-                <option value="REVENUE">Produits (Revenus)</option>
-                <option value="EXPENSE">Charges (Dépenses)</option>
-              </select>
-            </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
-              Ajouter au plan
-            </button>
-          </form>
-        </div>
-
-      </div>
+      <SplitLayout
+        asideWidth="320px"
+        aside={
+          <Card>
+            <h2 className="mb-6 text-[1.1rem] font-bold">Nouveau Compte</h2>
+            <form action={createAccount}>
+              <Field label="Code comptable *" htmlFor="acc-code" hint="Ex: 411 = Clients, 401 = Fournisseurs">
+                <Input id="acc-code" type="text" name="code" placeholder="411" required />
+              </Field>
+              <Field label="Nom du compte *" htmlFor="acc-name">
+                <Input id="acc-name" type="text" name="name" placeholder="Clients" required />
+              </Field>
+              <Field label="Type de compte" htmlFor="acc-type">
+                <Select id="acc-type" name="type">
+                  <option value="ASSET">Actif</option>
+                  <option value="LIABILITY">Passif</option>
+                  <option value="EQUITY">Capitaux Propres</option>
+                  <option value="REVENUE">Produits (Revenus)</option>
+                  <option value="EXPENSE">Charges (Dépenses)</option>
+                </Select>
+              </Field>
+              <Button type="submit" className="w-full">Ajouter au plan</Button>
+            </form>
+          </Card>
+        }
+      >
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Comptes ({accounts.length})</h2>
+          <Table>
+            <THead>
+              <tr>
+                <Th>Code</Th>
+                <Th>Nom du Compte</Th>
+                <Th>Type</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {accounts.map(a => (
+                <Tr key={a.id}>
+                  <Td><span className="font-mono text-base font-bold text-primary-dark">{a.code}</span></Td>
+                  <Td className="font-medium">{a.name}</Td>
+                  <Td><Badge tone={typeTones[a.type] || 'warning'}>{typeLabels[a.type] || a.type}</Badge></Td>
+                </Tr>
+              ))}
+              {accounts.length === 0 && <EmptyRow colSpan={3}>Plan comptable vide. Commencez par créer vos comptes ci-contre.</EmptyRow>}
+            </TBody>
+          </Table>
+        </Card>
+      </SplitLayout>
     </div>
   )
 }

@@ -5,6 +5,8 @@ import { updateUserProfile, updateUserPassword } from "@/app/settings-actions";
 import toast from "react-hot-toast";
 import Image from "next/image";
 import { Camera } from "lucide-react";
+import { Button, Card, Input, Label, buttonClasses } from "@/components/ui";
+import { cn } from "@/lib/cn";
 
 interface ProfileFormProps {
   user: { name: string; email: string; phone: string | null; avatarUrl: string | null } | null;
@@ -42,7 +44,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
     } else {
       toast.success("Profil mis à jour avec succès");
       toast.custom((t) => (
-        <div style={{ background: '#3b82f6', color: 'white', padding: '1rem', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+        <div className={cn("rounded-lg bg-blue-500 p-4 text-white shadow-lg", t.visible ? "opacity-100" : "opacity-0")}>
           Si vous avez modifié votre email, vous serez déconnecté au prochain rafraîchissement.
         </div>
       ), { duration: 5000 });
@@ -66,68 +68,67 @@ export default function ProfileForm({ user }: ProfileFormProps) {
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '2rem', maxWidth: '800px' }}>
-      <div className="card">
-        <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', fontWeight: 600 }}>Informations Personnelles</h2>
-        <form onSubmit={handleProfileSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', marginBottom: '1rem' }}>
-            <div style={{ position: 'relative', width: '80px', height: '80px', borderRadius: '50%', overflow: 'hidden', background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--border-color)' }}>
+    <div className="flex max-w-[800px] flex-col gap-8">
+      <Card>
+        <h2 className="mb-6 text-xl font-semibold">Informations Personnelles</h2>
+        <form onSubmit={handleProfileSubmit} className="flex flex-col gap-5">
+          <div className="mb-4 flex flex-wrap items-center gap-6">
+            <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-line bg-primary-light">
               {avatarPreview ? (
-                <Image src={avatarPreview} alt="Avatar" fill style={{ objectFit: 'cover' }} />
+                <Image src={avatarPreview} alt="Avatar" fill className="object-cover" />
               ) : (
-                <span style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--primary-dark)' }}>
+                <span className="text-[2rem] font-bold text-primary-dark">
                   {user?.name?.substring(0, 2).toUpperCase()}
                 </span>
               )}
             </div>
             <div>
-              <label className="btn" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+              <label className={buttonClasses({ variant: "outline", size: "sm" })}>
                 <Camera size={16} /> Changer la photo
-                <input type="file" name="avatar" accept="image/png, image/jpeg, image/jpg" style={{ display: 'none' }} onChange={handleAvatarChange} />
+                <input type="file" name="avatar" accept="image/png, image/jpeg, image/jpg" className="sr-only" onChange={handleAvatarChange} />
               </label>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>JPG, PNG. Max 2 Mo.</div>
+              <div className="mt-2 text-xs text-muted">JPG, PNG. Max 2 Mo.</div>
             </div>
           </div>
 
           <div>
-            <label className="form-label">Nom complet *</label>
-            <input type="text" name="name" className="form-input" defaultValue={user?.name || ''} required />
+            <Label htmlFor="name">Nom complet *</Label>
+            <Input id="name" type="text" name="name" defaultValue={user?.name || ''} required />
           </div>
           <div>
-            <label className="form-label">Adresse e-mail *</label>
-            <input type="email" name="email" className="form-input" defaultValue={user?.email || ''} required />
+            <Label htmlFor="email">Adresse e-mail *</Label>
+            <Input id="email" type="email" name="email" defaultValue={user?.email || ''} required />
           </div>
           <div>
-            <label className="form-label">Téléphone</label>
-            <input type="tel" name="phone" className="form-input" defaultValue={user?.phone || ''} placeholder="+243..." />
+            <Label htmlFor="phone">Téléphone</Label>
+            <Input id="phone" type="tel" name="phone" defaultValue={user?.phone || ''} placeholder="+243..." />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
-            <button type="submit" className="btn btn-primary" disabled={loadingProfile}>
+          <div className="mt-4 flex justify-end">
+            <Button type="submit" disabled={loadingProfile}>
               {loadingProfile ? "Enregistrement..." : "Enregistrer les modifications"}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
 
-      <div className="card" id="password">
-        <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', fontWeight: 600, color: 'var(--text-primary)' }}>Sécurité et mot de passe</h2>
-        <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <Card id="password" className="scroll-mt-6">
+        <h2 className="mb-6 text-xl font-semibold text-ink">Sécurité et mot de passe</h2>
+        <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-5">
           <div>
-            <label className="form-label">Nouveau mot de passe</label>
-            <input type="password" name="newPassword" className="form-input" minLength={6} required />
+            <Label htmlFor="newPassword">Nouveau mot de passe</Label>
+            <Input id="newPassword" type="password" name="newPassword" minLength={6} required autoComplete="new-password" />
           </div>
           <div>
-            <label className="form-label">Confirmer le nouveau mot de passe</label>
-            <input type="password" name="confirmPassword" className="form-input" minLength={6} required />
+            <Label htmlFor="confirmPassword">Confirmer le nouveau mot de passe</Label>
+            <Input id="confirmPassword" type="password" name="confirmPassword" minLength={6} required autoComplete="new-password" />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
-            <button type="submit" className="btn btn-primary" disabled={loadingPassword}>
+          <div className="mt-4 flex justify-end">
+            <Button type="submit" disabled={loadingPassword}>
               {loadingPassword ? "Mise à jour..." : "Mettre à jour le mot de passe"}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   );
 }

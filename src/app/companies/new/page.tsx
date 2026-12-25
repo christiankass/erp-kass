@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { Building2, User, Mail, Lock, ArrowLeft, Save } from "lucide-react"
+import { Building2, User, Mail, Lock, Save } from "lucide-react"
+import { Button, Card, Input, Label, PageHeader } from "@/components/ui"
 import { createCompanyAsAdmin } from "@/app/admin-actions"
 import toast from "react-hot-toast"
 
@@ -29,54 +29,49 @@ export default function NewCompanyPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <Link href="/companies" style={{ color: 'var(--primary-color)', textDecoration: 'none', marginBottom: '0.5rem', display: 'inline-block', fontSize: '0.875rem', fontWeight: 600 }}>
-            <ArrowLeft size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} /> 
-            Retour aux Abonnements
-          </Link>
-          <h1 className="page-title">Nouvelle Entreprise</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Créer manuellement une entreprise et son compte administrateur</p>
-        </div>
-      </div>
+      <PageHeader
+        back={{ href: "/companies", label: "Retour aux Abonnements" }}
+        title="Nouvelle Entreprise"
+        subtitle="Créer manuellement une entreprise et son compte administrateur"
+      />
 
-      <div className="card" style={{ maxWidth: '600px' }}>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <Card className="max-w-[600px]">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Label htmlFor="companyName" className="flex items-center gap-2">
               <Building2 size={16} /> Nom de l&apos;entreprise
-            </label>
-            <input type="text" name="companyName" required className="form-input" placeholder="Ex: KassOne SuperStore" />
+            </Label>
+            <Input id="companyName" type="text" name="companyName" required placeholder="Ex: KassOne SuperStore" />
           </div>
 
           <div>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Label htmlFor="userName" className="flex items-center gap-2">
               <User size={16} /> Nom de l&apos;Administrateur
-            </label>
-            <input type="text" name="userName" required className="form-input" placeholder="Ex: Jean Dupont" />
+            </Label>
+            <Input id="userName" type="text" name="userName" required placeholder="Ex: Jean Dupont" />
           </div>
 
           <div>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Label htmlFor="email" className="flex items-center gap-2">
               <Mail size={16} /> Email de l&apos;Administrateur (Identifiant)
-            </label>
-            <input type="email" name="email" required className="form-input" placeholder="admin@exemple.com" />
+            </Label>
+            <Input id="email" type="email" name="email" required placeholder="admin@exemple.com" />
           </div>
 
           <div>
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Label htmlFor="password" className="flex items-center gap-2">
               <Lock size={16} /> Mot de passe provisoire
-            </label>
-            <input type="password" name="password" required className="form-input" placeholder="••••••••" minLength={6} />
+            </Label>
+            <Input id="password" type="password" name="password" required placeholder="••••••••" minLength={6} autoComplete="new-password" />
           </div>
 
-          <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem', display: 'flex', justifyContent: 'flex-end' }}>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
+          <div className="mt-4 flex justify-end border-t border-line pt-6">
+            <Button type="submit" disabled={loading}>
               <Save size={18} /> {loading ? 'Création en cours...' : 'Enregistrer l\'entreprise'}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   )
 }

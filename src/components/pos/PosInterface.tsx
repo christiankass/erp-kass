@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react"
 import { Search, ShoppingCart, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, CheckCircle } from "lucide-react"
 import toast from "react-hot-toast"
+import { Button, Input } from "@/components/ui"
+import { cn } from "@/lib/cn"
 
 type Product = {
   id: string
@@ -87,7 +89,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
         id: result.invoiceId ?? "", 
         ref: result.reference ?? "",
         total: result.total ?? 0,
-        date: new Date(result.createdAt ?? Date.now()).toLocaleString('fr-FR'),
+        date: (result.createdAt ? new Date(result.createdAt) : new Date()).toLocaleString('fr-FR'),
         lines: itemsToSave
       })
       
@@ -152,77 +154,65 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
     return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount)
   }
 
+  const payments = [
+    { method: 'CASH', label: 'ESPÈCES', Icon: Banknote },
+    { method: 'CARD', label: 'CARTE', Icon: CreditCard },
+    { method: 'MOBILE_MONEY', label: 'MOBILE', Icon: Smartphone },
+  ]
+
   return (
-    <div className="pos-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 380px', height: 'calc(100vh - 180px)', gap: '1.5rem', marginTop: '1rem' }}>
-      
+    <div className="mt-4 grid grid-cols-1 gap-4 md:h-[calc(100vh-180px)] md:grid-cols-[minmax(0,1fr)_380px] md:gap-6">
+
       {/* Côté Gauche : Catalogue Produits */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', overflow: 'hidden' }}>
-        
+      <div className="flex min-w-0 flex-col gap-4 md:overflow-hidden">
+
         {/* Barre de recherche */}
-        <div style={{ position: 'relative' }}>
-          <Search size={20} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
-          <input 
-            type="text" 
-            className="form-input" 
-            placeholder="Rechercher un produit ou scanner un code-barres..." 
+        <div className="relative">
+          <Search size={20} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+          <Input
+            type="search"
+            aria-label="Rechercher un produit"
+            placeholder="Rechercher un produit ou scanner un code-barres..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ paddingLeft: '3rem', height: '50px', fontSize: '1.1rem', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}
+            className="h-[50px] rounded-xl pl-12 text-[1.1rem] shadow-[0_4px_6px_-1px_rgb(0_0_0/0.05)]"
             autoFocus
           />
         </div>
 
         {/* Grille de produits */}
-        <div className="pos-products" style={{ flex: 1, overflowY: 'auto', padding: '0.5rem 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', alignContent: 'start' }}>
+        <div className="grid max-h-[60vh] auto-rows-max grid-cols-[repeat(auto-fill,minmax(140px,1fr))] content-start gap-4 overflow-y-auto py-2 md:max-h-none md:flex-1 md:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
           {filteredProducts.map(product => (
-            <div 
-              key={product.id} 
-              className="pos-product"
+            <button
+              type="button"
+              key={product.id}
               onClick={() => addToCart(product)}
-              style={{ 
-                background: 'white', 
-                borderRadius: '12px', 
-                padding: '1.25rem', 
-                cursor: 'pointer',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                border: '2px solid transparent',
-                transition: 'all 0.2s',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                minHeight: '120px'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--primary-light)'}
-              onMouseOut={(e) => e.currentTarget.style.borderColor = 'transparent'}
-              onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.98)'}
-              onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
+              className="flex cursor-pointer flex-col justify-between rounded-xl border-2 border-transparent bg-surface p-[0.9rem] text-left shadow-[0_1px_3px_rgb(0_0_0/0.1)] transition-all hover:border-primary-light active:scale-[0.98] md:min-h-[120px] md:p-5"
             >
               <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem', fontWeight: 600 }}>
+                <div className="mb-1 text-xs font-semibold text-muted">
                   {product.category?.name || 'Sans catégorie'}
                 </div>
-                <div style={{ fontWeight: 700, color: 'var(--primary-dark)', fontSize: '1.05rem', lineHeight: 1.2 }}>
+                <div className="text-[1.05rem] leading-tight font-bold text-primary-dark">
                   {product.name}
                 </div>
               </div>
-              <div className="pos-product-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '1rem' }}>
+              <div className="mt-3 flex flex-wrap items-end justify-between gap-x-2 gap-y-1 md:mt-4">
                 {product.type === 'SERVICE' ? (
-                  <span style={{ fontSize: '0.85rem', color: '#0ea5e9', fontWeight: 600 }}>
-                    Service
-                  </span>
+                  <span className="text-[0.85rem] font-semibold text-primary">Service</span>
                 ) : (
-                  <span style={{ fontSize: '0.85rem', color: product.stock > 0 ? '#16a34a' : '#ef4444', fontWeight: 600 }}>
+                  <span className={cn("text-[0.85rem] font-semibold", product.stock > 0 ? "text-green-600" : "text-red-500")}>
                     {product.stock} en stock
                   </span>
                 )}
-                <span style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--primary-color)' }}>
+                <span className="text-[1.05rem] font-extrabold text-primary md:text-[1.2rem]">
                   {formatCurrency(product.price)}
                 </span>
               </div>
-            </div>
+            </button>
           ))}
           {filteredProducts.length === 0 && (
-            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '4rem 0', color: 'var(--text-secondary)' }}>
+            <div className="col-span-full py-16 text-center text-muted">
               Aucun produit ne correspond à &quot;{search}&quot;
             </div>
           )}
@@ -230,61 +220,58 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
       </div>
 
       {/* Côté Droit : Le Panier / Ticket */}
-      <div className="pos-cart" style={{ background: 'white', borderRadius: '16px', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)', overflow: 'hidden' }}>
-        
+      <div className="flex min-h-[360px] flex-col overflow-hidden rounded-card bg-surface shadow-[0_10px_25px_-5px_rgb(0_0_0/0.1)]">
+
         {/* En-tête Panier */}
-        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-color)', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary-dark)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="flex items-center justify-between border-b border-line bg-slate-50 px-6 py-5">
+          <h2 className="flex items-center gap-2 text-[1.2rem] font-extrabold text-primary-dark">
             <ShoppingCart size={20} />
             Ticket en cours
           </h2>
           {cart.length > 0 && (
-            <button onClick={() => setCart([])} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
+            <button type="button" onClick={() => setCart([])} className="cursor-pointer text-[0.85rem] font-semibold text-red-500 hover:text-red-600">
               Vider
             </button>
           )}
         </div>
 
         {/* Lignes du panier */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '1rem' }}>
+        <div className="flex-1 overflow-y-auto p-4">
           {successTicket && (
-            <div style={{ background: '#dcfce7', color: '#166534', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+            <div className="mb-4 flex flex-col items-center gap-2 rounded-lg bg-green-100 p-4 text-center text-green-800">
               <CheckCircle size={32} />
-              <div style={{ fontWeight: 700 }}>Vente Encaissée !</div>
-              <div style={{ fontSize: '0.85rem' }}>Ticket : {successTicket.ref}</div>
-              <button 
-                onClick={printTicket}
-                style={{ marginTop: '0.5rem', padding: '0.5rem 1rem', background: '#15803d', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.9rem' }}
-              >
+              <div className="font-bold">Vente Encaissée !</div>
+              <div className="text-[0.85rem]">Ticket : {successTicket.ref}</div>
+              <Button variant="success" size="sm" onClick={printTicket} className="mt-2">
                 🖨️ Imprimer le ticket
-              </button>
+              </Button>
             </div>
           )}
 
           {cart.length === 0 && !successTicket && (
-            <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)', opacity: 0.5, gap: '1rem' }}>
+            <div className="flex h-full flex-col items-center justify-center gap-4 py-8 text-muted opacity-50">
               <ShoppingCart size={48} />
               <p>Le panier est vide</p>
             </div>
           )}
 
           {cart.map(item => (
-            <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 0', borderBottom: '1px solid #f1f5f9' }}>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600, color: 'var(--primary-dark)' }}>{item.name}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{formatCurrency(item.price)} l&apos;unité</div>
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold text-primary-dark">{item.name}</div>
+                <div className="text-[0.85rem] text-muted">{formatCurrency(item.price)} l&apos;unité</div>
               </div>
-              
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', background: '#f1f5f9', borderRadius: '6px', overflow: 'hidden' }}>
-                  <button onClick={() => updateQuantity(item.id, -1)} style={{ padding: '0.5rem', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><Minus size={14} /></button>
-                  <span style={{ width: '30px', textAlign: 'center', fontWeight: 700, fontSize: '0.9rem' }}>{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.id, 1)} style={{ padding: '0.5rem', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><Plus size={14} /></button>
+
+              <div className="flex items-center gap-3">
+                <div className="flex items-center overflow-hidden rounded-md bg-slate-100">
+                  <button type="button" aria-label="Diminuer" onClick={() => updateQuantity(item.id, -1)} className="flex cursor-pointer items-center p-2 hover:bg-slate-200"><Minus size={14} /></button>
+                  <span className="w-[30px] text-center text-[0.9rem] font-bold">{item.quantity}</span>
+                  <button type="button" aria-label="Augmenter" onClick={() => updateQuantity(item.id, 1)} className="flex cursor-pointer items-center p-2 hover:bg-slate-200"><Plus size={14} /></button>
                 </div>
-                <div style={{ fontWeight: 800, width: '60px', textAlign: 'right' }}>
+                <div className="min-w-[60px] text-right font-extrabold whitespace-nowrap">
                   {formatCurrency(item.price * item.quantity)}
                 </div>
-                <button onClick={() => removeFromCart(item.id)} style={{ padding: '0.5rem', color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                <button type="button" aria-label="Retirer" onClick={() => removeFromCart(item.id)} className="flex cursor-pointer items-center p-2 text-red-500 hover:text-red-600">
                   <Trash2 size={16} />
                 </button>
               </div>
@@ -293,43 +280,25 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
         </div>
 
         {/* Zone de Paiement */}
-        <div style={{ padding: '1.5rem', background: 'var(--primary-dark)', color: 'white' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '1.5rem' }}>
-            <span style={{ fontSize: '1.1rem', fontWeight: 600, opacity: 0.8 }}>Total à payer</span>
-            <span style={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1 }}>{formatCurrency(totalCart)}</span>
+        <div className="bg-primary-dark p-6 text-white">
+          <div className="mb-6 flex items-end justify-between gap-3">
+            <span className="text-[1.1rem] font-semibold opacity-80">Total à payer</span>
+            <span className="text-[2rem] leading-none font-extrabold">{formatCurrency(totalCart)}</span>
           </div>
 
-          <div className="pos-payments" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
-            <button 
-              onClick={() => handleCheckout('CASH')}
-              disabled={cart.length === 0 || loading}
-              style={{ padding: '1rem 0.5rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white', cursor: cart.length === 0 ? 'not-allowed' : 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', transition: 'background 0.2s', opacity: cart.length === 0 ? 0.5 : 1 }}
-              onMouseOver={(e) => !e.currentTarget.disabled && (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
-              onMouseOut={(e) => !e.currentTarget.disabled && (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
-            >
-              <Banknote size={20} />
-              <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>ESPÈCES</span>
-            </button>
-            <button 
-              onClick={() => handleCheckout('CARD')}
-              disabled={cart.length === 0 || loading}
-              style={{ padding: '1rem 0.5rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white', cursor: cart.length === 0 ? 'not-allowed' : 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', transition: 'background 0.2s', opacity: cart.length === 0 ? 0.5 : 1 }}
-              onMouseOver={(e) => !e.currentTarget.disabled && (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
-              onMouseOut={(e) => !e.currentTarget.disabled && (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
-            >
-              <CreditCard size={20} />
-              <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>CARTE</span>
-            </button>
-            <button 
-              onClick={() => handleCheckout('MOBILE_MONEY')}
-              disabled={cart.length === 0 || loading}
-              style={{ padding: '1rem 0.5rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white', cursor: cart.length === 0 ? 'not-allowed' : 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', transition: 'background 0.2s', opacity: cart.length === 0 ? 0.5 : 1 }}
-              onMouseOver={(e) => !e.currentTarget.disabled && (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
-              onMouseOut={(e) => !e.currentTarget.disabled && (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
-            >
-              <Smartphone size={20} />
-              <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>MOBILE</span>
-            </button>
+          <div className="grid grid-cols-3 gap-2">
+            {payments.map(({ method, label, Icon }) => (
+              <button
+                key={method}
+                type="button"
+                onClick={() => handleCheckout(method)}
+                disabled={cart.length === 0 || loading}
+                className="flex cursor-pointer flex-col items-center gap-2 rounded-lg bg-white/10 px-2 py-4 text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white/10"
+              >
+                <Icon size={20} />
+                <span className="text-xs font-semibold">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 

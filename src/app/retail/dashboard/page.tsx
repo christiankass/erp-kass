@@ -1,5 +1,6 @@
 import { getRetailDashboardMetrics } from "@/app/retail-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
+import { StatCard, StatGrid, DashboardHeader } from "@/components/dashboard/StatCard"
 
 export const dynamic = "force-dynamic"
 
@@ -11,43 +12,14 @@ export default async function RetailDashboard() {
 
   return (
     <div>
-      <div className="dashboard-header" style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-          {dict.retail.dashboardTitle}
-        </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{dict.retail.dashboardSubtitle}</p>
-      </div>
+      <DashboardHeader title={dict.retail.dashboardTitle} subtitle={dict.retail.dashboardSubtitle} />
 
-      <div className="dashboard-grid">
-        <div className="card stat-card">
-          <div className="stat-card-header">
-            <span className="stat-card-title">{dict.retail.todaySales}</span>
-          </div>
-          <div className="stat-value">{metrics.invoiceCount} {dict.retail.salesCount.trim()}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#10b981' }}></div>
-        </div>
-        <div className="card stat-card">
-          <div className="stat-card-header">
-            <span className="stat-card-title">{dict.retail.revenueDay}</span>
-          </div>
-          <div className="stat-value">{(metrics.dailyRevenue || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#3b82f6' }}></div>
-        </div>
-        <div className="card stat-card">
-          <div className="stat-card-header">
-            <span className="stat-card-title">{dict.retail.outOfStock}</span>
-          </div>
-          <div className="stat-value" style={{ color: metrics.lowStockProducts > 0 ? '#ea580c' : 'inherit' }}>{metrics.lowStockProducts}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#f59e0b' }}></div>
-        </div>
-        <div className="card stat-card">
-          <div className="stat-card-header">
-            <span className="stat-card-title">{dict.retail.totalItems}</span>
-          </div>
-          <div className="stat-value">{metrics.totalProducts}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#8b5cf6' }}></div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard title={dict.retail.todaySales} value={`${metrics.invoiceCount} ${dict.retail.salesCount.trim()}`} color="#10b981" />
+        <StatCard title={dict.retail.revenueDay} value={(metrics.dailyRevenue || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })} color="#3b82f6" />
+        <StatCard title={dict.retail.outOfStock} value={metrics.lowStockProducts} color="#f59e0b" valueClassName={metrics.lowStockProducts > 0 ? "text-orange-600" : undefined} />
+        <StatCard title={dict.retail.totalItems} value={metrics.totalProducts} color="#8b5cf6" />
+      </StatGrid>
     </div>
   )
 }

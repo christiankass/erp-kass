@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/db"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import Link from "next/link"
+import { Badge, ButtonLink, Card, CardHeader, PageHeader, Table, THead, TBody, Tr, Th, Td } from "@/components/ui"
+import { StatCard, StatGrid } from "@/components/dashboard/StatCard"
 import { redirect } from "next/navigation"
+import { cn } from "@/lib/cn"
 
 export default async function CustomerDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -35,197 +37,162 @@ export default async function CustomerDetailsPage({ params }: { params: Promise<
     PAID: 'Payé', CANCELLED: 'Annulé'
   }
 
+  const info: [string, string][] = [
+    ['Email', customer.email || 'Non renseigné'],
+    ['Téléphone', customer.phone || 'Non renseigné'],
+    ['Client depuis', new Date(customer.createdAt).toLocaleDateString('fr-FR')],
+  ]
+
+  const medical: [string, string, boolean?][] = [
+    ['Sexe', customer.gender === 'M' ? 'Homme' : customer.gender === 'F' ? 'Femme' : 'Non renseigné'],
+    ['Date de Naiss.', customer.birthDate ? new Date(customer.birthDate).toLocaleDateString('fr-FR') : 'Non renseignée'],
+    ['Allergies', customer.allergies || 'Aucune connue', !!customer.allergies],
+    ['Maladies Chr.', customer.chronicDiseases || 'Aucune connue'],
+  ]
+
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <Link href="/pharmacy/patients" style={{ color: 'var(--primary-color)', textDecoration: 'none', marginBottom: '0.5rem', display: 'inline-block', fontSize: '0.875rem', fontWeight: 600 }}>
-            ← Retour aux Patients
-          </Link>
-          <h1 className="page-title">Dossier : <span style={{ color: 'var(--primary-color)' }}>{customer.name}</span></h1>
-        </div>
-        <Link href={`/sales/quotes/new?customerId=${customer.id}`} className="btn btn-primary">
-          + Créer un devis
-        </Link>
-      </div>
+      <PageHeader
+        back={{ href: "/pharmacy/patients", label: "Retour aux Patients" }}
+        title={<>Dossier : <span className="text-primary">{customer.name}</span></>}
+        actions={<ButtonLink href={`/sales/quotes/new?customerId=${customer.id}`}>+ Créer un devis</ButtonLink>}
+      />
 
-      {/* KPIs */}
-      <div className="dashboard-grid" style={{ marginBottom: '2rem' }}>
-        <div className="card stat-card">
-          <div className="stat-card-header"><span className="stat-card-title">Devis émis</span></div>
-          <div className="stat-value">{customer.quotations.length}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#3b82f6' }}></div>
-        </div>
-        <div className="card stat-card">
-          <div className="stat-card-header"><span className="stat-card-title">Factures</span></div>
-          <div className="stat-value">{customer.invoices.length}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#f59e0b' }}></div>
-        </div>
-        <div className="card stat-card">
-          <div className="stat-card-header"><span className="stat-card-title">CA réalisé</span></div>
-          <div className="stat-value" style={{ fontSize: '1.4rem' }}>{formatCurrency(totalRevenue)}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#10b981' }}></div>
-        </div>
-        <div className="card stat-card">
-          <div className="stat-card-header"><span className="stat-card-title">Plafond crédit</span></div>
-          <div className="stat-value" style={{ fontSize: '1.4rem' }}>{formatCurrency(customer.creditLimit)}</div>
-          <div className="stat-card-bar" style={{ backgroundColor: '#8b5cf6' }}></div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard title="Devis émis" value={customer.quotations.length} color="#3b82f6" />
+        <StatCard title="Factures" value={customer.invoices.length} color="#f59e0b" />
+        <StatCard title="CA réalisé" value={formatCurrency(totalRevenue)} color="#10b981" valueClassName="md:text-[1.4rem]" />
+        <StatCard title="Plafond crédit" value={formatCurrency(customer.creditLimit)} color="#8b5cf6" valueClassName="md:text-[1.4rem]" />
+      </StatGrid>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {/* Informations */}
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Informations de contact</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Email</span>
-              <span style={{ fontWeight: 500 }}>{customer.email || 'Non renseigné'}</span>
-            </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Téléphone</span>
-              <span style={{ fontWeight: 500 }}>{customer.phone || 'Non renseigné'}</span>
-            </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Client depuis</span>
-              <span style={{ fontWeight: 500 }}>{new Date(customer.createdAt).toLocaleDateString('fr-FR')}</span>
-            </div>
-          </div>
-        </div>
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Informations de contact</h2>
+          <dl className="flex flex-col gap-4">
+            {info.map(([label, value]) => (
+              <div key={label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+                <dt className="shrink-0 text-muted sm:w-[120px]">{label}</dt>
+                <dd className="font-medium break-all">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
 
         {/* Dossier Médical (Pharmacie) */}
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem', color: '#0369a1' }}>Dossier Médical (Pharmacie)</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Sexe</span>
-              <span style={{ fontWeight: 500 }}>{customer.gender === 'M' ? 'Homme' : customer.gender === 'F' ? 'Femme' : 'Non renseigné'}</span>
-            </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Date de Naiss.</span>
-              <span style={{ fontWeight: 500 }}>{customer.birthDate ? new Date(customer.birthDate).toLocaleDateString('fr-FR') : 'Non renseignée'}</span>
-            </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Allergies</span>
-              <span style={{ fontWeight: 500, color: customer.allergies ? '#dc2626' : 'inherit' }}>{customer.allergies || 'Aucune connue'}</span>
-            </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <span style={{ color: 'var(--text-secondary)', width: '120px', flexShrink: 0 }}>Maladies Chr.</span>
-              <span style={{ fontWeight: 500 }}>{customer.chronicDiseases || 'Aucune connue'}</span>
-            </div>
-          </div>
-        </div>
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold text-sky-700">Dossier Médical (Pharmacie)</h2>
+          <dl className="flex flex-col gap-4">
+            {medical.map(([label, value, alert]) => (
+              <div key={label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+                <dt className="shrink-0 text-muted sm:w-[120px]">{label}</dt>
+                <dd className={cn("font-medium", alert && "text-red-600")}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
 
         {/* Derniers Devis */}
-        <div className="card">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Derniers Devis</h2>
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Derniers Devis</h2>
           {customer.quotations.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Aucun devis pour ce client.</p>
+            <p className="text-[0.9rem] text-muted">Aucun devis pour ce client.</p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div className="flex flex-col gap-3">
               {customer.quotations.slice(0, 5).map(q => (
-                <div key={q.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', background: 'var(--bg-color)', borderRadius: '8px' }}>
+                <div key={q.id} className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3">
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{q.reference}</div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{new Date(q.createdAt).toLocaleDateString('fr-FR')}</div>
+                    <div className="text-[0.9rem] font-semibold">{q.reference}</div>
+                    <div className="text-[0.8rem] text-muted">{new Date(q.createdAt).toLocaleDateString('fr-FR')}</div>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 600 }}>{formatCurrency(q.total)}</div>
-                    <span className={`badge ${q.status === 'ACCEPTED' ? 'badge-success' : q.status === 'REJECTED' ? 'badge-danger' : q.status === 'SENT' ? 'badge-info' : 'badge-warning'}`}>
+                  <div className="flex flex-col items-end gap-1">
+                    <div className="font-semibold whitespace-nowrap">{formatCurrency(q.total)}</div>
+                    <Badge tone={q.status === 'ACCEPTED' ? 'success' : q.status === 'REJECTED' ? 'danger' : q.status === 'SENT' ? 'info' : 'warning'}>
                       {statusLabels[q.status] || q.status}
-                    </span>
+                    </Badge>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </Card>
 
         {/* Factures */}
-        <div className="card" style={{ gridColumn: 'span 2' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem' }}>Factures</h2>
+        <Card className="min-w-0 lg:col-span-2">
+          <h2 className="mb-6 text-[1.1rem] font-bold">Factures</h2>
           {customer.invoices.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Aucune facture pour ce client.</p>
+            <p className="text-[0.9rem] text-muted">Aucune facture pour ce client.</p>
           ) : (
-            <div className="erp-table-container">
-              <table className="erp-table">
-                <thead>
-                  <tr>
-                    <th>Référence</th>
-                    <th>Montant</th>
-                    <th>Statut</th>
-                    <th>Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {customer.invoices.map(inv => (
-                    <tr key={inv.id}>
-                      <td style={{ fontWeight: 600 }}>{inv.reference}</td>
-                      <td>{formatCurrency(inv.total)}</td>
-                      <td>
-                        <span className={`badge ${inv.status === 'PAID' ? 'badge-success' : inv.status === 'CANCELLED' ? 'badge-danger' : 'badge-warning'}`}>
-                          {statusLabels[inv.status] || inv.status}
-                        </span>
-                      </td>
-                      <td style={{ color: 'var(--text-secondary)' }}>{new Date(inv.createdAt).toLocaleDateString('fr-FR')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table>
+              <THead>
+                <tr>
+                  <Th>Référence</Th>
+                  <Th>Montant</Th>
+                  <Th>Statut</Th>
+                  <Th>Date</Th>
+                </tr>
+              </THead>
+              <TBody>
+                {customer.invoices.map(inv => (
+                  <Tr key={inv.id}>
+                    <Td className="font-semibold whitespace-nowrap">{inv.reference}</Td>
+                    <Td className="whitespace-nowrap">{formatCurrency(inv.total)}</Td>
+                    <Td>
+                      <Badge tone={inv.status === 'PAID' ? 'success' : inv.status === 'CANCELLED' ? 'danger' : 'warning'}>
+                        {statusLabels[inv.status] || inv.status}
+                      </Badge>
+                    </Td>
+                    <Td className="whitespace-nowrap text-muted">{new Date(inv.createdAt).toLocaleDateString('fr-FR')}</Td>
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
           )}
-        </div>
+        </Card>
 
         {/* Ordonnances */}
-        <div className="card" style={{ gridColumn: 'span 2' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0369a1' }}>Ordonnances & Prescriptions</h2>
-            <Link href={`/pharmacy/patients/${customer.id}/prescriptions/new`} className="btn btn-primary" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem' }}>
-              + Ajouter une ordonnance
-            </Link>
-          </div>
-          
+        <Card className="min-w-0 lg:col-span-2">
+          <CardHeader
+            title={<span className="text-sky-700">Ordonnances & Prescriptions</span>}
+            actions={<ButtonLink href={`/pharmacy/patients/${customer.id}/prescriptions/new`} size="sm">+ Ajouter une ordonnance</ButtonLink>}
+          />
           {customer.prescriptions.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Aucune ordonnance enregistrée pour ce patient.</p>
+            <p className="text-[0.9rem] text-muted">Aucune ordonnance enregistrée pour ce patient.</p>
           ) : (
-            <div className="erp-table-container">
-              <table className="erp-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Médecin Prescripteur</th>
-                    <th>Statut</th>
-                    <th>Fichier</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {customer.prescriptions.map(presc => (
-                    <tr key={presc.id}>
-                      <td style={{ fontWeight: 600 }}>{new Date(presc.createdAt).toLocaleDateString('fr-FR')}</td>
-                      <td>{presc.doctorName || '-'}</td>
-                      <td>
-                        <span className={`badge ${presc.status === 'DELIVERED' ? 'badge-success' : 'badge-warning'}`}>
-                          {presc.status === 'DELIVERED' ? 'Délivrée' : 'En attente'}
-                        </span>
-                      </td>
-                      <td>
-                        {presc.fileUrl ? (
-                          <a href={`/api/files/prescriptions/${presc.id}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)', textDecoration: 'underline', fontSize: '0.9rem' }}>
-                            Voir l&apos;ordonnance
-                          </a>
-                        ) : (
-                          <span style={{ color: 'var(--text-secondary)' }}>Aucun fichier</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table>
+              <THead>
+                <tr>
+                  <Th>Date</Th>
+                  <Th>Médecin Prescripteur</Th>
+                  <Th>Statut</Th>
+                  <Th>Fichier</Th>
+                </tr>
+              </THead>
+              <TBody>
+                {customer.prescriptions.map(presc => (
+                  <Tr key={presc.id}>
+                    <Td className="font-semibold whitespace-nowrap">{new Date(presc.createdAt).toLocaleDateString('fr-FR')}</Td>
+                    <Td>{presc.doctorName || '-'}</Td>
+                    <Td>
+                      <Badge tone={presc.status === 'DELIVERED' ? 'success' : 'warning'}>
+                        {presc.status === 'DELIVERED' ? 'Délivrée' : 'En attente'}
+                      </Badge>
+                    </Td>
+                    <Td>
+                      {presc.fileUrl ? (
+                        <a href={`/api/files/prescriptions/${presc.id}`} target="_blank" rel="noopener noreferrer" className="text-[0.9rem] text-primary underline">
+                          Voir l&apos;ordonnance
+                        </a>
+                      ) : (
+                        <span className="text-muted">Aucun fichier</span>
+                      )}
+                    </Td>
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
           )}
-        </div>
-
+        </Card>
       </div>
     </div>
   )

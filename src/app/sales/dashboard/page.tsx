@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { StatCard, DashboardHeader, ListCard, ListRow, formatCurrency } from "@/components/dashboard/StatCard"
+import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow, formatCurrency } from "@/components/dashboard/StatCard"
 
 export const dynamic = "force-dynamic"
 
@@ -43,14 +43,14 @@ export default async function SalesDashboard() {
     <div>
       <DashboardHeader title="Tableau de bord Ventes & CRM" subtitle="Prospects, devis et taux de transformation" />
 
-      <div className="dashboard-grid">
+      <StatGrid>
         <StatCard title="Nouveaux prospects" value={newLeads} color="#8b5cf6" />
         <StatCard title="Clients" value={customersCount} color="#3b82f6" />
         <StatCard title="Devis ce mois" value={quotesMonth._count} sub={`(${formatCurrency(quotesMonth._sum.total || 0)})`} color="#f59e0b" />
         <StatCard title="Taux d'acceptation (mois)" value={`${conversion} %`} color="#10b981" />
-      </div>
+      </StatGrid>
 
-      <div className="data-grid" style={{ marginTop: '2rem' }}>
+      <PanelGrid>
         <ListCard title="Derniers devis" empty="Aucun devis pour le moment." isEmpty={recentQuotes.length === 0}>
           {recentQuotes.map(q => {
             const s = quoteStatus[q.status] || { label: q.status, badge: "badge-neutral" }
@@ -64,7 +64,7 @@ export default async function SalesDashboard() {
             )
           })}
         </ListCard>
-      </div>
+      </PanelGrid>
     </div>
   )
 }
