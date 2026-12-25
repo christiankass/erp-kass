@@ -65,7 +65,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
             <div>Date : {(invoice.issuedAt || invoice.createdAt).toLocaleDateString('fr-FR')}</div>
             {invoice.dueDate && <div>Échéance : {invoice.dueDate.toLocaleDateString('fr-FR')}</div>}
           </>}
-          stamp={invoice.status === 'PAID' ? { label: 'Acquittée', tone: 'success' } : invoice.status === 'CANCELLED' ? { label: 'Annulée', tone: 'danger' } : undefined}
+          stamp={invoice.status === 'PAID' ? { label: 'Payée', tone: 'success' } : invoice.status === 'CANCELLED' ? { label: 'Annulée', tone: 'danger' } : undefined}
           company={{ name: company.name, address: company.address, legal: legalIds }}
         />
 
