@@ -52,7 +52,7 @@ export async function getSubscriptions() {
   if (!companyId) return []
   return prisma.subscription.findMany({
     where: { companyId },
-    include: { customer: { select: { id: true, name: true } } },
+    include: { customer: { select: { id: true, name: true } }, _count: { select: { invoices: true } } },
     orderBy: { createdAt: "desc" },
   })
 }
@@ -325,6 +325,19 @@ export async function resumeSubscription(id: string): Promise<ActionResult> {
   if (!ended) await billDuePeriods(companyId, id)
   revalidateBilling()
   return { ok: true, message: ended ? "Engagement terminé : l'abonnement est clos" : "Abonnement repris" }
+}
+
+/**
+ * Supprime définitivement un abonnement, quel que soit son statut : il n'est plus facturé.
+ * Ses factures restent (le lien vers l'abonnement est vidé, la référence reste dans leurs notes).
+ */
+export async function deleteSubscription(id: string): Promise<ActionResult> {
+  const companyId = await getActiveCompanyId()
+  if (!companyId) return { ok: false, error: "Non autorisé" }
+  const res = await prisma.subscription.deleteMany({ where: { id, companyId } })
+  if (res.count === 0) return { ok: false, error: "Abonnement introuvable" }
+  revalidateBilling()
+  return { ok: true }
 }
 
 export async function cancelSubscription(id: string): Promise<ActionResult> {
