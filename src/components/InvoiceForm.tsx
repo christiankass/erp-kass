@@ -17,6 +17,8 @@ type InvoiceFormProps = {
   products: Product[]
   currency: string
   defaultTaxRate: number
+  /** TVA désactivée dans les paramètres : colonne masquée, lignes à 0 % */
+  taxEnabled?: boolean
   basePath?: string
   invoiceId?: string
   initial?: {
@@ -34,15 +36,16 @@ const defaultDueDate = () => {
   return d.toISOString().slice(0, 10)
 }
 
-export default function InvoiceForm({ customers, products, currency, defaultTaxRate, basePath = '/finance/invoices', invoiceId, initial }: InvoiceFormProps) {
+export default function InvoiceForm({ customers, products, currency, defaultTaxRate, taxEnabled = true, basePath = '/finance/invoices', invoiceId, initial }: InvoiceFormProps) {
   const router = useRouter()
+  const newLineRate = taxEnabled ? defaultTaxRate : 0
   const [customerId, setCustomerId] = useState(initial?.customerId || "")
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? defaultDueDate())
   const [notes, setNotes] = useState(initial?.notes || "")
   const [lines, setLines] = useState<Line[]>(() =>
     initial?.lines.length
-      ? initial.lines.map((l, i) => ({ key: i, ...l }))
-      : [{ key: 0, productId: "", quantity: 1, unitPrice: 0, taxRate: defaultTaxRate }]
+      ? initial.lines.map((l, i) => ({ key: i, ...l, taxRate: taxEnabled ? l.taxRate : 0 }))
+      : [{ key: 0, productId: "", quantity: 1, unitPrice: 0, taxRate: newLineRate }]
   )
   const [loading, setLoading] = useState(false)
 
@@ -56,7 +59,7 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
   }
 
   const addLine = () => {
-    setLines([...lines, { key: Math.max(...lines.map(l => l.key)) + 1, productId: "", quantity: 1, unitPrice: 0, taxRate: defaultTaxRate }])
+    setLines([...lines, { key: Math.max(...lines.map(l => l.key)) + 1, productId: "", quantity: 1, unitPrice: 0, taxRate: newLineRate }])
   }
 
   const removeLine = (index: number) => {
@@ -116,7 +119,7 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
               <Th>Produit / Service</Th>
               <Th className="w-[100px]">Quantité</Th>
               <Th className="w-[150px]">Prix unitaire HT</Th>
-              <Th className="w-[100px]">TVA %</Th>
+              {taxEnabled && <Th className="w-[100px]">TVA %</Th>}
               <Th className="w-[160px]">Total HT</Th>
               <Th className="w-[50px]"><span className="sr-only">Actions</span></Th>
             </tr>
@@ -140,10 +143,12 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
                   <Input type="number" min="0" step="0.01" className="min-w-28" value={line.unitPrice} aria-label="Prix unitaire HT"
                     onChange={(e) => updateLine(index, { unitPrice: parseFloat(e.target.value) || 0 })} required />
                 </Td>
-                <Td>
-                  <Input type="number" min="0" max="100" step="0.01" className="min-w-20" value={line.taxRate} aria-label="TVA %"
-                    onChange={(e) => updateLine(index, { taxRate: parseFloat(e.target.value) || 0 })} required />
-                </Td>
+                {taxEnabled && (
+                  <Td>
+                    <Input type="number" min="0" max="100" step="0.01" className="min-w-20" value={line.taxRate} aria-label="TVA %"
+                      onChange={(e) => updateLine(index, { taxRate: parseFloat(e.target.value) || 0 })} required />
+                  </Td>
+                )}
                 <Td className="font-semibold whitespace-nowrap">{formatMoney(lineAmounts(line).subtotal, currency)}</Td>
                 <Td>
                   <button type="button" onClick={() => removeLine(index)} className="cursor-pointer p-1 text-red-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40" disabled={lines.length === 1} aria-label="Supprimer la ligne">
@@ -169,6 +174,11 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
           <div className="flex justify-between py-1.5 text-muted">
             <span>Total HT</span><span>{formatMoney(totals.subtotal, currency)}</span>
           </div>
+          {!taxEnabled && (
+            <div className="flex justify-between py-1.5 text-muted">
+              <span>TVA</span><span>Non appliquée</span>
+            </div>
+          )}
           {breakdown.map(b => (
             <div key={b.rate} className="flex justify-between py-1.5 text-muted">
               <span>TVA {b.rate} %</span><span>{formatMoney(b.tax, currency)}</span>

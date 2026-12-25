@@ -133,7 +133,7 @@ export async function getInvoiceFormData() {
   const companyId = await getSessionCompanyId()
   if (!companyId) return null
   const [company, customers, products] = await Promise.all([
-    prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true, taxEnabled: true } }),
     prisma.customer.findMany({ where: { companyId }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.product.findMany({ where: { companyId }, select: { id: true, name: true, price: true, type: true }, orderBy: { name: 'asc' } })
   ])
@@ -169,11 +169,14 @@ export async function saveInvoiceDraft(payload: InvoicePayload, id?: string): Pr
   const error = await validatePayload(companyId, payload)
   if (error) return { ok: false, error }
 
+  // TVA désactivée dans les paramètres : le brouillon est enregistré sans TVA, quoi qu'envoie le formulaire
+  const settings = await prisma.company.findUnique({ where: { id: companyId }, select: { taxEnabled: true } })
+  const taxEnabled = settings?.taxEnabled ?? true
   const lines = payload.lines.map(l => ({
     productId: l.productId,
     quantity: l.quantity,
     unitPrice: round2(l.unitPrice),
-    taxRate: round2(l.taxRate)
+    taxRate: taxEnabled ? round2(l.taxRate) : 0
   }))
   const totals = invoiceTotals(lines)
   const data = {

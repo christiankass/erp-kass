@@ -216,13 +216,14 @@ export async function convertQuoteToInvoice(quoteId: string) {
   if (!quote) throw new Error("Devis introuvable")
   if (quote.status === 'INVOICED') throw new Error("Ce devis a déjà été facturé")
 
-  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true } })
-  // Les prix du devis sont HT : on applique le taux de TVA par défaut (modifiable tant que la facture est en brouillon)
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true, taxEnabled: true } })
+  // Les prix du devis sont HT : on applique le taux de TVA par défaut (modifiable tant que la facture est en brouillon),
+  // ou aucune TVA si elle est désactivée dans les paramètres
   const lines = quote.lines.map(line => ({
     productId: line.productId,
     quantity: line.quantity,
     unitPrice: line.unitPrice,
-    taxRate: company?.defaultTaxRate ?? 0
+    taxRate: company?.taxEnabled === false ? 0 : (company?.defaultTaxRate ?? 0)
   }))
 
   const invoice = await prisma.$transaction(async (tx) => {

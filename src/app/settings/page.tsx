@@ -1,7 +1,7 @@
 import { getRoles, createRole } from "@/app/actions"
 import { getCompanyInfo } from "@/app/settings-actions"
 import { CompanySettingsForm, SaveCompanyButton } from "./CompanySettingsForm"
-import { Button, ButtonLink, Card, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Button, ButtonLink, Card, Checkbox, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { CURRENCIES } from "@/lib/invoicing"
 
 export default async function SettingsPage() {
@@ -49,6 +49,14 @@ export default async function SettingsPage() {
             <div>
               <Label htmlFor="defaultTaxRate">Taux de TVA par défaut (%)</Label>
               <Input id="defaultTaxRate" type="number" name="defaultTaxRate" min="0" max="100" step="0.01" defaultValue={company?.defaultTaxRate ?? 16} />
+            </div>
+
+            <div className="rounded-control border border-line bg-canvas p-4 md:col-span-2">
+              <Checkbox name="taxEnabled" defaultChecked={company?.taxEnabled ?? true} label="Appliquer la TVA sur les factures" />
+              <p className="mt-1.5 pl-6 text-[0.85rem] text-muted">
+                Décochée, les nouvelles factures (y compris celles des devis et des abonnements) sont établies sans TVA.
+                Les factures déjà enregistrées gardent leur TVA.
+              </p>
             </div>
 
             <div className="md:col-span-2">

@@ -39,8 +39,10 @@ export async function billNextPeriod(companyId: string, subscriptionId: string):
     })
     if (claimed.count === 0) return null
 
-    const line = { productId: sub.plan.productId, quantity: sub.quantity, unitPrice: sub.unitPrice, taxRate: sub.taxRate }
-    const company = await tx.company.findUnique({ where: { id: companyId }, select: { currency: true } })
+    const company = await tx.company.findUnique({ where: { id: companyId }, select: { currency: true, taxEnabled: true } })
+    // TVA désactivée dans les paramètres : les nouvelles factures d'abonnement sont émises sans TVA
+    const taxRate = company?.taxEnabled === false ? 0 : sub.taxRate
+    const line = { productId: sub.plan.productId, quantity: sub.quantity, unitPrice: sub.unitPrice, taxRate }
     const issueDay = today() > period.start ? today() : period.start
     const fmt = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC" })
 
