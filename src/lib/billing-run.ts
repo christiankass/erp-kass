@@ -16,16 +16,16 @@ export async function billNextPeriod(companyId: string, subscriptionId: string):
   return prisma.$transaction(async (tx) => {
     const sub = await tx.subscription.findFirst({
       where: { id: subscriptionId, companyId, status: "ACTIVE" },
-      include: { plan: true, customer: { select: { id: true } } },
+      include: { plan: { select: { productId: true } }, customer: { select: { id: true } } },
     })
     if (!sub || !sub.nextBillingDate) return null
 
-    const period = billingPeriod(sub.startDate, sub.plan.interval, sub.cyclesDone)
+    const period = billingPeriod(sub.startDate, sub.interval, sub.cyclesDone)
     if (sub.endDate && period.start >= sub.endDate) {
       await tx.subscription.updateMany({ where: { id: sub.id, cyclesDone: sub.cyclesDone }, data: { status: "ENDED", nextBillingDate: null } })
       return null
     }
-    const following = billingPeriod(sub.startDate, sub.plan.interval, sub.cyclesDone + 1)
+    const following = billingPeriod(sub.startDate, sub.interval, sub.cyclesDone + 1)
     const ends = Boolean(sub.endDate && following.start >= sub.endDate)
 
     // Verrou optimiste : un seul appel peut facturer cette période
@@ -39,10 +39,13 @@ export async function billNextPeriod(companyId: string, subscriptionId: string):
     })
     if (claimed.count === 0) return null
 
+    // Service gardé sur l'abonnement (la formule a pu être supprimée depuis)
+    const productId = sub.productId ?? sub.plan?.productId
+    if (!productId) throw new Error(`Abonnement ${sub.reference} : aucun service à facturer`)
     const company = await tx.company.findUnique({ where: { id: companyId }, select: { currency: true, taxEnabled: true } })
     // TVA désactivée dans les paramètres : les nouvelles factures d'abonnement sont émises sans TVA
     const taxRate = company?.taxEnabled === false ? 0 : sub.taxRate
-    const line = { productId: sub.plan.productId, quantity: sub.quantity, unitPrice: sub.unitPrice, taxRate }
+    const line = { productId, quantity: sub.quantity, unitPrice: sub.unitPrice, taxRate }
     const issueDay = today() > period.start ? today() : period.start
     const fmt = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC" })
 
@@ -58,7 +61,7 @@ export async function billNextPeriod(companyId: string, subscriptionId: string):
         periodStart: period.start,
         periodEnd: period.end,
         dueDate: addDays(issueDay, sub.paymentTermDays),
-        notes: `Abonnement ${sub.reference} — ${sub.plan.name}\nPériode du ${fmt(period.start)} au ${fmt(period.end)}`,
+        notes: `Abonnement ${sub.reference} — ${sub.planName}\nPériode du ${fmt(period.start)} au ${fmt(period.end)}`,
         companyId,
         lines: { create: [line] },
       },

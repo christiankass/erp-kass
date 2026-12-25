@@ -43,7 +43,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                     <Link href={`/billing/subscriptions/${sub.id}`} className="text-primary no-underline hover:text-primary-dark">{sub.reference}</Link>
                   </Td>
                   <Td>{sub.customer.name}</Td>
-                  <Td>{sub.plan.name} <span className="text-[0.8rem] text-muted">· {BILLING_INTERVALS[sub.plan.interval]?.label}</span></Td>
+                  <Td>{sub.planName} <span className="text-[0.8rem] text-muted">· {BILLING_INTERVALS[sub.interval]?.label}</span></Td>
                   <Td className="font-semibold">
                     {formatMoney(round2(sub.quantity * sub.unitPrice), currency)}
                     {sub.quantity > 1 && <span className="text-[0.8rem] font-normal text-muted"> ({sub.quantity} × {formatMoney(sub.unitPrice, currency)})</span>}

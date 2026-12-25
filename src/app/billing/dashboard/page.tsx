@@ -21,11 +21,11 @@ export default async function BillingDashboard() {
 
   const [company, active, dueCount, upcoming, openInvoices, paidMonth, pausedCount] = await Promise.all([
     prisma.company.findUnique({ where: { id: companyId }, select: { currency: true } }),
-    prisma.subscription.findMany({ where: { companyId, status: "ACTIVE" }, select: { quantity: true, unitPrice: true, plan: { select: { interval: true } } } }),
+    prisma.subscription.findMany({ where: { companyId, status: "ACTIVE" }, select: { quantity: true, unitPrice: true, interval: true } }),
     prisma.subscription.count({ where: { companyId, status: "ACTIVE", nextBillingDate: { lte: now } } }),
     prisma.subscription.findMany({
       where: { companyId, status: "ACTIVE", nextBillingDate: { gt: now, lte: in30 } },
-      include: { customer: { select: { name: true } }, plan: { select: { name: true } } },
+      include: { customer: { select: { name: true } } },
       orderBy: { nextBillingDate: "asc" },
       take: 8,
     }),
@@ -40,7 +40,7 @@ export default async function BillingDashboard() {
 
   const currency = company?.currency || "CDF"
   const money = (n: number) => formatMoney(n, currency)
-  const mrr = round2(active.reduce((sum, s) => sum + monthlyValue({ ...s, interval: s.plan.interval }), 0))
+  const mrr = round2(active.reduce((sum, s) => sum + monthlyValue(s), 0))
   const toCollect = round2(openInvoices.reduce((sum, i) => sum + i.total - i.amountPaid, 0))
   const overdue = openInvoices.filter(isOverdue)
   const overdueAmount = round2(overdue.reduce((sum, i) => sum + i.total - i.amountPaid, 0))
@@ -83,7 +83,7 @@ export default async function BillingDashboard() {
             <ListRow
               key={sub.id}
               primary={<Link href={`/billing/subscriptions/${sub.id}`}>{sub.customer.name}</Link>}
-              secondary={`${sub.plan.name} — le ${formatDay(sub.nextBillingDate)}`}
+              secondary={`${sub.planName} — le ${formatDay(sub.nextBillingDate)}`}
               right={<span className="font-bold whitespace-nowrap">{money(round2(sub.quantity * sub.unitPrice))} HT</span>}
             />
           ))}
