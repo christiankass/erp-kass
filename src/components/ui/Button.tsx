@@ -1,0 +1,50 @@
+import Link from "next/link"
+import type { ComponentProps } from "react"
+import { cn } from "@/lib/cn"
+
+export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost" | "success"
+export type ButtonSize = "sm" | "md" | "lg" | "icon"
+
+const variants: Record<ButtonVariant, string> = {
+  primary: "bg-primary text-white shadow-primary hover:-translate-y-px hover:bg-primary-dark hover:shadow-primary-hover",
+  secondary: "bg-slate-100 text-ink hover:bg-slate-200",
+  outline: "border border-line bg-surface text-ink hover:bg-slate-50",
+  danger: "bg-red-500 text-white hover:bg-red-600",
+  success: "bg-emerald-500 text-white hover:bg-emerald-600",
+  ghost: "bg-transparent text-muted hover:bg-slate-100 hover:text-ink",
+}
+
+const sizes: Record<ButtonSize, string> = {
+  sm: "px-3 py-1.5 text-sm",
+  md: "px-5 py-2.5 text-[0.95rem] md:text-[0.9rem]",
+  lg: "px-6 py-3 text-base",
+  icon: "size-10 p-0",
+}
+
+/** Classes d'un bouton : utile pour donner l'apparence d'un bouton à un autre élément. */
+export function buttonClasses({
+  variant = "primary",
+  size = "md",
+  className,
+}: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
+  return cn(
+    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap no-underline transition-all duration-200 outline-none",
+    "focus-visible:ring-3 focus-visible:ring-primary/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+    variants[variant],
+    sizes[size],
+    className,
+  )
+}
+
+type ButtonProps = ComponentProps<"button"> & { variant?: ButtonVariant; size?: ButtonSize }
+
+export function Button({ variant, size, className, type = "button", ...props }: ButtonProps) {
+  return <button type={type} className={buttonClasses({ variant, size, className })} {...props} />
+}
+
+type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: ButtonSize }
+
+/** Lien de navigation qui a l'apparence d'un bouton. */
+export function ButtonLink({ variant, size, className, ...props }: ButtonLinkProps) {
+  return <Link className={buttonClasses({ variant, size, className })} {...props} />
+}

@@ -1,0 +1,10 @@
+// Composants d'interface réutilisables (Tailwind CSS). Voir src/app/globals.css pour les jetons du thème.
+export { Button, ButtonLink, buttonClasses } from "./Button"
+export type { ButtonVariant, ButtonSize } from "./Button"
+export { Card, CardHeader } from "./Card"
+export { Badge } from "./Badge"
+export type { BadgeTone } from "./Badge"
+export { Label, Input, Select, Textarea, Field, FieldGrid } from "./Form"
+export { Table, THead, TBody, Tr, Th, Td, EmptyRow } from "./Table"
+export { PageHeader } from "./PageHeader"
+export { EmptyState } from "./EmptyState"

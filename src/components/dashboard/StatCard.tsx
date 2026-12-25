@@ -1,48 +1,60 @@
 import type { ReactNode } from "react"
+import { Card } from "@/components/ui/Card"
+import { cn } from "@/lib/cn"
 
+/** Carte de chiffre clé d'un tableau de bord, avec un trait de couleur en bas. */
 export function StatCard({ title, value, color, sub }: { title: string; value: ReactNode; color: string; sub?: ReactNode }) {
   return (
-    <div className="card stat-card">
-      <div className="stat-card-header">
-        <span className="stat-card-title">{title}</span>
+    <Card className="relative overflow-hidden px-5 pt-4 pb-7 md:p-7">
+      <div className="mb-2 flex items-center justify-between md:mb-4">
+        <span className="text-[0.9rem] font-medium text-muted">{title}</span>
       </div>
-      <div className="stat-value" style={{ overflowWrap: "anywhere" }}>
+      <div className="text-2xl leading-tight font-bold wrap-anywhere text-ink md:text-[2rem] md:leading-[1.6]">
         {value}
-        {sub && <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginLeft: '0.5rem' }}>{sub}</span>}
+        {sub && <span className="ml-2 text-[0.9rem] font-normal text-muted">{sub}</span>}
       </div>
-      <div className="stat-card-bar" style={{ backgroundColor: color }}></div>
+      <div className="absolute bottom-[0.9rem] left-5 h-1 w-[60px] rounded-xs md:bottom-6 md:left-6" style={{ backgroundColor: color }}></div>
+    </Card>
+  )
+}
+
+/** Grille des cartes de chiffres : une colonne sur téléphone. */
+export function StatGrid({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div className={cn("mb-5 grid grid-cols-1 gap-3 md:mb-8 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] md:gap-6", className)}>
+      {children}
     </div>
   )
 }
 
 export function DashboardHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <div className="dashboard-header" style={{ marginBottom: '2rem' }}>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{title}</h1>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{subtitle}</p>
+    <div className="mb-8">
+      <h1 className="text-2xl leading-tight font-extrabold text-ink md:leading-[1.6]">{title}</h1>
+      <p className="text-[0.9rem] text-muted">{subtitle}</p>
     </div>
   )
 }
 
 export function ListCard({ title, empty, children, isEmpty }: { title: string; empty: string; isEmpty: boolean; children: ReactNode }) {
   return (
-    <div className="card">
-      <h2 style={{ fontSize: '1rem', marginBottom: '1.5rem', fontWeight: 600 }}>{title}</h2>
+    <Card className="min-w-0">
+      <h2 className="mb-6 text-base font-semibold text-ink">{title}</h2>
       {isEmpty ? (
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{empty}</p>
+        <p className="text-[0.9rem] text-muted">{empty}</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>{children}</div>
+        <div className="flex flex-col gap-4">{children}</div>
       )}
-    </div>
+    </Card>
   )
 }
 
 export function ListRow({ primary, secondary, right }: { primary: ReactNode; secondary?: ReactNode; right?: ReactNode }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
-      <div>
-        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{primary}</div>
-        {secondary && <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{secondary}</div>}
+    <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+      <div className="min-w-0">
+        <div className="text-[0.9rem] font-semibold">{primary}</div>
+        {secondary && <div className="text-[0.8rem] text-muted">{secondary}</div>}
       </div>
       {right}
     </div>

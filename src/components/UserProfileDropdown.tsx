@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { User, LogOut, KeyRound } from "lucide-react";
+import { User, LogOut, KeyRound, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import type { Session } from "next-auth";
@@ -31,80 +32,54 @@ export default function UserProfileDropdown({ session, companyName, dict, avatar
     };
   }, []);
 
+  const menuItem = "flex w-full cursor-pointer items-center gap-3 rounded-md px-4 py-3 text-left text-[0.9rem] no-underline transition-colors duration-200";
+
   return (
-    <div className="user-profile" style={{ position: "relative" }} ref={dropdownRef}>
-      <div 
-        style={{ display: 'flex', alignItems: 'center', gap: '1rem', cursor: 'pointer', padding: '0.5rem', borderRadius: '8px', transition: 'background-color 0.2s' }}
+    <div className="relative" ref={dropdownRef}>
+      <button
+        type="button"
+        className="flex cursor-pointer items-center gap-4 rounded-lg p-2 transition-colors duration-200 hover:bg-slate-100"
         onClick={() => setIsOpen(!isOpen)}
-        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
       >
-        <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary-dark)', fontWeight: 'bold', fontSize: '1.1rem', overflow: 'hidden', position: 'relative' }}>
+        <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-light text-[1.1rem] font-bold text-primary-dark">
           {avatarUrl ? (
-            <Image src={avatarUrl} alt="Avatar" fill style={{ objectFit: 'cover' }} />
+            <Image src={avatarUrl} alt="Avatar" fill className="object-cover" />
           ) : (
             session ? (session.user?.name?.substring(0, 2).toUpperCase() || 'AD') : '??'
           )}
         </div>
-        <div style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div className="user-profile-text">
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{session?.user?.name || 'Visiteur'}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{session ? companyName : dict.topbar.notConnected}</div>
+        <div className="flex items-center gap-2 text-left">
+          <div className="hidden md:block">
+            <div className="text-[0.9rem] font-semibold text-ink">{session?.user?.name || 'Visiteur'}</div>
+            <div className="text-xs text-muted">{session ? companyName : dict.topbar.notConnected}</div>
           </div>
-          <span style={{ fontSize: '0.7rem', color: '#64748b', transition: 'transform 0.2s', transform: isOpen ? 'rotate(180deg)' : 'none' }}>▼</span>
+          <ChevronDown size={16} className={cn("text-muted transition-transform duration-200", isOpen && "rotate-180")} />
         </div>
-      </div>
+      </button>
 
       {isOpen && session && (
-        <div style={{
-          position: 'absolute',
-          top: '100%',
-          right: 0,
-          marginTop: '0.5rem',
-          width: '240px',
-          backgroundColor: 'white',
-          borderRadius: '12px',
-          boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-          border: '1px solid var(--border-color)',
-          zIndex: 1000,
-          overflow: 'hidden'
-        }}>
-          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', backgroundColor: '#f8fafc' }}>
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{session?.user?.name}</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{session?.user?.email}</div>
+        <div role="menu" className="absolute top-full right-0 z-[1000] mt-2 w-60 overflow-hidden rounded-xl border border-line bg-white shadow-popover">
+          <div className="border-b border-line bg-slate-50 p-4">
+            <div className="text-[0.9rem] font-semibold text-ink">{session?.user?.name}</div>
+            <div className="truncate text-[0.8rem] text-muted">{session?.user?.email}</div>
           </div>
-          
-          <div style={{ padding: '0.5rem' }}>
-            <Link 
-              href="/settings/profile" 
-              onClick={() => setIsOpen(false)}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1rem', textDecoration: 'none', color: 'var(--text-primary)', fontSize: '0.9rem', borderRadius: '6px', transition: 'background-color 0.2s' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <User size={16} style={{ color: '#64748b' }} />
+
+          <div className="p-2">
+            <Link href="/settings/profile" role="menuitem" onClick={() => setIsOpen(false)} className={cn(menuItem, "text-ink hover:bg-slate-100")}>
+              <User size={16} className="text-muted" />
               Mon Profil
             </Link>
-            
-            <Link 
-              href="/settings/profile#password" 
-              onClick={() => setIsOpen(false)}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1rem', textDecoration: 'none', color: 'var(--text-primary)', fontSize: '0.9rem', borderRadius: '6px', transition: 'background-color 0.2s' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <KeyRound size={16} style={{ color: '#64748b' }} />
+
+            <Link href="/settings/profile#password" role="menuitem" onClick={() => setIsOpen(false)} className={cn(menuItem, "text-ink hover:bg-slate-100")}>
+              <KeyRound size={16} className="text-muted" />
               Sécurité et mot de passe
             </Link>
 
-            <div style={{ margin: '0.5rem 0', height: '1px', backgroundColor: 'var(--border-color)' }}></div>
-            
-            <button 
-              onClick={() => signOut()}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1rem', background: 'none', border: 'none', color: '#dc2626', fontSize: '0.9rem', borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.2s' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fee2e2'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
+            <div className="my-2 h-px bg-line"></div>
+
+            <button type="button" role="menuitem" onClick={() => signOut()} className={cn(menuItem, "text-red-600 hover:bg-red-100")}>
               <LogOut size={16} />
               Se déconnecter
             </button>

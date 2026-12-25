@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { cn } from '@/lib/cn'
 
 export default function LanguageSwitcher({ currentLocale }: { currentLocale: string }) {
   const router = useRouter()
@@ -18,28 +19,19 @@ export default function LanguageSwitcher({ currentLocale }: { currentLocale: str
   }
 
   return (
-    <button 
-      className="language-switcher"
+    <button
+      type="button"
       onClick={toggleLanguage}
       disabled={isPending}
-      style={{ 
-        background: 'none', 
-        border: 'none', 
-        color: 'var(--text-secondary)', 
-        fontSize: '0.9rem', 
-        fontWeight: 600, 
-        cursor: isPending ? 'wait' : 'pointer',
-        display: 'flex', 
-        alignItems: 'center', 
-        gap: '0.5rem', 
-        borderRight: '1px solid var(--border-color)', 
-        paddingRight: '1.5rem',
-        opacity: isPending ? 0.5 : 1
-      }}
+      aria-label={currentLocale === 'fr' ? 'Switch to English' : 'Passer en français'}
+      className={cn(
+        "flex cursor-pointer items-center gap-2 border-r border-line pr-3 text-[0.9rem] font-semibold text-muted lg:pr-6",
+        isPending && "cursor-wait opacity-50",
+      )}
     >
-      <span style={{ color: currentLocale === 'fr' ? 'var(--primary-color)' : 'var(--text-secondary)' }}>FR</span>
-      <span style={{ color: 'var(--border-color)' }}>|</span>
-      <span style={{ color: currentLocale === 'en' ? 'var(--primary-color)' : 'var(--text-secondary)' }}>EN</span>
+      <span className={currentLocale === 'fr' ? 'text-primary' : undefined}>FR</span>
+      <span className="text-line">|</span>
+      <span className={currentLocale === 'en' ? 'text-primary' : undefined}>EN</span>
     </button>
   )
 }
