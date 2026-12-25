@@ -34,7 +34,7 @@ export default async function BillingDashboard() {
       include: { customer: { select: { name: true } } },
       orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }],
     }),
-    prisma.invoicePayment.aggregate({ where: { companyId, date: { gte: startOfMonth } }, _sum: { amount: true } }),
+    prisma.invoicePayment.aggregate({ where: { companyId, cancelledAt: null, date: { gte: startOfMonth } }, _sum: { amount: true } }),
     prisma.subscription.count({ where: { companyId, status: "PAUSED" } }),
   ])
 

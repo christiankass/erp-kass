@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from 'react'
-import { Banknote, Check, X } from 'lucide-react'
+import { Banknote, Check, Trash2, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { cancelInvoice, deleteDraftInvoice, issueInvoice, recordPayment } from '@/app/finance-actions'
 import { PAYMENT_METHODS, formatMoney, round2 } from '@/lib/invoicing'
-import { Alert, Button, ButtonLink, Card, Input, Label, Select } from '@/components/ui'
+import { Alert, Button, ButtonLink, Card, ConfirmDialog, Input, Label, Select } from '@/components/ui'
 
 type Props = {
   invoiceId: string
@@ -15,13 +15,16 @@ type Props = {
   balance: number
   currency: string
   basePath?: string
+  invoiceReference?: string
+  noTax?: boolean
 }
 
 type Result = { ok: true; id?: string } | { ok: false; error: string }
 
-export default function InvoiceActions({ invoiceId, status, total, balance, currency, basePath = '/finance/invoices' }: Props) {
+export default function InvoiceActions({ invoiceId, status, total, balance, currency, basePath = '/finance/invoices', invoiceReference, noTax }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
+  const [dialog, setDialog] = useState<null | 'issue' | 'delete' | 'cancel'>(null)
   const [amount, setAmount] = useState(balance)
   const [method, setMethod] = useState('CASH')
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
@@ -32,13 +35,16 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
     const result = await action()
     setBusy(false)
     if (!result.ok) return toast.error(result.error)
+    setDialog(null)
     toast.success(success)
     if (after) after()
     else router.refresh()
   }
 
   const canPay = status === 'SENT' || status === 'PARTIALLY_PAID'
-  const canCancel = status === 'DRAFT' || status === 'SENT'
+  const canCancel = status === 'SENT' || status === 'PARTIALLY_PAID' || status === 'PAID'
+  const paid = round2(total - balance)
+  const money = (n: number) => formatMoney(n, currency)
 
   return (
     <Card id="encaissement" className="mx-auto mb-6 max-w-[800px] scroll-mt-24 print:hidden">
@@ -47,33 +53,72 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
           <strong>Brouillon :</strong> validez la facture pour lui donner son numéro définitif. Vous pourrez ensuite encaisser le paiement juste ici, en une ou plusieurs fois.
         </Alert>
       )}
+      {status === 'PAID' && (
+        <Alert tone="success" className="mb-4">
+          Facture soldée. En cas d&apos;erreur, vous pouvez annuler un encaissement (dans « Paiements reçus ») ou annuler toute la facture.
+        </Alert>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {status === 'DRAFT' && (
           <>
-            <Button disabled={busy}
-              onClick={() => confirm('Valider la facture ? Elle recevra son numéro définitif et ne pourra plus être modifiée.') &&
-                run(() => issueInvoice(invoiceId), 'Facture validée : vous pouvez encaisser le paiement')}>
+            <Button disabled={busy} onClick={() => setDialog('issue')}>
               <Check size={16} /> Valider pour encaisser
             </Button>
             <ButtonLink href={`${basePath}/${invoiceId}/edit`} variant="outline">Modifier</ButtonLink>
-            <Button variant="danger-soft" disabled={busy}
-              onClick={() => confirm('Supprimer ce brouillon ?') &&
-                run(() => deleteDraftInvoice(invoiceId), 'Brouillon supprimé', () => { router.push(basePath); router.refresh() })}>
-              Supprimer le brouillon
+            <Button variant="danger-soft" disabled={busy} onClick={() => setDialog('delete')}>
+              <Trash2 size={16} /> Supprimer le brouillon
             </Button>
           </>
         )}
-        {canCancel && status !== 'DRAFT' && (
-          <Button variant="danger-soft" disabled={busy}
-            onClick={() => confirm("Annuler cette facture ? L'écriture de vente sera contre-passée.") &&
-              run(() => cancelInvoice(invoiceId), 'Facture annulée')}>
+        {canCancel && (
+          <Button variant="danger-soft" disabled={busy} onClick={() => setDialog('cancel')}>
             <X size={16} /> Annuler la facture
           </Button>
         )}
-        {status === 'PARTIALLY_PAID' && (
-          <span className="text-[0.85rem] text-muted">Une facture qui a reçu un paiement ne peut plus être annulée.</span>
-        )}
       </div>
+
+      <ConfirmDialog
+        open={dialog === 'issue'}
+        onClose={() => setDialog(null)}
+        busy={busy}
+        variant="primary"
+        title="Valider la facture ?"
+        confirmLabel={<><Check size={16} /> Valider</>}
+        onConfirm={() => run(() => issueInvoice(invoiceId), 'Facture validée : vous pouvez encaisser le paiement')}
+      >
+        <p>Elle recevra son numéro définitif et l&apos;écriture de vente sera passée en comptabilité. Elle ne pourra plus être modifiée ni supprimée, seulement annulée.</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={dialog === 'delete'}
+        onClose={() => setDialog(null)}
+        busy={busy}
+        title="Supprimer ce brouillon ?"
+        confirmLabel={<><Trash2 size={16} /> Supprimer définitivement</>}
+        onConfirm={() => run(() => deleteDraftInvoice(invoiceId), 'Brouillon supprimé', () => { router.push(basePath); router.refresh() })}
+      >
+        <p>Le brouillon n&apos;a pas encore de numéro ni d&apos;écriture comptable : il sera effacé définitivement.</p>
+        <p className="text-muted">S&apos;il vient d&apos;un devis, le devis redevient facturable.</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={dialog === 'cancel'}
+        onClose={() => setDialog(null)}
+        busy={busy}
+        title={`Annuler la facture${invoiceReference ? ` ${invoiceReference}` : ''} ?`}
+        confirmLabel={<><X size={16} /> Annuler la facture</>}
+        cancelLabel="Ne pas annuler"
+        reasonLabel="Motif de l'annulation"
+        reasonPlaceholder="Erreur de client, commande annulée…"
+        onConfirm={(motif) => run(() => cancelInvoice(invoiceId, motif), 'Facture annulée')}
+      >
+        <p>Une facture validée ne se supprime pas : elle garde son numéro, passe au statut « Annulée » et son écriture de vente est contre-passée dans le journal.</p>
+        {paid > 0 && (
+          <Alert tone="warning">
+            <strong>{money(paid)} déjà encaissés</strong> seront annulés en même temps (écritures de règlement contre-passées). Pensez à rembourser le client.
+          </Alert>
+        )}
+      </ConfirmDialog>
 
       {canPay && (
         <form
@@ -94,12 +139,12 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
           </div>
           <dl className="mb-4 grid grid-cols-3 gap-2 rounded-control bg-slate-50 p-3 text-center text-[0.85rem]">
             <div>
-              <dt className="text-muted">Total TTC</dt>
+              <dt className="text-muted">{noTax ? 'Total' : 'Total TTC'}</dt>
               <dd className="font-semibold">{formatMoney(total, currency)}</dd>
             </div>
             <div>
               <dt className="text-muted">Déjà payé</dt>
-              <dd className="font-semibold text-green-700">{formatMoney(round2(total - balance), currency)}</dd>
+              <dd className="font-semibold text-green-700">{money(paid)}</dd>
             </div>
             <div>
               <dt className="text-muted">Reste à payer</dt>
