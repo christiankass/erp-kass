@@ -153,7 +153,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', height: 'calc(100vh - 180px)', gap: '1.5rem', marginTop: '1rem' }}>
+    <div className="pos-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 380px', height: 'calc(100vh - 180px)', gap: '1.5rem', marginTop: '1rem' }}>
       
       {/* Côté Gauche : Catalogue Produits */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', overflow: 'hidden' }}>
@@ -173,10 +173,11 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
         </div>
 
         {/* Grille de produits */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0.5rem 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', alignContent: 'start' }}>
+        <div className="pos-products" style={{ flex: 1, overflowY: 'auto', padding: '0.5rem 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', alignContent: 'start' }}>
           {filteredProducts.map(product => (
             <div 
               key={product.id} 
+              className="pos-product"
               onClick={() => addToCart(product)}
               style={{ 
                 background: 'white', 
@@ -204,7 +205,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
                   {product.name}
                 </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '1rem' }}>
+              <div className="pos-product-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '1rem' }}>
                 {product.type === 'SERVICE' ? (
                   <span style={{ fontSize: '0.85rem', color: '#0ea5e9', fontWeight: 600 }}>
                     Service
@@ -229,7 +230,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
       </div>
 
       {/* Côté Droit : Le Panier / Ticket */}
-      <div style={{ background: 'white', borderRadius: '16px', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)', overflow: 'hidden' }}>
+      <div className="pos-cart" style={{ background: 'white', borderRadius: '16px', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)', overflow: 'hidden' }}>
         
         {/* En-tête Panier */}
         <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-color)', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -298,7 +299,7 @@ export default function PosInterface({ products, onCheckout }: { products: Produ
             <span style={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1 }}>{formatCurrency(totalCart)}</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
+          <div className="pos-payments" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
             <button 
               onClick={() => handleCheckout('CASH')}
               disabled={cart.length === 0 || loading}

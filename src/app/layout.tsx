@@ -85,7 +85,7 @@ export default async function RootLayout({
   const topbar = (
     <header className="erp-topbar">
       <div className="topbar-left" style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-        <h2 style={{ color: 'var(--text-primary)', fontSize: '1.25rem', fontWeight: 700 }}>
+        <h2 className="topbar-title" style={{ color: 'var(--text-primary)', fontSize: '1.25rem', fontWeight: 700 }}>
           {session ? `${dict.topbar.space} ${companyName}` : dict.topbar.welcome}
         </h2>
       </div>
