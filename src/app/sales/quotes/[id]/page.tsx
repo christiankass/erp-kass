@@ -1,5 +1,6 @@
 import { getQuoteById } from "@/app/sales-actions"
 import { getCompanyInfo } from "@/app/settings-actions"
+import { getCompanyLogoUrl } from "@/lib/company-logo"
 import { notFound } from "next/navigation"
 import PrintButton from "@/components/PrintButton"
 import { ButtonLink, PageHeader } from "@/components/ui"
@@ -11,7 +12,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
   const currency = await getCompanyCurrency()
   const { id } = await params
   const quote = await getQuoteById(id)
-  const company = await getCompanyInfo()
+  const [company, logoUrl] = await Promise.all([getCompanyInfo(), getCompanyLogoUrl()])
   
   if (!quote || !company) notFound()
 
@@ -36,7 +37,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             <div className="text-[1.1rem] font-semibold">Réf: {quote.reference}</div>
             <div>Date: {quote.createdAt.toLocaleDateString('fr-FR')}</div>
           </>}
-          company={{ name: company.name, address: company.address, legal: company.siret ? [`SIRET : ${company.siret}`] : [] }}
+          company={{ name: company.name, address: company.address, legal: company.siret ? [`SIRET : ${company.siret}`] : [] , logoUrl }}
         />
 
         <PartyBox label="Adressé à" name={quote.customer.name} details={[quote.customer.email, quote.customer.phone]} />

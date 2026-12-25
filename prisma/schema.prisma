@@ -31,6 +31,19 @@ model Company {
 
   branches Branch[]
   users    User[]
+  logo     CompanyLogo?
+}
+
+// Logo de l'entreprise, affiché sur ses documents (factures, devis, bulletins, tickets).
+// Gardé en base, et non dans /public : il survit aux mises à jour (git pull + build)
+// et part avec les sauvegardes. Servi par /api/company-logo, toujours pour l'entreprise connectée.
+model CompanyLogo {
+  companyId String   @id
+  data      Bytes
+  mimeType  String
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }
 
 model Branch {

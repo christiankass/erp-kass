@@ -1,5 +1,6 @@
 import { getPayslipById, updatePayslip, markPayslipAsPaid } from "@/app/hr-actions"
 import { getCompanyInfo } from "@/app/settings-actions"
+import { getCompanyLogoUrl } from "@/lib/company-logo"
 import { notFound } from "next/navigation"
 import { Alert, Badge, Button, Card, Field, Input, PageHeader, SplitLayout } from "@/components/ui"
 import { DocumentFooter, DocumentHeader, DocumentLabel, DocTable, DocTd, DocTh, DocumentSheet, TotalRow, TotalsBox } from "@/components/documents/Document"
@@ -9,7 +10,7 @@ import { formatMoney } from "@/lib/invoicing"
 export default async function PayslipDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
   const payslip = await getPayslipById(resolvedParams.id)
-  const company = await getCompanyInfo()
+  const [company, logoUrl] = await Promise.all([getCompanyInfo(), getCompanyLogoUrl()])
   
   if (!payslip || !company) notFound()
   const currency = company.currency || 'CDF'
@@ -67,7 +68,7 @@ export default async function PayslipDetailPage({ params }: { params: Promise<{ 
           <DocumentHeader
             title="BULLETIN DE SALAIRE"
             meta={<span className="font-semibold text-ink">Période : {monthNames[payslip.month - 1]} {payslip.year}</span>}
-            company={{ name: company.name, address: company.address, legal: company.siret ? [`SIRET : ${company.siret}`] : [] }}
+            company={{ name: company.name, address: company.address, legal: company.siret ? [`SIRET : ${company.siret}`] : [] , logoUrl }}
           />
 
           <div className="mb-8 flex flex-wrap justify-between gap-6 rounded-lg bg-slate-50 p-6 md:mb-12">

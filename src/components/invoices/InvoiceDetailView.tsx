@@ -1,5 +1,6 @@
 import { getInvoiceById } from "@/app/finance-actions"
 import { getCompanyInfo } from "@/app/settings-actions"
+import { getCompanyLogoUrl } from "@/lib/company-logo"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import PrintButton from "@/components/PrintButton"
@@ -12,7 +13,7 @@ import { DocumentSheet, DocumentHeader, DocumentLabel, PartyBox, DocTable, DocTh
 import { INVOICE_STATUSES, formatMoney, isOverdue, lineAmounts, round2, taxBreakdown } from "@/lib/invoicing"
 
 export default async function InvoiceDetailView({ id, basePath }: { id: string; basePath: string }) {
-  const [invoice, company] = await Promise.all([getInvoiceById(id), getCompanyInfo()])
+  const [invoice, company, logoUrl] = await Promise.all([getInvoiceById(id), getCompanyInfo(), getCompanyLogoUrl()])
 
   if (!invoice || !company) notFound()
 
@@ -83,7 +84,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
             {invoice.dueDate && <div>Échéance : {invoice.dueDate.toLocaleDateString('fr-FR')}</div>}
           </>}
           stamp={invoice.status === 'PAID' ? { label: 'Payée', tone: 'success' } : invoice.status === 'CANCELLED' ? { label: 'Annulée', tone: 'danger' } : undefined}
-          company={{ name: company.name, address: company.address, legal: legalIds }}
+          company={{ name: company.name, address: company.address, legal: legalIds , logoUrl }}
         />
 
         <PartyBox

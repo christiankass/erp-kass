@@ -23,7 +23,14 @@ type CartItem = Product & { quantity: number }
 export type CheckoutItem = { productId: string, quantity: number, unitPrice: number, name: string }
 export type CheckoutResult = { success: boolean, message?: string, invoiceId?: string, reference?: string, total?: number, createdAt?: string }
 
-export default function PosInterface({ products, currency, onCheckout }: { products: Product[], currency: string, onCheckout: (cart: CheckoutItem[], paymentMethod: string) => Promise<CheckoutResult> }) {
+/** Identité imprimée en tête du ticket (logo envoyé dans Paramètres, sinon le nom). */
+export type TicketCompany = { name: string, address?: string | null, logoUrl?: string | null }
+
+// Le ticket est écrit en HTML dans une fenêtre à part : on échappe tout texte venu des données
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+
+export default function PosInterface({ products, currency, company, onCheckout }: { products: Product[], currency: string, company: TicketCompany, onCheckout: (cart: CheckoutItem[], paymentMethod: string) => Promise<CheckoutResult> }) {
   const [search, setSearch] = useState("")
   const [cart, setCart] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(false)
@@ -109,14 +116,18 @@ export default function PosInterface({ products, currency, onCheckout }: { produ
     const printWindow = window.open('', '_blank', 'width=400,height=600');
     if (!printWindow) return;
 
+    const logo = company.logoUrl
+      ? `<img class="logo" src="${escapeHtml(new URL(company.logoUrl, window.location.origin).href)}" alt="" />`
+      : ''
     const html = `
       <html>
         <head>
-          <title>Ticket ${successTicket.ref}</title>
+          <title>Ticket ${escapeHtml(successTicket.ref)}</title>
           <style>
             body { font-family: monospace; padding: 20px; width: 300px; margin: 0 auto; }
-            h2 { text-align: center; margin-bottom: 5px; }
-            .header-text { text-align: center; font-size: 12px; margin-bottom: 20px; }
+            .logo { display: block; max-width: 180px; max-height: 80px; margin: 0 auto 8px; object-fit: contain; }
+            h2 { text-align: center; margin: 0 0 5px; }
+            .header-text { text-align: center; font-size: 12px; margin-bottom: 20px; white-space: pre-line; }
             .line { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px; }
             .divider { border-top: 1px dashed #000; margin: 10px 0; }
             .total { font-weight: bold; font-size: 16px; }
@@ -124,12 +135,13 @@ export default function PosInterface({ products, currency, onCheckout }: { produ
           </style>
         </head>
         <body>
-          <h2>kassOne ERP</h2>
-          <div class="header-text">Pharmacie Centrale<br/>${successTicket.date}<br/>Ticket N° ${successTicket.ref}</div>
+          ${logo}
+          <h2>${escapeHtml(company.name)}</h2>
+          <div class="header-text">${company.address ? escapeHtml(company.address) + '<br/>' : ''}${escapeHtml(successTicket.date)}<br/>Ticket N° ${escapeHtml(successTicket.ref)}</div>
           <div class="divider"></div>
           ${successTicket.lines.map(l => `
             <div class="line">
-              <span>${l.quantity}x ${l.name}</span>
+              <span>${l.quantity}x ${escapeHtml(l.name)}</span>
               <span>${formatCurrency(l.quantity * l.unitPrice)}</span>
             </div>
           `).join('')}
@@ -145,10 +157,23 @@ export default function PosInterface({ products, currency, onCheckout }: { produ
     printWindow.document.write(html);
     printWindow.document.close();
     printWindow.focus();
-    setTimeout(() => {
+
+    // Imprime une fois le logo chargé (ou en erreur), pour qu'il figure sur le ticket
+    let printed = false
+    const doPrint = () => {
+      if (printed) return
+      printed = true
       printWindow.print();
       printWindow.close();
-    }, 250);
+    }
+    const img = printWindow.document.querySelector('img')
+    if (img && !img.complete) {
+      img.addEventListener('load', () => setTimeout(doPrint, 100))
+      img.addEventListener('error', () => setTimeout(doPrint, 100))
+      setTimeout(doPrint, 3000)
+    } else {
+      setTimeout(doPrint, 250)
+    }
   }
 
   const formatCurrency = (amount: number) => formatMoney(amount, currency)
