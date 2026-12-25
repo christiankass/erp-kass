@@ -16,6 +16,7 @@ model Company {
   invoiceNotes String?
   currency       String @default("CDF") // Devise de facturation (CDF, USD, XOF, XAF, EUR...)
   defaultTaxRate Float  @default(16)    // Taux de TVA par défaut en % (RDC : 16)
+  taxEnabled     Boolean @default(true) // TVA appliquée aux nouveaux documents (désactivée : factures sans TVA)
   type      String?
   rccm      String?
   idNat     String?

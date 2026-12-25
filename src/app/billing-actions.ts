@@ -34,7 +34,7 @@ const parseDay = (v: FormDataEntryValue | null) => {
 export async function getBillingSettings() {
   const companyId = await getActiveCompanyId()
   if (!companyId) return null
-  return prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true } })
+  return prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true, taxEnabled: true } })
 }
 
 export async function getPlans() {

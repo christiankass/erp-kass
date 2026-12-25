@@ -146,6 +146,7 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
   const invoiceNotes = formData.get('invoiceNotes') as string
   const currency = formData.get('currency') as string
   const defaultTaxRate = parseFloat(formData.get('defaultTaxRate') as string)
+  const taxEnabled = formData.get('taxEnabled') === 'on'
 
   if (!name) return { error: "Le nom de l'entreprise est obligatoire." }
 
@@ -156,7 +157,9 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
         name, address, siret, iban, invoiceNotes,
         // Les nouvelles factures prennent cette devise ; les factures existantes gardent la leur
         currency: CURRENCIES.some(c => c.code === currency) ? currency : undefined,
-        defaultTaxRate: defaultTaxRate >= 0 && defaultTaxRate <= 100 ? defaultTaxRate : undefined
+        defaultTaxRate: defaultTaxRate >= 0 && defaultTaxRate <= 100 ? defaultTaxRate : undefined,
+        // Ne vaut que pour les nouveaux documents : les factures existantes gardent leur TVA
+        taxEnabled
       }
     })
   } catch (error) {

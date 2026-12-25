@@ -27,9 +27,16 @@ export default async function PlansPage() {
             <Field label={`Prix HT par période (${currency}) *`} htmlFor="plan-price">
               <Input id="plan-price" name="price" type="number" min="0" step="0.01" required />
             </Field>
-            <Field label="TVA (%)" htmlFor="plan-tax">
-              <Input id="plan-tax" name="taxRate" type="number" min="0" max="100" step="0.01" defaultValue={settings?.defaultTaxRate ?? 16} />
-            </Field>
+            {settings?.taxEnabled === false ? (
+              <Field label="TVA (%)" htmlFor="plan-tax" hint="TVA désactivée dans les paramètres">
+                <input type="hidden" name="taxRate" value="0" />
+                <Input id="plan-tax" type="number" value={0} disabled readOnly />
+              </Field>
+            ) : (
+              <Field label="TVA (%)" htmlFor="plan-tax">
+                <Input id="plan-tax" name="taxRate" type="number" min="0" max="100" step="0.01" defaultValue={settings?.defaultTaxRate ?? 16} />
+              </Field>
+            )}
           </div>
           <Field label="Périodicité *" htmlFor="plan-interval">
             <Select id="plan-interval" name="interval" defaultValue="MONTHLY">

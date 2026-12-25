@@ -67,7 +67,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
 
         <TotalsBox>
           <TotalRow label="Total HT" value={money(quote.total)} />
-          <TotalRow label="TVA (0%)" value={money(0)} />
+          {company.taxEnabled && <TotalRow label="TVA (0%)" value={money(0)} />}
           <TotalRow variant="grand" label="Total TTC" value={money(quote.total)} />
         </TotalsBox>
 

@@ -11,7 +11,7 @@ export default async function NewInvoiceView({ basePath }: { basePath: string })
     <div>
       <PageHeader back={{ href: basePath, label: "Retour aux factures" }} title="Nouvelle facture" subtitle="La facture est enregistrée en brouillon. Son numéro définitif est attribué à la validation." className="md:mb-6" />
 
-      <InvoiceForm basePath={basePath} customers={data.customers} products={data.products} currency={data.currency} defaultTaxRate={data.defaultTaxRate} />
+      <InvoiceForm basePath={basePath} customers={data.customers} products={data.products} currency={data.currency} defaultTaxRate={data.defaultTaxRate} taxEnabled={data.taxEnabled} />
     </div>
   )
 }

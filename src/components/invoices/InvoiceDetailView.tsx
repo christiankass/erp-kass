@@ -16,6 +16,8 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
   const money = (n: number) => formatMoney(n, invoice.currency)
   const balance = round2(invoice.total - invoice.amountPaid)
   const breakdown = taxBreakdown(invoice.lines)
+  // TVA désactivée et facture sans TVA : pas de colonne TVA sur le document
+  const noTax = !company.taxEnabled && invoice.lines.every(l => l.taxRate === 0)
   const status = INVOICE_STATUSES[invoice.status] || { label: invoice.status, tone: 'info' as const }
   const late = isOverdue(invoice)
   const legalIds = [
@@ -76,7 +78,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
               <DocTh align="left">Description</DocTh>
               <DocTh>Qté</DocTh>
               <DocTh>P.U. HT</DocTh>
-              <DocTh>TVA</DocTh>
+              {!noTax && <DocTh>TVA</DocTh>}
               <DocTh>Total HT</DocTh>
             </tr>
           </thead>
@@ -89,7 +91,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
                 </DocTd>
                 <DocTd>{line.quantity}</DocTd>
                 <DocTd>{money(line.unitPrice)}</DocTd>
-                <DocTd>{line.taxRate} %</DocTd>
+                {!noTax && <DocTd>{line.taxRate} %</DocTd>}
                 <DocTd className="font-semibold text-slate-800">{money(lineAmounts(line).subtotal)}</DocTd>
               </tr>
             ))}
@@ -98,10 +100,11 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
 
         <TotalsBox>
           <TotalRow label="Total HT" value={money(invoice.subtotal)} />
-          {breakdown.map(b => (
+          {noTax && <TotalRow label="TVA" value="Non applicable" />}
+          {!noTax && breakdown.map(b => (
             <TotalRow key={b.rate} label={<>TVA {b.rate} % <span className="text-[0.8rem]">(base {money(b.base)})</span></>} value={money(b.tax)} />
           ))}
-          <TotalRow variant="grand" label="Total TTC" value={money(invoice.total)} />
+          <TotalRow variant="grand" label={noTax ? "Total" : "Total TTC"} value={money(invoice.total)} />
           {invoice.amountPaid > 0 && (
             <>
               <TotalRow variant="paid" label="Déjà payé" value={`− ${money(invoice.amountPaid)}`} />

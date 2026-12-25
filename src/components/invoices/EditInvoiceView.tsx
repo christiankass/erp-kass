@@ -17,7 +17,7 @@ export default async function EditInvoiceView({ id, basePath }: { id: string; ba
         customers={data.customers}
         products={data.products}
         currency={invoice.currency}
-        defaultTaxRate={data.defaultTaxRate}
+        defaultTaxRate={data.defaultTaxRate} taxEnabled={data.taxEnabled}
         invoiceId={invoice.id}
         initial={{
           customerId: invoice.customerId || '',
