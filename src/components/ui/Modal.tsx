@@ -37,7 +37,7 @@ export function Modal({
         aria-labelledby={titleId}
         onClick={e => e.stopPropagation()}
         className={cn(
-          "max-h-[92dvh] w-full overflow-y-auto rounded-t-card bg-surface p-6 shadow-[0_10px_25px_rgb(0_0_0/0.2)] sm:max-w-[500px] sm:rounded-card sm:p-8",
+          "max-h-[92dvh] w-full overflow-y-auto rounded-t-card bg-surface p-6 text-left font-normal text-ink shadow-[0_10px_25px_rgb(0_0_0/0.2)] sm:max-w-[500px] sm:rounded-card sm:p-8",
           className,
         )}
       >
