@@ -11,7 +11,7 @@ export function DocumentSheet({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "mx-auto max-w-[800px] rounded-card border border-line/80 bg-white p-5 shadow-card sm:p-8 md:p-12",
+        "@container mx-auto max-w-[800px] rounded-card border border-line/80 bg-white p-5 shadow-card sm:p-8 md:p-12",
         "print:m-0 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none",
         className,
       )}
@@ -33,7 +33,7 @@ export function DocumentHeader({
   company: { name: string; address?: string | null; legal?: string[]; logoUrl?: string | null }
 }) {
   return (
-    <div className="mb-8 grid items-start gap-6 border-b-2 border-slate-100 pb-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-8 md:mb-12">
+    <div className="mb-8 grid items-start gap-6 border-b-2 border-slate-100 pb-8 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:gap-8 md:mb-12">
       <div className="min-w-0">
         {company.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -41,7 +41,7 @@ export function DocumentHeader({
         ) : (
           <div className="mb-6 text-2xl leading-tight font-extrabold break-words text-ink">{company.name}</div>
         )}
-        <h2 className="text-3xl leading-tight font-extrabold text-primary-dark xl:text-[2.5rem]">{title}</h2>
+        <h2 className="text-2xl leading-tight font-extrabold wrap-break-word text-primary-dark @md:text-3xl @3xl:text-[2.5rem]">{title}</h2>
         {meta && <div className="mt-2 flex flex-col gap-1 text-slate-500">{meta}</div>}
         {stamp && (
           <div
@@ -54,7 +54,7 @@ export function DocumentHeader({
           </div>
         )}
       </div>
-      <div className="sm:max-w-[260px] sm:text-right">
+      <div className="@xl:max-w-[260px] @xl:text-right">
         {/* Sans logo, le nom est déjà en tête à gauche */}
         {company.logoUrl && <h3 className="mb-2 text-[1.2rem] font-bold text-slate-700">{company.name.toUpperCase()}</h3>}
         {company.address ? (

@@ -25,7 +25,7 @@ export default function LanguageSwitcher({ currentLocale }: { currentLocale: str
       disabled={isPending}
       aria-label={currentLocale === 'fr' ? 'Switch to English' : 'Passer en français'}
       className={cn(
-        "flex cursor-pointer items-center gap-2 border-r border-line pr-3 text-[0.9rem] font-semibold text-muted lg:pr-6",
+        "flex min-h-11 cursor-pointer items-center gap-2 border-r border-line pr-3 text-[0.9rem] font-semibold text-muted lg:pr-6",
         isPending && "cursor-wait opacity-50",
       )}
     >

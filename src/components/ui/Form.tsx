@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn"
  * zoome à chaque saisie), un peu plus petite à partir de la tablette.
  */
 const control =
-  "w-full rounded-control border border-line bg-slate-50 px-4 py-3 text-base text-ink transition-all duration-200 outline-none md:text-[0.95rem] " +
+  "min-h-11 w-full min-w-0 rounded-control border border-line bg-slate-50 px-4 py-3 text-base text-ink transition-all duration-200 outline-none md:text-[0.95rem] " +
   "placeholder:text-slate-400 focus:border-primary focus:bg-white focus:ring-3 focus:ring-primary/15 " +
   "disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-red-400"
 
@@ -69,4 +69,12 @@ export function Field({
 export function FieldGrid({ cols = 2, className, ...props }: ComponentProps<"div"> & { cols?: 2 | 3 | 4 }) {
   const grid = { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-2 lg:grid-cols-4" }[cols]
   return <div className={cn("grid grid-cols-1 gap-x-5", grid, className)} {...props} />
+}
+
+/**
+ * Boutons de fin de formulaire, action principale en dernier dans le code :
+ * sur téléphone, empilés pleine largeur avec l'action principale en haut ; ensuite, en ligne à droite.
+ */
+export function FormActions({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3 max-sm:[&>[data-slot=button]]:w-full", className)} {...props} />
 }

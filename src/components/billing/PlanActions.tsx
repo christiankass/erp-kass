@@ -75,7 +75,7 @@ export default function PlanActions({ plan, subscriptionCount, ongoingCount, cur
 
   return (
     <>
-      <div className="flex flex-wrap justify-start gap-1.5 md:flex-nowrap md:justify-end">
+      <div className="flex flex-wrap justify-end gap-2 md:flex-nowrap md:gap-1.5">
         <Button variant="outline" size="sm" onClick={() => setEditing(true)} title="Modifier la formule" aria-label="Modifier">
           <Pencil size={14} /> <span className={labelClass}>Modifier</span>
         </Button>

@@ -29,10 +29,18 @@ const OUT = path.resolve(process.env.AUDIT_OUT || "audit-responsive")
 const ONLY = (process.env.AUDIT_ONLY || "").split(",").filter(Boolean)
 
 const VIEWPORTS = [
+  { name: "petit-telephone", width: 320, height: 640 },
   { name: "telephone", width: 360, height: 780 },
+  { name: "iphone", width: 375, height: 812 },
+  { name: "telephone-moderne", width: 390, height: 844 },
+  { name: "grand-telephone", width: 430, height: 932 },
   { name: "tablette", width: 768, height: 1024 },
+  { name: "tablette-large", width: 1024, height: 768 },
   { name: "ordinateur", width: 1280, height: 800 },
+  { name: "grand-ecran", width: 1536, height: 864 },
 ]
+// Liste réduite (AUDIT_QUICK=1) : une largeur par famille d'appareils
+if (process.env.AUDIT_QUICK) VIEWPORTS.splice(0, VIEWPORTS.length, ...VIEWPORTS.filter(v => [320, 768, 1280].includes(v.width)))
 
 // Pages publiques : testées sans session
 const PUBLIC = ["/about", "/careers", "/documentation", "/login", "/partners", "/privacy", "/register"]
@@ -183,7 +191,27 @@ function inspect() {
     }
   }
 
-  // 5. Tableaux
+  // 5. Zones tactiles : sur écran tactile (< 1024 px), 44 px de haut au minimum pour les commandes
+  if (vw < 1024) {
+    const controls = all.filter(el => visible(el) && !ignored(el) && (
+      ["BUTTON", "SELECT", "TEXTAREA"].includes(el.tagName) ||
+      (el.tagName === "INPUT" && !["hidden", "checkbox", "radio"].includes(el.type)) ||
+      el.getAttribute("role") === "button" || el.getAttribute("role") === "menuitem" ||
+      (el.tagName === "A" && /\brounded/.test(el.className) && /\bp[xy]?-[\d[]/.test(el.className))
+    ))
+    for (const c of controls) {
+      const r = c.getBoundingClientRect()
+      if (r.height < 43.5) issues.push({ type: "zone-tactile", detail: `${describe(c)} : ${Math.round(r.width)}×${Math.round(r.height)}px` })
+    }
+  }
+
+  // 6. Balise viewport et zones de sécurité (encoche iPhone)
+  const meta = document.querySelector('meta[name="viewport"]')?.getAttribute("content") || ""
+  if (!/width=device-width/.test(meta)) issues.push({ type: "viewport", detail: `balise viewport absente ou incomplète : « ${meta} »` })
+  else if (!/viewport-fit=cover/.test(meta)) issues.push({ type: "viewport", detail: "viewport-fit=cover absent : zones de sécurité iOS non gérées" })
+  if (/user-scalable=no|maximum-scale=1(\.0)?\b/.test(meta)) issues.push({ type: "viewport", detail: "le zoom est bloqué (accessibilité)" })
+
+  // 7. Tableaux
   for (const t of document.querySelectorAll("table")) {
     if (!visible(t) || ignored(t)) continue
     const r = t.getBoundingClientRect()

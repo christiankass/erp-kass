@@ -33,7 +33,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
 
         <Table>
           <THead>
-            <tr><Th>Réf.</Th><Th>Client</Th><Th>Formule</Th><Th>Montant HT / période</Th><Th>Prochaine facture</Th><Th>Statut</Th><Th className="hidden text-right md:table-cell">Actions</Th></tr>
+            <tr><Th>Réf.</Th><Th>Client</Th><Th>Formule</Th><Th>Montant HT / période</Th><Th>Prochaine facture</Th><Th>Statut</Th><Th className="text-right">Actions</Th></tr>
           </THead>
           <TBody>
             {subs.map(sub => {
@@ -52,8 +52,6 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                 <Tr key={sub.id}>
                   <Td className="font-bold whitespace-nowrap">
                     <Link href={`/billing/subscriptions/${sub.id}`} className="text-primary no-underline hover:text-primary-dark">{sub.reference}</Link>
-                    {/* Sur téléphone, le bouton passe sous la référence pour rester visible sans faire défiler le tableau */}
-                    <div className="mt-2 md:hidden">{deleteButton}</div>
                   </Td>
                   <Td>{sub.customer.name}</Td>
                   <Td>{sub.planName} <span className="text-[0.8rem] text-muted">· {BILLING_INTERVALS[sub.interval]?.label}</span></Td>
@@ -63,7 +61,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                   </Td>
                   <Td className="whitespace-nowrap">{formatDay(sub.nextBillingDate)}</Td>
                   <Td><Badge tone={s.tone}>{s.label}</Badge></Td>
-                  <Td className="hidden text-right md:table-cell">{deleteButton}</Td>
+                  <Td className="text-right">{deleteButton}</Td>
                 </Tr>
               )
             })}

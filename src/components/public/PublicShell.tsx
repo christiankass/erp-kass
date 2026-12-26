@@ -102,4 +102,4 @@ function PublicFooter() {
 
 /** Bouton dégradé indigo → cyan des pages publiques. */
 export const publicButton =
-  "inline-block cursor-pointer rounded-lg bg-linear-135 from-indigo-600 to-cyan-500 font-semibold text-white no-underline shadow-[0_4px_15px_rgb(79_70_229/0.3)] transition-all hover:-translate-y-0.5 hover:text-white hover:shadow-[0_8px_25px_rgb(79_70_229/0.45)]"
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-linear-135 from-indigo-600 to-cyan-500 font-semibold text-white no-underline shadow-[0_4px_15px_rgb(79_70_229/0.3)] transition-all hover:-translate-y-0.5 hover:text-white hover:shadow-[0_8px_25px_rgb(79_70_229/0.45)]"

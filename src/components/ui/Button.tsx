@@ -23,10 +23,11 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   // Hauteur de ligne fixée après la taille du texte : <button> et <a> ont ainsi la même hauteur
-  sm: "px-3 py-1.5 text-sm leading-5",
-  md: "px-5 py-2.5 text-[0.95rem] leading-5 md:text-[0.9rem]",
-  lg: "px-6 py-3 text-base leading-6",
-  icon: "size-10 p-0",
+  // Écran tactile (< 1024 px) : 44 px de haut au minimum ; ordinateur : tailles compactes
+  sm: "min-h-11 px-3 py-1.5 text-sm leading-5 lg:min-h-0",
+  md: "min-h-11 px-5 py-2.5 text-[0.95rem] leading-5 md:text-[0.9rem] lg:min-h-0",
+  lg: "min-h-12 px-6 py-3 text-base leading-6",
+  icon: "size-11 p-0 lg:size-10",
 }
 
 /** Classes d'un bouton : utile pour donner l'apparence d'un bouton à un autre élément. */
@@ -36,25 +37,33 @@ export function buttonClasses({
   className,
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
   return cn(
-    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent font-semibold whitespace-nowrap no-underline transition-all duration-200 outline-none",
+    "inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-center font-semibold whitespace-normal sm:whitespace-nowrap no-underline transition-all duration-200 outline-none",
     "focus-visible:ring-3 focus-visible:ring-primary/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     // Les variantes « lien » gardent la taille de texte mais pas les marges intérieures
-    (variant === "link" || variant === "danger-link") && "p-0",
+    (variant === "link" || variant === "danger-link") && "px-0 py-0",
     className,
   )
 }
 
 type ButtonProps = ComponentProps<"button"> & { variant?: ButtonVariant; size?: ButtonSize }
 
+/**
+ * Repères lus par les règles de mise en page sur téléphone (en-têtes de page, formulaires) :
+ * data-slot="button" pour un vrai bouton (pas les variantes « lien »), data-size pour sa taille.
+ */
+function slotAttributes(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
+  return variant === "link" || variant === "danger-link" ? {} : { "data-slot": "button", "data-size": size }
+}
+
 export function Button({ variant, size, className, type = "button", ...props }: ButtonProps) {
-  return <button type={type} className={buttonClasses({ variant, size, className })} {...props} />
+  return <button type={type} className={buttonClasses({ variant, size, className })} {...slotAttributes(variant, size)} {...props} />
 }
 
 type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: ButtonSize }
 
 /** Lien de navigation qui a l'apparence d'un bouton. */
 export function ButtonLink({ variant, size, className, ...props }: ButtonLinkProps) {
-  return <Link className={buttonClasses({ variant, size, className })} {...props} />
+  return <Link className={buttonClasses({ variant, size, className })} {...slotAttributes(variant, size)} {...props} />
 }
