@@ -113,7 +113,7 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
       <div className="mb-6">
         <h3 className="mb-4 text-[1.1rem] font-semibold">Lignes de la facture</h3>
 
-        <Table>
+        <Table stackOnMobile="lg">
           <THead>
             <tr>
               <Th>Produit / Service</Th>

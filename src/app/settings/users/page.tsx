@@ -41,8 +41,8 @@ export default async function UsersPage() {
                     "use server";
                     const newRoleId = formData.get('roleId') as string;
                     await updateUserRole(user.id, newRoleId);
-                  }} className="flex gap-2">
-                    <Select name="roleId" defaultValue={user.roleId} className="min-w-[150px] py-2" aria-label="Nouveau rôle">
+                  }} className="flex flex-wrap gap-2">
+                    <Select name="roleId" defaultValue={user.roleId} className="min-w-0 flex-1 py-2 md:min-w-[150px]" aria-label="Nouveau rôle">
                       {roles.map(role => (
                         <option key={role.id} value={role.id}>{role.name}</option>
                       ))}

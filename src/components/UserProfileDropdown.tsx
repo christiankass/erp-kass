@@ -38,7 +38,7 @@ export default function UserProfileDropdown({ session, companyName, dict, avatar
     <div className="relative" ref={dropdownRef}>
       <button
         type="button"
-        className="flex cursor-pointer items-center gap-4 rounded-lg p-2 transition-colors duration-200 hover:bg-slate-100"
+        className="flex cursor-pointer items-center gap-1.5 rounded-lg p-1 md:gap-4 md:p-2 transition-colors duration-200 hover:bg-slate-100"
         onClick={() => setIsOpen(!isOpen)}
         aria-haspopup="menu"
         aria-expanded={isOpen}

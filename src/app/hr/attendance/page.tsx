@@ -51,7 +51,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                     const status = formData.get('status') as string
                     const notes = formData.get('notes') as string
                     await saveAttendance(dateStr, record.employee.id, status, notes)
-                  }} className="grid min-w-[520px] grid-cols-[1fr_1fr_auto] items-center gap-4 px-4 py-3">
+                  }} className="grid grid-cols-1 items-center gap-3 py-2 md:min-w-[520px] md:grid-cols-[1fr_1fr_auto] md:gap-4 md:px-4 md:py-3">
                     <Select
                       name="status"
                       aria-label={dict.hr.statusToday}

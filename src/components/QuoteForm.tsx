@@ -103,7 +103,7 @@ export default function QuoteForm({ customers, products, currency }: QuoteFormPr
       <div className="mb-6">
         <h3 className="mb-4 text-[1.1rem] font-semibold">Lignes du Devis</h3>
 
-        <Table>
+        <Table stackOnMobile="lg">
           <THead>
             <tr>
               <Th>Produit</Th>

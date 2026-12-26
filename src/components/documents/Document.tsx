@@ -78,16 +78,16 @@ export function PartyBox({ label, name, details = [] }: { label: string; name: R
     <div className="mb-8 rounded-lg bg-slate-50 p-6 md:mb-12">
       <DocumentLabel>{label}</DocumentLabel>
       <h3 className="text-[1.2rem] font-bold text-slate-800">{name}</h3>
-      {details.filter(Boolean).map(d => <div key={d} className="mt-1 text-slate-600">{d}</div>)}
+      {details.filter(Boolean).map(d => <div key={d} className="mt-1 wrap-anywhere text-slate-600">{d}</div>)}
     </div>
   )
 }
 
-/** Tableau des lignes du document (défile horizontalement sur téléphone). */
+/** Tableau des lignes du document : texte resserré sur téléphone, défilement horizontal en dernier recours. */
 export function DocTable({ className, ...props }: ComponentProps<"table">) {
   return (
     <div className="overflow-x-auto">
-      <table className={cn("mb-8 w-full border-collapse", className)} {...props} />
+      <table className={cn("mb-8 w-full border-collapse text-[0.8rem] sm:text-base", className)} {...props} />
     </div>
   )
 }
@@ -96,7 +96,7 @@ export function DocTh({ className, align = "right", ...props }: ComponentProps<"
   return (
     <th
       className={cn(
-        "border-b-2 border-line px-2 py-4 font-semibold whitespace-nowrap text-slate-600 first:pl-0 last:pr-0",
+        "border-b-2 border-line px-1.5 py-3 font-semibold whitespace-nowrap text-slate-600 first:pl-0 last:pr-0 sm:px-2 sm:py-4",
         align === "left" ? "text-left" : "text-right",
         className,
       )}
@@ -109,7 +109,7 @@ export function DocTd({ className, align = "right", ...props }: ComponentProps<"
   return (
     <td
       className={cn(
-        "border-b border-slate-100 px-2 py-4 text-slate-600 first:pl-0 last:pr-0",
+        "border-b border-slate-100 px-1.5 py-3 text-slate-600 first:pl-0 last:pr-0 sm:px-2 sm:py-4",
         align === "left" ? "text-left" : "text-right whitespace-nowrap",
         className,
       )}
