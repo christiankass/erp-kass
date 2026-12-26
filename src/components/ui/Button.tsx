@@ -2,7 +2,7 @@ import Link from "next/link"
 import type { ComponentProps } from "react"
 import { cn } from "@/lib/cn"
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost" | "success" | "danger-soft" | "success-soft" | "primary-soft" | "danger-ghost"
+export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost" | "success" | "danger-soft" | "success-soft" | "primary-soft" | "danger-ghost" | "link" | "danger-link"
 export type ButtonSize = "sm" | "md" | "lg" | "icon"
 
 const variants: Record<ButtonVariant, string> = {
@@ -16,6 +16,9 @@ const variants: Record<ButtonVariant, string> = {
   "success-soft": "bg-green-100 text-green-800 hover:bg-green-200",
   "danger-ghost": "bg-transparent px-2 text-red-500 shadow-none hover:bg-red-50 hover:text-red-600",
   ghost: "bg-transparent text-muted hover:bg-slate-100 hover:text-ink",
+  // Action discrète dans un tableau ou une liste (« Éditer », « Retirer ») : texte seul, sans fond
+  link: "border-0 bg-transparent text-primary-dark shadow-none hover:text-primary hover:underline active:scale-100",
+  "danger-link": "border-0 bg-transparent text-red-500 shadow-none hover:text-red-600 hover:underline active:scale-100",
 }
 
 const sizes: Record<ButtonSize, string> = {
@@ -37,6 +40,8 @@ export function buttonClasses({
     "focus-visible:ring-3 focus-visible:ring-primary/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
+    // Les variantes « lien » gardent la taille de texte mais pas les marges intérieures
+    (variant === "link" || variant === "danger-link") && "p-0",
     className,
   )
 }

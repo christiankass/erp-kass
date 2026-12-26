@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { ArrowLeft } from "lucide-react"
-import { Button, Input, PageHeader } from "@/components/ui"
+import { Button, Input, PageHeader, IconButton } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 type SupportMessage = { id: string, sender: string, text: string }
@@ -110,9 +110,9 @@ export default function SupportChatPage() {
           {activeSessionId ? (
             <>
               <div className="flex items-center gap-2 border-b border-line bg-white p-4 font-bold">
-                <button type="button" onClick={() => setActiveSessionId(null)} className="cursor-pointer rounded-md p-1 text-muted hover:bg-slate-100 md:hidden" aria-label="Retour aux conversations">
+                <IconButton label="Retour aux conversations" size="sm" className="md:hidden" onClick={() => setActiveSessionId(null)}>
                   <ArrowLeft size={18} />
-                </button>
+                </IconButton>
                 Conversation avec le visiteur
               </div>
               <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-5">
