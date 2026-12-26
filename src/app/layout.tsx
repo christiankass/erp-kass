@@ -85,8 +85,16 @@ export default async function RootLayout({
   const topbar = (
     <header className="z-[5] flex h-topbar shrink-0 items-center justify-between gap-3 bg-surface py-0 pr-4 pl-14 shadow-[0_1px_10px_rgb(0_0_0/0.03)] lg:px-8 print:hidden">
       <div className="flex min-w-0 flex-1 items-center">
-        <h2 className="truncate text-base font-bold text-ink lg:text-xl">
-          {session ? `${dict.topbar.space} ${companyName}` : dict.topbar.welcome}
+        {/* Téléphone : nom de l'entreprise seul, sur deux lignes au besoin, au lieu d'un titre coupé */}
+        <h2 className="line-clamp-2 text-sm leading-tight font-bold wrap-break-word text-ink sm:truncate sm:text-base lg:text-xl">
+          {session ? (
+            <>
+              <span className="hidden sm:inline">{dict.topbar.space} </span>
+              {companyName}
+            </>
+          ) : (
+            dict.topbar.welcome
+          )}
         </h2>
       </div>
       <div className="flex shrink-0 items-center gap-3 lg:gap-6">

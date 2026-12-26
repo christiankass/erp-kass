@@ -1,12 +1,54 @@
 import type { ComponentProps } from "react"
 import { cn } from "@/lib/cn"
+import { TableFrame } from "./TableFrame"
 
-/** Tableau dans son cadre : défile horizontalement sur petit écran. */
-export function Table({ className, containerClassName, ...props }: ComponentProps<"table"> & { containerClassName?: string }) {
+/**
+ * Affichage en fiches sous 768 px : chaque ligne devient un bloc, chaque cellule une ligne
+ * « titre de colonne · valeur » (le titre vient de `data-label`, posé par TableFrame).
+ */
+// Chaîne assemblée sans tailwind-merge, qui confondrait ces variantes entre elles
+const stacked = [
+  "max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tbody>tr]:block",
+  "max-md:[&_tbody>tr]:border-b max-md:[&_tbody>tr]:border-line max-md:[&_tbody>tr]:px-4 max-md:[&_tbody>tr]:py-3 max-md:[&_tbody>tr:last-child]:border-b-0",
+  "max-md:[&_tbody>tr>td]:flow-root max-md:[&_tbody>tr>td]:border-0 max-md:[&_tbody>tr>td]:px-0 max-md:[&_tbody>tr>td]:py-1.5 max-md:[&_tbody>tr>td]:text-right max-md:[&_tbody>tr>td]:wrap-break-word",
+  "max-md:[&_tbody>tr>td[data-label]]:before:float-left max-md:[&_tbody>tr>td[data-label]]:before:mr-4 max-md:[&_tbody>tr>td[data-label]]:before:max-w-[45%] max-md:[&_tbody>tr>td[data-label]]:before:text-left",
+  "max-md:[&_tbody>tr>td[data-label]]:before:text-xs max-md:[&_tbody>tr>td[data-label]]:before:leading-6 max-md:[&_tbody>tr>td[data-label]]:before:font-semibold max-md:[&_tbody>tr>td[data-label]]:before:tracking-wider max-md:[&_tbody>tr>td[data-label]]:before:text-muted max-md:[&_tbody>tr>td[data-label]]:before:uppercase",
+  "max-md:[&_tbody>tr>td[data-label]]:before:content-[attr(data-label)]",
+  // Contenus en ligne (avatar + nom, boutons d'action) : calés à droite comme le texte
+  "max-md:[&_tbody>tr>td>div]:justify-end max-md:[&_tbody>tr>td>form]:justify-end",
+  // Cellule sans titre (ligne vide, colonne d'actions sans en-tête) : sur toute la largeur
+  "max-md:[&_tbody>tr>td:not([data-label])]:text-center",
+].join(" ")
+
+// Même affichage jusqu'à 1024 px (tableaux de saisie, trop larges pour une tablette)
+const stackedLg = [
+  "max-lg:[&_thead]:hidden max-lg:[&_tbody]:block max-lg:[&_tbody>tr]:block",
+  "max-lg:[&_tbody>tr]:border-b max-lg:[&_tbody>tr]:border-line max-lg:[&_tbody>tr]:px-4 max-lg:[&_tbody>tr]:py-3 max-lg:[&_tbody>tr:last-child]:border-b-0",
+  "max-lg:[&_tbody>tr>td]:flow-root max-lg:[&_tbody>tr>td]:border-0 max-lg:[&_tbody>tr>td]:px-0 max-lg:[&_tbody>tr>td]:py-1.5 max-lg:[&_tbody>tr>td]:text-right max-lg:[&_tbody>tr>td]:wrap-break-word",
+  "max-lg:[&_tbody>tr>td[data-label]]:before:float-left max-lg:[&_tbody>tr>td[data-label]]:before:mr-4 max-lg:[&_tbody>tr>td[data-label]]:before:max-w-[45%] max-lg:[&_tbody>tr>td[data-label]]:before:text-left",
+  "max-lg:[&_tbody>tr>td[data-label]]:before:text-xs max-lg:[&_tbody>tr>td[data-label]]:before:leading-6 max-lg:[&_tbody>tr>td[data-label]]:before:font-semibold max-lg:[&_tbody>tr>td[data-label]]:before:tracking-wider max-lg:[&_tbody>tr>td[data-label]]:before:text-muted max-lg:[&_tbody>tr>td[data-label]]:before:uppercase",
+  "max-lg:[&_tbody>tr>td[data-label]]:before:content-[attr(data-label)]",
+  // Contenus en ligne (avatar + nom, boutons d'action) : calés à droite comme le texte
+  "max-lg:[&_tbody>tr>td>div]:justify-end max-lg:[&_tbody>tr>td>form]:justify-end",
+  // Cellule sans titre (ligne vide, colonne d'actions sans en-tête) : sur toute la largeur
+  "max-lg:[&_tbody>tr>td:not([data-label])]:text-center",
+].join(" ")
+
+/**
+ * Tableau dans son cadre. Sur téléphone, les lignes passent en fiches (`stackOnMobile`, par défaut) ;
+ * `stackOnMobile="lg"` garde les fiches jusqu'à 1024 px (tablette comprise) ;
+ * avec `stackOnMobile={false}`, le tableau garde ses colonnes et défile horizontalement.
+ */
+export function Table({
+  className,
+  containerClassName,
+  stackOnMobile = true,
+  ...props
+}: ComponentProps<"table"> & { containerClassName?: string; stackOnMobile?: boolean | "lg" }) {
   return (
-    <div className={cn("overflow-x-auto rounded-xl border border-line bg-surface [-webkit-overflow-scrolling:touch]", containerClassName)}>
-      <table className={cn("w-full border-separate border-spacing-0 text-left", className)} {...props} />
-    </div>
+    <TableFrame className={cn("overflow-x-auto rounded-xl border border-line bg-surface [-webkit-overflow-scrolling:touch]", containerClassName)}>
+      <table className={cn("w-full border-separate border-spacing-0 text-left", className) + (stackOnMobile === "lg" ? " " + stackedLg : stackOnMobile ? " " + stacked : "")} {...props} />
+    </TableFrame>
   )
 }
 

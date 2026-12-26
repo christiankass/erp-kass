@@ -228,7 +228,7 @@ export default function LandingPage() {
                       <div className="mb-4 grid gap-3 sm:grid-cols-3">
                         {[["Chiffre d'affaires", "48 750 $"], ["Commandes", "1 284"], ["Clients actifs", "438"]].map(([label, value]) => (
                           <div key={label} className="rounded-[13px] border border-site-line bg-white p-4">
-                            <small className="block truncate text-[.72rem] font-medium text-site-muted">{label}</small>
+                            <small className="block text-[.72rem] leading-tight font-medium text-site-muted">{label}</small>
                             <strong className="mt-1.5 block text-lg tracking-tight">{value}</strong>
                           </div>
                         ))}

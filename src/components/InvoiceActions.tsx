@@ -137,16 +137,16 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
               <Button size="sm" variant="primary-soft" onClick={() => setAmount(balance)}>Tout le reste</Button>
             )}
           </div>
-          <dl className="mb-4 grid grid-cols-3 gap-2 rounded-control bg-slate-50 p-3 text-center text-[0.85rem]">
-            <div>
+          <dl className="mb-4 grid grid-cols-1 gap-2 rounded-control bg-slate-50 p-3 text-[0.85rem] sm:grid-cols-3 sm:text-center">
+            <div className="flex items-baseline justify-between gap-3 sm:block">
               <dt className="text-muted">{noTax ? 'Total' : 'Total TTC'}</dt>
               <dd className="font-semibold">{formatMoney(total, currency)}</dd>
             </div>
-            <div>
+            <div className="flex items-baseline justify-between gap-3 sm:block">
               <dt className="text-muted">Déjà payé</dt>
               <dd className="font-semibold text-green-700">{money(paid)}</dd>
             </div>
-            <div>
+            <div className="flex items-baseline justify-between gap-3 sm:block">
               <dt className="text-muted">Reste à payer</dt>
               <dd className="font-bold text-primary-dark">{formatMoney(balance, currency)}</dd>
             </div>

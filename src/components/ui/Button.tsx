@@ -19,9 +19,10 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-sm",
-  md: "px-5 py-2.5 text-[0.95rem] md:text-[0.9rem]",
-  lg: "px-6 py-3 text-base",
+  // Hauteur de ligne fixée après la taille du texte : <button> et <a> ont ainsi la même hauteur
+  sm: "px-3 py-1.5 text-sm leading-5",
+  md: "px-5 py-2.5 text-[0.95rem] leading-5 md:text-[0.9rem]",
+  lg: "px-6 py-3 text-base leading-6",
   icon: "size-10 p-0",
 }
 
@@ -32,7 +33,7 @@ export function buttonClasses({
   className,
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
   return cn(
-    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap no-underline transition-all duration-200 outline-none",
+    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent font-semibold whitespace-nowrap no-underline transition-all duration-200 outline-none",
     "focus-visible:ring-3 focus-visible:ring-primary/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],

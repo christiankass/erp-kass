@@ -38,7 +38,7 @@ export default function DeleteSubscriptionButton({ subscriptionId, reference, cu
 
   return (
     <>
-      <Button variant="danger-soft" size="sm" onClick={() => setOpen(true)} title="Supprimer définitivement l'abonnement" aria-label="Supprimer">
+      <Button variant="danger-soft" size={compact ? "sm" : "md"} onClick={() => setOpen(true)} title="Supprimer définitivement l'abonnement" aria-label="Supprimer">
         <Trash2 size={14} /> <span className={compact ? "md:hidden" : undefined}>Supprimer</span>
       </Button>
       <ConfirmDialog
