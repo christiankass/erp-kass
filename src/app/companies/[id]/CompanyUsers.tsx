@@ -75,8 +75,8 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
   return (
     <div className={cn("rounded-lg border p-4", isAdmin ? "border-blue-200 bg-blue-50" : "border-line bg-slate-50")}>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 font-semibold">
+        <div className="min-w-[min(100%,15rem)] flex-1">
+          <div className="flex flex-wrap items-center gap-2 font-semibold wrap-break-word">
             {user.name}
             <Badge tone={isAdmin ? "info" : "success"}>{user.role?.name || "—"}</Badge>
             {twoFactor ? (

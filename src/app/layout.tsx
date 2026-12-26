@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
@@ -13,6 +13,14 @@ import UserProfileDropdown from "@/components/UserProfileDropdown";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 
 
+
+// Largeur de l'appareil, zoom autorisé ; viewport-fit=cover pour gérer l'encoche et la barre d'accueil des iPhone (env(safe-area-inset-*))
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+}
 
 export const metadata: Metadata = {
   title: "kassOne — ERP",

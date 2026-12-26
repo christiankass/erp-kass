@@ -131,7 +131,7 @@ export default function LandingPage() {
 
   return (
     <div className="bg-white font-sans leading-[1.55] text-site-ink sm:leading-[1.6] [html:has(&)]:scroll-smooth">
-      <header className="fixed inset-x-0 top-0 z-[1000] border-b border-site-line/70 bg-white/85 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-[1000] pt-[env(safe-area-inset-top)] border-b border-site-line/70 bg-white/85 backdrop-blur-xl">
         <div className={cn(container, "flex h-[68px] items-center justify-between gap-6")}>
           <a href="#accueil" className="flex shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -158,7 +158,7 @@ export default function LandingPage() {
             <a href="/login" className="rounded-full px-4 py-2 text-[15px] font-medium text-site-ink transition-colors hover:bg-site-light">Se connecter</a>
             <a href="/register" className={cn(btn, btnPrimary, "px-5 py-2.5 text-sm")}>Essai gratuit</a>
           </div>
-          <button type="button" className="grid size-10 cursor-pointer place-items-center rounded-full text-site-ink transition-colors hover:bg-site-light lg:hidden" onClick={handleMenuClick} aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={isMenuOpen}>
+          <button type="button" className="grid size-11 cursor-pointer place-items-center rounded-full text-site-ink transition-colors hover:bg-site-light lg:hidden" onClick={handleMenuClick} aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={isMenuOpen}>
             {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
@@ -400,15 +400,18 @@ export default function LandingPage() {
                   </article>
                 ))}
               </div>
-              <div className="mt-[30px] flex justify-center gap-2.5">
+              <div className="mt-[30px] flex justify-center">
                 {Array.from({ length: testimonialsData.length - 2 }).map((_, idx) => (
                   <button
                     type="button"
                     key={idx}
                     onClick={() => setTestimonialIndex(idx)}
-                    className={cn("h-2.5 cursor-pointer rounded-full transition-all duration-300", testimonialIndex === idx ? "w-7 bg-site-primary" : "w-2.5 bg-site-line hover:bg-site-muted/40")}
+                    className="group flex h-11 min-w-11 cursor-pointer items-center justify-center"
                     aria-label={`Aller à la page ${idx + 1}`}
-                  />
+                    aria-current={testimonialIndex === idx ? "true" : undefined}
+                  >
+                    <span className={cn("h-2.5 rounded-full transition-all duration-300", testimonialIndex === idx ? "w-7 bg-site-primary" : "w-2.5 bg-site-line group-hover:bg-site-muted/40")} />
+                  </button>
                 ))}
               </div>
             </div>
@@ -536,11 +539,12 @@ export default function LandingPage() {
       )}
 
       {/* Fenêtre de discussion */}
-      <div className="fixed right-6 bottom-6 z-[2000]">
+      <div className="fixed right-[max(1.5rem,env(safe-area-inset-right))] bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[2000]">
         <div
           className={cn(
             "absolute right-0 bottom-20 flex h-[450px] w-[calc(100vw-48px)] origin-bottom-right flex-col overflow-hidden rounded-[20px] border border-site-line bg-white shadow-[0_15px_40px_rgb(0_0_0/0.15)] transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] sm:w-[350px]",
-            isChatOpen ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-5 scale-95 opacity-0",
+            // fermé : invisible aussi pour le clavier et les lecteurs d'écran
+            isChatOpen ? "visible pointer-events-auto translate-y-0 scale-100 opacity-100" : "invisible pointer-events-none translate-y-5 scale-95 opacity-0",
           )}
         >
           <div className={cn("flex items-center justify-between px-5 py-[18px] font-semibold text-white", gradientBg)}>
@@ -548,7 +552,7 @@ export default function LandingPage() {
               <span className="size-2.5 rounded-full bg-green-500 shadow-[0_0_0_2px_rgb(255_255_255/0.2)]"></span>
               Support en ligne
             </span>
-            <button type="button" aria-label="Fermer le chat" className="cursor-pointer text-xl text-white/80 transition-colors hover:text-white" onClick={() => setIsChatOpen(false)}><X size={20} /></button>
+            <button type="button" aria-label="Fermer le chat" className="-mr-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white" onClick={() => setIsChatOpen(false)}><X size={20} /></button>
           </div>
           <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-site-light p-5" id="chat-body">
             {chatMessages.map((msg, i) => (
@@ -611,9 +615,9 @@ export default function LandingPage() {
                 placeholder="Écrivez votre message..."
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-base text-site-ink outline-none sm:text-[0.95rem]"
+                className="min-h-11 min-w-0 flex-1 bg-transparent px-4 py-2.5 text-base text-site-ink outline-none sm:text-[0.95rem]"
               />
-              <button type="submit" aria-label="Envoyer" className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-site-primary text-white transition-transform hover:scale-105"><Send size={16} /></button>
+              <button type="submit" aria-label="Envoyer" className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-site-primary text-white transition-transform hover:scale-105"><Send size={16} /></button>
             </form>
           </div>
         </div>

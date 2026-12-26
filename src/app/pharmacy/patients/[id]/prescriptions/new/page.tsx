@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { createPrescription } from "@/app/pharmacy-actions"
-import { Button, ButtonLink, Card, Field, Input, PageHeader, Textarea } from "@/components/ui"
+import { Button, ButtonLink, Card, Field, Input, PageHeader, Textarea, FormActions } from "@/components/ui"
 
 export default async function NewPrescriptionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: customerId } = await params
@@ -48,10 +48,10 @@ export default async function NewPrescriptionPage({ params }: { params: Promise<
             <Input id="file" type="file" name="file" accept="image/*,.pdf" className="p-2 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary-light file:px-3 file:py-1.5 file:font-semibold file:text-primary-dark" />
           </Field>
 
-          <div className="mt-4 flex flex-wrap justify-end gap-3">
+          <FormActions className="mt-4">
             <ButtonLink href={`/pharmacy/patients`} variant="outline">Annuler</ButtonLink>
             <Button type="submit">Enregistrer l&apos;ordonnance</Button>
-          </div>
+          </FormActions>
         </form>
       </Card>
     </div>

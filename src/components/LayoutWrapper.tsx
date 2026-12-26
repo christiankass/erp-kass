@@ -49,7 +49,7 @@ export default function LayoutWrapper({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-canvas print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="flex h-dvh overflow-hidden bg-canvas pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] print:block print:h-auto print:overflow-visible print:bg-white">
       {sidebar && (
         <div
           className={cn(
@@ -89,7 +89,8 @@ export default function LayoutWrapper({
           </IconButton>
         )}
         {topbar}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-10 print:overflow-visible print:p-0">
+        {/* Téléphone : dans un formulaire, les boutons (sauf petits) occupent toute la largeur */}
+        <main className="flex-1 overflow-y-auto max-sm:[&_form_[data-slot=button]:not([data-size=sm]):not([data-size=icon])]:w-full p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-10 print:overflow-visible print:p-0">
           {children}
         </main>
       </div>

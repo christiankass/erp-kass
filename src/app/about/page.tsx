@@ -16,7 +16,7 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="relative rounded-3xl border border-slate-200 bg-slate-50 p-8 md:p-10">
-            <div aria-hidden className="absolute -top-5 -right-5 size-20 rounded-full bg-cyan-500 opacity-50 blur-[30px]" />
+            <div aria-hidden className="absolute -top-5 right-0 sm:-right-5 size-20 rounded-full bg-cyan-500 opacity-50 blur-[30px]" />
             <h3 className="mb-4 text-2xl font-bold text-indigo-600">Vision 2030</h3>
             <p className="leading-relaxed text-slate-900">Devenir la plateforme de référence pour la gestion d&apos;entreprise en Afrique et en Europe, en connectant des millions d&apos;utilisateurs.</p>
           </div>

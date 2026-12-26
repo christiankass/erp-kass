@@ -12,8 +12,9 @@ const tones: Record<IconButtonTone, string> = {
 }
 
 const sizes: Record<IconButtonSize, string> = {
-  sm: "size-8 rounded-md",
-  md: "size-10 rounded-control",
+  // 44 px sur écran tactile, plus compact sur ordinateur
+  sm: "size-11 rounded-md lg:size-8",
+  md: "size-11 rounded-control lg:size-10",
 }
 
 /** Classes d'un bouton-icône, pour un lien qui doit avoir la même apparence. */

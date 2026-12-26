@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { notFound, redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
-import { Button, ButtonLink, Card, Field, FieldGrid, Input, PageHeader, Select } from "@/components/ui"
+import { Button, ButtonLink, Card, Field, FieldGrid, Input, PageHeader, Select, FormActions } from "@/components/ui"
 import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function EditEmployeePage({ params }: { params: Promise<{ id: string }> }) {
@@ -103,10 +103,10 @@ export default async function EditEmployeePage({ params }: { params: Promise<{ i
             </Field>
           </div>
 
-          <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <FormActions>
             <ButtonLink href="/hr/employees" variant="outline">Annuler</ButtonLink>
             <Button type="submit">Enregistrer les modifications</Button>
-          </div>
+          </FormActions>
         </form>
       </Card>
     </div>

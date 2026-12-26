@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Plus } from "lucide-react"
-import { Button, Input, Label, Modal, Select } from "@/components/ui"
+import { Button, Input, Label, Modal, Select, FormActions } from "@/components/ui"
 import { receiveStock } from "@/app/warehouse-actions"
 import toast from "react-hot-toast"
 
@@ -64,12 +64,12 @@ export default function ReceiveStockModal({ products, locations }: { products: {
             <Input id="rs-batch" type="text" name="batchNumber" placeholder="Ex: LOT-2026-X" />
           </div>
 
-          <div className="mt-4 flex flex-wrap justify-end gap-3">
+          <FormActions className="mt-4">
             <Button variant="secondary" onClick={() => setIsOpen(false)}>Annuler</Button>
             <Button type="submit" disabled={loading}>
               {loading ? 'Enregistrement...' : 'Valider la réception'}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Modal>
     </>

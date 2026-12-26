@@ -50,7 +50,7 @@ export default async function PlansPage() {
           <h2 className="mb-4 text-[1.1rem] font-bold">Formules ({plans.length})</h2>
           <Table>
             <THead>
-              <tr><Th>Formule</Th><Th>Périodicité</Th><Th>Prix HT</Th><Th>Abonnés</Th><Th className="hidden text-right md:table-cell">Actions</Th></tr>
+              <tr><Th>Formule</Th><Th>Périodicité</Th><Th>Prix HT</Th><Th>Abonnés</Th><Th className="text-right">Actions</Th></tr>
             </THead>
             <TBody>
               {plans.map(plan => {
@@ -72,8 +72,6 @@ export default async function PlansPage() {
                       <Badge tone={plan.active ? "success" : "info"}>{plan.active ? "En vente" : "Archivée"}</Badge>
                     </span>
                     {plan.description && <span className="block text-[0.8rem] font-normal text-muted">{plan.description}</span>}
-                    {/* Sur téléphone, les boutons passent sous le nom pour rester visibles sans faire défiler le tableau */}
-                    <div className="mt-3 md:hidden">{actions}</div>
                   </Td>
                   <Td>{BILLING_INTERVALS[plan.interval]?.label || plan.interval}</Td>
                   <Td className="whitespace-nowrap">
@@ -84,7 +82,7 @@ export default async function PlansPage() {
                     {activeCount} actif{activeCount > 1 ? "s" : ""}
                     {plan.subscriptions.length > activeCount && <span className="block text-[0.8rem] text-muted">{plan.subscriptions.length} au total</span>}
                   </Td>
-                  <Td className="hidden md:table-cell">{actions}</Td>
+                  <Td>{actions}</Td>
                 </Tr>
                 )
               })}
