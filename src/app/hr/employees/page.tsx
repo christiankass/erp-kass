@@ -1,5 +1,4 @@
-import { Avatar, Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
-import Link from "next/link"
+import { Avatar, Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, ButtonLink } from "@/components/ui"
 import { getEmployees, createEmployee, deleteEmployee } from "@/app/hr-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import { formatMoney } from "@/lib/invoicing"
@@ -92,14 +91,14 @@ export default async function EmployeesPage() {
                     {formatMoney(e.baseSalary || 0, currency, 0)}
                   </Td>
                   <Td>
-                    <div className="flex items-center gap-3 text-[0.85rem] font-semibold">
-                      <Link href={`/hr/employees/${e.id}`} className="text-blue-500 hover:text-blue-600">
+                    <div className="flex items-center gap-3">
+                      <ButtonLink href={`/hr/employees/${e.id}`} variant="link" size="sm">
                         {dict.hr.btnEdit}
-                      </Link>
+                      </ButtonLink>
                       <form action={async () => { "use server"; await deleteEmployee(e.id) }}>
-                        <button type="submit" className="cursor-pointer text-red-500 hover:text-red-600">
+                        <Button type="submit" variant="danger-link" size="sm">
                           {dict.hr.btnRemove}
-                        </button>
+                        </Button>
                       </form>
                     </div>
                   </Td>

@@ -44,9 +44,9 @@ export default async function UsersPage() {
                         "use server"
                         await deleteUser(user.id)
                       }}>
-                        <button type="submit" className="cursor-pointer text-[0.85rem] font-semibold text-red-500 hover:text-red-600">
+                        <Button type="submit" variant="danger-link" size="sm">
                           Retirer
-                        </button>
+                        </Button>
                       </form>
                     )}
                   </Td>

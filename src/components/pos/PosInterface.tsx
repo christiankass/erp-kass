@@ -4,7 +4,7 @@ import { useState, useMemo } from "react"
 import { Search, ShoppingCart, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, CheckCircle } from "lucide-react"
 import toast from "react-hot-toast"
 import { formatMoney } from "@/lib/invoicing"
-import { Button, Input } from "@/components/ui"
+import { Button, Input, IconButton } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 type Product = {
@@ -253,9 +253,9 @@ export default function PosInterface({ products, currency, company, onCheckout }
             Ticket en cours
           </h2>
           {cart.length > 0 && (
-            <button type="button" onClick={() => setCart([])} className="cursor-pointer text-[0.85rem] font-semibold text-red-500 hover:text-red-600">
+            <Button variant="danger-link" size="sm" onClick={() => setCart([])}>
               Vider
-            </button>
+            </Button>
           )}
         </div>
 
@@ -288,16 +288,16 @@ export default function PosInterface({ products, currency, company, onCheckout }
 
               <div className="flex items-center gap-3">
                 <div className="flex items-center overflow-hidden rounded-md bg-slate-100">
-                  <button type="button" aria-label="Diminuer" onClick={() => updateQuantity(item.id, -1)} className="flex cursor-pointer items-center p-2 hover:bg-slate-200"><Minus size={14} /></button>
+                  <IconButton label="Diminuer" size="sm" className="rounded-none text-ink hover:bg-slate-200" onClick={() => updateQuantity(item.id, -1)}><Minus size={14} /></IconButton>
                   <span className="w-[30px] text-center text-[0.9rem] font-bold">{item.quantity}</span>
-                  <button type="button" aria-label="Augmenter" onClick={() => updateQuantity(item.id, 1)} className="flex cursor-pointer items-center p-2 hover:bg-slate-200"><Plus size={14} /></button>
+                  <IconButton label="Augmenter" size="sm" className="rounded-none text-ink hover:bg-slate-200" onClick={() => updateQuantity(item.id, 1)}><Plus size={14} /></IconButton>
                 </div>
                 <div className="min-w-[60px] text-right font-extrabold whitespace-nowrap">
                   {formatCurrency(item.price * item.quantity)}
                 </div>
-                <button type="button" aria-label="Retirer" onClick={() => removeFromCart(item.id)} className="flex cursor-pointer items-center p-2 text-red-500 hover:text-red-600">
+                <IconButton label="Retirer" tone="danger" size="sm" onClick={() => removeFromCart(item.id)}>
                   <Trash2 size={16} />
-                </button>
+                </IconButton>
               </div>
             </div>
           ))}

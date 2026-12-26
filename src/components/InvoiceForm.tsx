@@ -6,7 +6,7 @@ import { saveInvoiceDraft } from '@/app/finance-actions'
 import { formatMoney, invoiceTotals, lineAmounts, taxBreakdown } from '@/lib/invoicing'
 import { Plus, Trash2, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Button, Field, Input, Label, Select, Textarea, Table, THead, TBody, Th, Td, cardClasses } from "@/components/ui"
+import { Button, Field, Input, Label, Select, Textarea, Table, THead, TBody, Th, Td, cardClasses, IconButton } from "@/components/ui"
 
 type Customer = { id: string, name: string }
 type Product = { id: string, name: string, price: number }
@@ -151,9 +151,9 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
                 )}
                 <Td className="font-semibold whitespace-nowrap">{formatMoney(lineAmounts(line).subtotal, currency)}</Td>
                 <Td>
-                  <button type="button" onClick={() => removeLine(index)} className="cursor-pointer p-1 text-red-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40" disabled={lines.length === 1} aria-label="Supprimer la ligne">
+                  <IconButton label="Supprimer la ligne" tone="danger" size="sm" onClick={() => removeLine(index)} disabled={lines.length === 1}>
                     <Trash2 size={18} />
-                  </button>
+                  </IconButton>
                 </Td>
               </tr>
             ))}

@@ -5,7 +5,7 @@ import toast from "react-hot-toast"
 import { KeyRound, Mail, Copy, Pencil, X, Check, ShieldCheck, ShieldOff } from "lucide-react"
 import { resetCompanyUserPassword, updateCompanyUserEmail, disableCompanyUserTwoFactor } from "@/app/admin-actions"
 import type { getCompanyDetails } from "@/app/admin-actions"
-import { Badge, Button, Card, Input } from "@/components/ui"
+import { Badge, Button, Card, Input, IconButton } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 type CompanyDetails = NonNullable<Awaited<ReturnType<typeof getCompanyDetails>>>
@@ -111,12 +111,12 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
             <div className="mt-1 flex items-center gap-2 text-[0.9rem] text-muted">
               <Mail size={14} className="shrink-0" />
               <span className="break-all select-all">{email}</span>
-              <button type="button" onClick={() => copy(email)} title="Copier l'email" aria-label="Copier l'email" className="cursor-pointer p-1 hover:text-ink">
+              <IconButton label="Copier l'email" size="sm" onClick={() => copy(email)}>
                 <Copy size={14} />
-              </button>
-              <button type="button" onClick={() => setEditing(true)} title="Modifier l'email" aria-label="Modifier l'email" className="cursor-pointer p-1 hover:text-ink">
+              </IconButton>
+              <IconButton label="Modifier l'email" size="sm" onClick={() => setEditing(true)}>
                 <Pencil size={14} />
-              </button>
+              </IconButton>
             </div>
           )}
         </div>

@@ -3,6 +3,7 @@
 import { useEffect, useId, type ReactNode } from "react"
 import { X } from "lucide-react"
 import { cn } from "@/lib/cn"
+import { IconButton } from "./IconButton"
 
 /** Fenêtre modale : fond assombri, fermeture par la croix, Échap ou clic à l'extérieur. */
 export function Modal({
@@ -43,9 +44,9 @@ export function Modal({
       >
         <div className="mb-6 flex items-center justify-between gap-4">
           <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="cursor-pointer rounded-md p-1 text-muted hover:bg-slate-100 hover:text-ink">
+          <IconButton label="Fermer" size="sm" onClick={onClose}>
             <X size={22} />
-          </button>
+          </IconButton>
         </div>
         {children}
       </div>

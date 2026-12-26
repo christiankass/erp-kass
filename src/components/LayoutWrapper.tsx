@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Menu, X } from "lucide-react"
 import { cn } from "@/lib/cn"
+import { IconButton } from "@/components/ui"
 
 export default function LayoutWrapper({ 
   children, 
@@ -73,18 +74,19 @@ export default function LayoutWrapper({
       )}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
         {sidebar && (
-          <button
-            type="button"
+          <IconButton
+            label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            tone={menuOpen ? "inverse" : "neutral"}
             className={cn(
-              "absolute top-[calc((var(--spacing-topbar)-44px)/2)] left-2 z-[6] flex size-11 cursor-pointer items-center justify-center rounded-control text-ink active:bg-slate-100 lg:hidden print:hidden",
-              menuOpen && "fixed left-[calc(min(var(--spacing-sidebar),85vw)+0.5rem)] z-[1101] text-white active:bg-white/10",
+              "absolute top-[calc((var(--spacing-topbar)-44px)/2)] left-2 z-[6] size-11 lg:hidden print:hidden",
+              !menuOpen && "text-ink",
+              menuOpen && "fixed left-[calc(min(var(--spacing-sidebar),85vw)+0.5rem)] z-[1101]",
             )}
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={menuOpen}
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          </IconButton>
         )}
         {topbar}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-10 print:overflow-visible print:p-0">

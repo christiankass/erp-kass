@@ -1,6 +1,11 @@
 // Composants d'interface réutilisables (Tailwind CSS). Voir src/app/globals.css pour les jetons du thème.
 export { Button, ButtonLink, buttonClasses } from "./Button"
 export type { ButtonVariant, ButtonSize } from "./Button"
+export { IconButton, iconButtonClasses } from "./IconButton"
+export type { IconButtonTone, IconButtonSize } from "./IconButton"
+export { DropdownMenu, DropdownMenuItem, DropdownMenuHeader, DropdownMenuGroup, DropdownMenuSeparator } from "./DropdownMenu"
+export { Tabs } from "./Tabs"
+export type { TabItem } from "./Tabs"
 export { Card, CardHeader, cardClasses } from "./Card"
 export { Badge } from "./Badge"
 export type { BadgeTone } from "./Badge"

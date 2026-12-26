@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import { PublicShell } from "@/components/public/PublicShell"
 import { cn } from "@/lib/cn"
+import { IconButton } from "@/components/ui"
+import { X } from "lucide-react"
 
 const docsData = [
   {
@@ -98,14 +100,9 @@ export default function DocumentationPage() {
                 <div className={cn("flex size-[45px] shrink-0 items-center justify-center rounded-[10px] bg-slate-50 text-xl", selectedDoc.color)}>{selectedDoc.icon}</div>
                 <h2 id="doc-title" className="text-2xl font-bold text-slate-900">{selectedDoc.title}</h2>
               </div>
-              <button
-                type="button"
-                aria-label="Fermer"
-                onClick={() => setSelectedDoc(null)}
-                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-50 text-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
-              >
-                ✕
-              </button>
+              <IconButton label="Fermer" className="rounded-full bg-slate-50" onClick={() => setSelectedDoc(null)}>
+                <X size={20} />
+              </IconButton>
             </div>
             <div
               className="px-6 py-8 leading-[1.8] text-slate-700 sm:px-[30px] sm:py-10 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_h3]:mb-4 [&_h3]:text-[1.2rem] [&_h3]:font-bold [&_h3]:text-slate-900 [&_p]:mb-8"
