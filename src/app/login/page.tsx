@@ -44,7 +44,10 @@ export default function LoginPage() {
       } else if (res?.error) {
         setError("Identifiants incorrects. Veuillez réessayer.")
       } else {
-        router.push("/")
+        // Retour à la page demandée avant la connexion (chemin interne uniquement)
+        const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl")
+        const safe = callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") && !callbackUrl.startsWith("/\\")
+        router.push(safe ? callbackUrl : "/")
         router.refresh()
       }
     } catch {
