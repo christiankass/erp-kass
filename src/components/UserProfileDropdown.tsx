@@ -54,7 +54,7 @@ export default function UserProfileDropdown({ session, companyName, dict, avatar
               Sécurité et mot de passe
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem tone="danger" onClick={() => signOut()}>
+            <DropdownMenuItem tone="danger" onClick={() => signOut({ callbackUrl: "/login" })}>
               <LogOut size={16} />
               Se déconnecter
             </DropdownMenuItem>
