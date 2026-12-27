@@ -148,6 +148,9 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
   const currency = formData.get('currency') as string
   const defaultTaxRate = parseFloat(formData.get('defaultTaxRate') as string)
   const taxEnabled = formData.get('taxEnabled') === 'on'
+  // Champs facultatifs : vide = effacé
+  const text = (key: string) => ((formData.get(key) as string | null) ?? '').trim() || null
+  const proformaTemplate = formData.get('proformaTemplate') === 'BANNER' ? 'BANNER' : 'CLASSIC'
 
   if (!name) return { error: "Le nom de l'entreprise est obligatoire." }
 
@@ -160,7 +163,12 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
         currency: CURRENCIES.some(c => c.code === currency) ? currency : undefined,
         defaultTaxRate: defaultTaxRate >= 0 && defaultTaxRate <= 100 ? defaultTaxRate : undefined,
         // Ne vaut que pour les nouveaux documents : les factures existantes gardent leur TVA
-        taxEnabled
+        taxEnabled,
+        // Coordonnées et identifiants imprimés sur les documents
+        phone: text('phone'), email: text('email'), website: text('website'),
+        rccm: text('rccm'), idNat: text('idNat'), nif: text('nif'),
+        bankAccountName: text('bankAccountName'),
+        proformaTemplate,
       }
     })
   } catch (error) {
@@ -171,6 +179,8 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
   revalidatePath('/settings')
   revalidatePath('/sales/quotes/[id]', 'page')
   revalidatePath('/finance/invoices/[id]', 'page')
+  revalidatePath('/sales/invoices/[id]', 'page')
+  revalidatePath('/billing/invoices/[id]', 'page')
   revalidatePath('/finance/invoices')
   return { success: true }
 }
@@ -221,6 +231,43 @@ export async function removeCompanyLogo(): Promise<{ success: true } | { error: 
   if (!companyId) return { error: "Seul un administrateur peut changer le logo de l'entreprise." }
 
   await prisma.companyLogo.deleteMany({ where: { companyId } })
+  revalidateLogoPages()
+  return { success: true }
+}
+
+// Envoie ou remplace le cachet de l'entreprise, apposé sur ses factures proforma (mêmes règles que le logo)
+export async function uploadCompanyStamp(formData: FormData): Promise<{ success: true } | { error: string }> {
+  const companyId = await getAdminCompanyId()
+  if (!companyId) return { error: "Seul un administrateur peut changer le cachet de l'entreprise." }
+
+  const file = formData.get('stamp')
+  if (!(file instanceof File) || file.size === 0) return { error: "Choisissez une image." }
+  if (file.size > LOGO_MAX_BYTES) return { error: "Le cachet ne doit pas dépasser 2 Mo." }
+
+  const data = Buffer.from(await file.arrayBuffer())
+  const mimeType = detectLogoType(data)
+  if (!mimeType) return { error: "Format non supporté : envoyez une image PNG, JPEG ou WebP." }
+
+  try {
+    await prisma.companyStamp.upsert({
+      where: { companyId },
+      create: { companyId, data, mimeType },
+      update: { data, mimeType },
+    })
+  } catch (error) {
+    console.error("Company stamp upload error:", error)
+    return { error: "Une erreur est survenue lors de l'enregistrement du cachet." }
+  }
+
+  revalidateLogoPages()
+  return { success: true }
+}
+
+export async function removeCompanyStamp(): Promise<{ success: true } | { error: string }> {
+  const companyId = await getAdminCompanyId()
+  if (!companyId) return { error: "Seul un administrateur peut changer le cachet de l'entreprise." }
+
+  await prisma.companyStamp.deleteMany({ where: { companyId } })
   revalidateLogoPages()
   return { success: true }
 }
