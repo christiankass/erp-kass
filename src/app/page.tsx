@@ -5,8 +5,9 @@ import { authOptions } from "@/lib/auth"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import Link from "next/link"
 import LandingPage from "@/components/LandingPage"
-import { EmptyState } from "@/components/ui"
+import { EmptyState, PageHeader } from "@/components/ui"
 import { cn } from "@/lib/cn"
+import { shortTitle } from "@/components/navigation"
 import { 
   ShoppingCart, 
   Landmark, 
@@ -15,7 +16,8 @@ import {
   Store, 
   Package, 
   UserCircle,
-  ReceiptText
+  ReceiptText,
+  ArrowRight
 } from "lucide-react"
 
 export const dynamic = "force-dynamic"
@@ -36,65 +38,65 @@ export default async function AppHub() {
       id: "PHARMACY",
       title: dict.sidebar.pharmacyApp,
       description: "Gérez votre officine, vos patients et vos ordonnances.",
-      icon: <Pill size={32} className="text-blue-500" />,
+      icon: <Pill size={20} strokeWidth={1.75} />,
       href: "/pharmacy/dashboard",
-      tone: "bg-blue-50 border-blue-200"
+      tone: "bg-blue-50 text-blue-600 ring-blue-600/15"
     },
     {
       id: "RETAIL",
       title: dict.sidebar.retailApp,
       description: "Gérez votre boutique, votre caisse et vos articles.",
-      icon: <Store size={32} className="text-emerald-500" />,
+      icon: <Store size={20} strokeWidth={1.75} />,
       href: "/retail/dashboard",
-      tone: "bg-emerald-50 border-emerald-200"
+      tone: "bg-emerald-50 text-emerald-600 ring-emerald-600/15"
     },
     {
       id: "INVENTORY",
       title: dict.sidebar.inventoryApp,
       description: "Contrôlez vos stocks, entrepôts et transferts.",
-      icon: <Package size={32} className="text-amber-500" />,
+      icon: <Package size={20} strokeWidth={1.75} />,
       href: "/warehouse/dashboard",
-      tone: "bg-amber-50 border-amber-200"
+      tone: "bg-amber-50 text-amber-600 ring-amber-600/15"
     },
     {
       id: "SALES",
       title: dict.sidebar.salesApp,
       description: "Suivez vos clients, vos devis et votre support.",
-      icon: <ShoppingCart size={32} className="text-violet-500" />,
+      icon: <ShoppingCart size={20} strokeWidth={1.75} />,
       href: "/sales/dashboard",
-      tone: "bg-violet-50 border-violet-200"
+      tone: "bg-violet-50 text-violet-600 ring-violet-600/15"
     },
     {
       id: "FINANCE",
       title: dict.sidebar.financeApp,
       description: "Gérez vos factures, comptes et flux financiers.",
-      icon: <Landmark size={32} className="text-rose-500" />,
+      icon: <Landmark size={20} strokeWidth={1.75} />,
       href: "/finance/dashboard",
-      tone: "bg-rose-50 border-rose-200"
+      tone: "bg-rose-50 text-rose-600 ring-rose-600/15"
     },
     {
       id: "BILLING",
       title: dict.sidebar.billingApp,
       description: "Gérez vos abonnements clients et vos factures récurrentes.",
-      icon: <ReceiptText size={32} className="text-teal-600" />,
+      icon: <ReceiptText size={20} strokeWidth={1.75} />,
       href: "/billing/dashboard",
-      tone: "bg-teal-50 border-teal-200"
+      tone: "bg-teal-50 text-teal-600 ring-teal-600/15"
     },
     {
       id: "HR",
       title: dict.sidebar.hrApp,
       description: "Gérez vos employés, pointages et paies.",
-      icon: <UserCircle size={32} className="text-cyan-500" />,
+      icon: <UserCircle size={20} strokeWidth={1.75} />,
       href: "/hr/dashboard",
-      tone: "bg-cyan-50 border-cyan-200"
+      tone: "bg-cyan-50 text-cyan-600 ring-cyan-600/15"
     },
     {
       id: "OPS",
       title: dict.sidebar.opsApp,
       description: "Pilotez vos projets, tâches et équipements.",
-      icon: <Briefcase size={32} className="text-indigo-500" />,
+      icon: <Briefcase size={20} strokeWidth={1.75} />,
       href: "/ops/dashboard",
-      tone: "bg-indigo-50 border-indigo-200"
+      tone: "bg-indigo-50 text-indigo-600 ring-indigo-600/15"
     }
   ]
 
@@ -102,30 +104,28 @@ export default async function AppHub() {
 
   return (
     <div className="pb-8">
-      <div className="mb-8 text-center md:mb-12">
-        <h1 className="text-2xl leading-tight font-extrabold text-ink md:text-[2rem]">
-          {dict.dashboard.welcomeTitle}
-        </h1>
-        <p className="mt-2 text-muted">
-          Sélectionnez une application pour commencer votre travail.
-        </p>
-      </div>
+      <PageHeader
+        title={dict.dashboard.welcomeTitle}
+        subtitle="Sélectionnez une application pour commencer votre travail."
+      />
 
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-3 2xl:grid-cols-4">
         {activeApps.map(app => (
           <Link
             href={app.href}
             key={app.id}
-            className={cn(
-              "flex h-full flex-col items-center rounded-xl border p-6 text-center no-underline shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover md:p-8",
-              app.tone,
-            )}
+            className="group flex h-full items-start gap-4 rounded-card border border-line bg-surface p-4 no-underline shadow-card transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-card-hover md:p-5"
           >
-            <div className="mb-4 rounded-full bg-white p-4 shadow-md md:mb-6">
+            <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-control ring-1 ring-inset", app.tone)}>
               {app.icon}
             </div>
-            <h2 className="mb-3 text-xl font-bold text-slate-800">{app.title}</h2>
-            <p className="text-[0.9rem] leading-normal text-slate-600">{app.description}</p>
+            <div className="min-w-0 flex-1">
+              <h2 className="flex items-center justify-between gap-2 text-[0.9375rem] font-semibold tracking-tight text-ink">
+                {shortTitle(app.title)}
+                <ArrowRight size={16} className="shrink-0 text-slate-300 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+              </h2>
+              <p className="mt-1 text-sm leading-normal text-muted">{app.description}</p>
+            </div>
           </Link>
         ))}
       </div>
