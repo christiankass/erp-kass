@@ -56,10 +56,12 @@ export function Field({
   className?: string
   children: ReactNode
 }) {
+  // Trois rangées (libellé, champ, message) : dans une rangée de champs (FieldGrid ou fieldRowClasses),
+  // elles se calent sur celles des voisins, et les champs restent alignés même si un libellé passe à la ligne.
   return (
-    <div className={cn("mb-5", className)}>
-      {label && <Label htmlFor={htmlFor}>{label}</Label>}
-      {children}
+    <div data-slot="field" className={cn("mb-5 grid grid-cols-1", className)}>
+      {label ? <Label htmlFor={htmlFor} className="self-end">{label}</Label> : <span aria-hidden="true" />}
+      <div className="min-w-0">{children}</div>
       {error ? (
         <p className="mt-1.5 text-sm text-red-600">{error}</p>
       ) : (
@@ -69,10 +71,19 @@ export function Field({
   )
 }
 
-/** Grille de champs : une colonne sur téléphone, `cols` colonnes à partir de la tablette. */
-export function FieldGrid({ cols = 2, className, ...props }: ComponentProps<"div"> & { cols?: 2 | 3 | 4 }) {
-  const grid = { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-2 lg:grid-cols-4" }[cols]
-  return <div className={cn("grid grid-cols-1 gap-x-5", grid, className)} {...props} />
+/**
+ * Classes d'une rangée de champs côte à côte (grille faite à la main) : chaque enfant occupe trois rangées
+ * et les champs (Field) partagent la hauteur des libellés et des messages de leurs voisins.
+ * Ne pas mettre d'écart vertical (gap-y) : l'espacement vient de la marge des champs.
+ */
+export const fieldRowClasses = "[&>*]:row-span-3 [&>[data-slot=field]]:grid-rows-subgrid"
+
+/** Grille de champs : une colonne sur téléphone, `cols` colonnes à partir de la tablette (ou du téléphone large avec `from="sm"`). */
+export function FieldGrid({ cols = 2, from = "md", className, ...props }: ComponentProps<"div"> & { cols?: 2 | 3 | 4; from?: "sm" | "md" }) {
+  const grid = from === "sm"
+    ? { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[cols]
+    : { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-2 lg:grid-cols-4" }[cols]
+  return <div className={cn("grid grid-cols-1 gap-x-5", fieldRowClasses, grid, className)} {...props} />
 }
 
 /**

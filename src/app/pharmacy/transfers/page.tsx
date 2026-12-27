@@ -1,4 +1,4 @@
-import { Button, Card, Field, Input, PageHeader, Select } from "@/components/ui"
+import { Button, Card, Field, fieldRowClasses, Input, PageHeader, Select } from "@/components/ui"
 import { getMedications } from "@/app/pharmacy-actions"
 import { getLocations, transferStock } from "@/app/inventory-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -21,7 +21,7 @@ export default async function TransfersPage() {
         <form action={transferStock} className="flex flex-col gap-6">
           <div className={step}>
             <h3 className={stepTitle}>{dict.pharmacy.step1}</h3>
-            <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
+            <div className={`grid gap-x-4 md:grid-cols-[2fr_1fr] ${fieldRowClasses}`}>
               <Field label={dict.pharmacy.formProductRequired} htmlFor="tr-product">
                 <Select id="tr-product" name="productId" required>
                   <option value="">{dict.pharmacy.selectProduct}</option>
@@ -38,7 +38,7 @@ export default async function TransfersPage() {
 
           <div className={step}>
             <h3 className={stepTitle}>{dict.pharmacy.step2}</h3>
-            <div className="grid items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
+            <div className={`grid items-start gap-x-4 md:grid-cols-[1fr_auto_1fr] ${fieldRowClasses}`}>
               <Field label={dict.pharmacy.formFromLocation} htmlFor="tr-from" hint={dict.pharmacy.leaveEmptyForNewStock}>
                 <Select id="tr-from" name="fromLocationId">
                   <option value="">{dict.pharmacy.initialEntry}</option>
@@ -61,7 +61,7 @@ export default async function TransfersPage() {
 
           <div className="rounded-control border border-brand-200 bg-primary-light p-4 sm:p-6">
             <h3 className="mb-4 text-base font-bold text-primary-dark">{dict.pharmacy.step3}</h3>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className={`grid gap-x-4 md:grid-cols-2 ${fieldRowClasses}`}>
               <Field label={dict.pharmacy.formBatchNumberRequired} htmlFor="tr-batch">
                 <Input id="tr-batch" type="text" name="batchNumber" placeholder={dict.pharmacy.phBatchNumber} required />
               </Field>

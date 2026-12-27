@@ -23,7 +23,7 @@ export default function Breadcrumbs({ dict, isMainCompany = false, fallback }: {
   return (
     <nav aria-label="Fil d'Ariane" className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1.5 text-sm">
-        <li className="hidden shrink-0 lg:block">
+        <li className="-ml-1.5 hidden shrink-0 lg:block">
           <Link href="/" aria-label={dict.sidebar.home} className="flex size-7 items-center justify-center rounded-md text-slate-400 no-underline hover:bg-slate-100 hover:text-ink">
             <Home size={16} strokeWidth={1.75} />
           </Link>
