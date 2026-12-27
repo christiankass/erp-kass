@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
 import { cn } from "@/lib/cn"
 import { getMedications, createMedication } from "@/app/pharmacy-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -12,13 +12,10 @@ export default async function ProductsPage() {
 
   return (
     <div>
-      <PageHeader title={dict.pharmacy.catalogTitle} subtitle={dict.pharmacy.catalogSubtitle} />
-
-      <SplitLayout
-        asideWidth="300px"
-        aside={
-          <Card>
-            <h2 className="mb-4 text-xl font-semibold">{dict.pharmacy.newMedication}</h2>
+      <PageHeader
+        title={dict.pharmacy.catalogTitle} subtitle={dict.pharmacy.catalogSubtitle}
+        actions={
+          <CreateDialog label={dict.pharmacy.newMedication}>
             <form action={createMedication}>
               <Field label={dict.pharmacy.formTradeName} htmlFor="md-name">
                 <Input id="md-name" type="text" name="name" placeholder={dict.pharmacy.phTradeName} required />
@@ -57,47 +54,47 @@ export default async function ProductsPage() {
               </Field>
               <Button type="submit" className="mt-4 w-full">{dict.pharmacy.btnAddMedication}</Button>
             </form>
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-4 text-xl font-semibold">{dict.pharmacy.medicationsList}</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>{dict.pharmacy.tableName}</Th>
-                <Th>{dict.pharmacy.tableGenericName}</Th>
-                <Th>{dict.pharmacy.tableFormDosage}</Th>
-                <Th>{dict.pharmacy.tableFamily}</Th>
-                <Th>{dict.pharmacy.tablePrice}</Th>
-                <Th>{dict.pharmacy.tableGlobalStock}</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {products.map(product => {
-                const totalStock = product.stocks ? product.stocks.reduce((acc: number, s: { quantity: number }) => acc + s.quantity, 0) : 0;
-                const isLowStock = totalStock <= product.minStock;
+      />
 
-                return (
-                  <Tr key={product.id}>
-                    <Td className="font-semibold">{product.name}</Td>
-                    <Td className="text-muted">{product.genericName || '-'}</Td>
-                    <Td>{product.form || ''} {product.dosage || ''}</Td>
-                    <Td><Badge tone="neutral">{product.therapeuticFamily || dict.pharmacy.familyOther}</Badge></Td>
-                    <Td className="whitespace-nowrap">{formatMoney(product.price, currency)}</Td>
-                    <Td>
-                      <span className={cn("rounded-full px-2 py-0.5 font-semibold whitespace-nowrap", isLowStock ? "bg-red-50 text-red-500" : "bg-green-50 text-green-600")}>
-                        {totalStock} {isLowStock && '⚠️'}
-                      </span>
-                    </Td>
-                  </Tr>
-                )
-              })}
-              {products.length === 0 && <EmptyRow colSpan={6}>{dict.pharmacy.noMedications}</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+      <Card>
+        <h2 className="mb-4 text-xl font-semibold">{dict.pharmacy.medicationsList}</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>{dict.pharmacy.tableName}</Th>
+              <Th>{dict.pharmacy.tableGenericName}</Th>
+              <Th>{dict.pharmacy.tableFormDosage}</Th>
+              <Th>{dict.pharmacy.tableFamily}</Th>
+              <Th>{dict.pharmacy.tablePrice}</Th>
+              <Th>{dict.pharmacy.tableGlobalStock}</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {products.map(product => {
+              const totalStock = product.stocks ? product.stocks.reduce((acc: number, s: { quantity: number }) => acc + s.quantity, 0) : 0;
+              const isLowStock = totalStock <= product.minStock;
+
+              return (
+                <Tr key={product.id}>
+                  <Td className="font-semibold">{product.name}</Td>
+                  <Td className="text-muted">{product.genericName || '-'}</Td>
+                  <Td>{product.form || ''} {product.dosage || ''}</Td>
+                  <Td><Badge tone="neutral">{product.therapeuticFamily || dict.pharmacy.familyOther}</Badge></Td>
+                  <Td className="whitespace-nowrap">{formatMoney(product.price, currency)}</Td>
+                  <Td>
+                    <span className={cn("rounded-full px-2 py-0.5 font-semibold whitespace-nowrap", isLowStock ? "bg-red-50 text-red-500" : "bg-green-50 text-green-600")}>
+                      {totalStock} {isLowStock && '⚠️'}
+                    </span>
+                  </Td>
+                </Tr>
+              )
+            })}
+            {products.length === 0 && <EmptyRow colSpan={6}>{dict.pharmacy.noMedications}</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

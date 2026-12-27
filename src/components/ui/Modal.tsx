@@ -12,12 +12,15 @@ export function Modal({
   title,
   children,
   className,
+  keepMounted = false,
 }: {
   open: boolean
   onClose: () => void
   title: ReactNode
   children: ReactNode
   className?: string
+  /** Garde le contenu monté (caché) une fois fermé : un formulaire envoyé peut finir son action */
+  keepMounted?: boolean
 }) {
   const titleId = useId()
 
@@ -28,10 +31,10 @@ export function Modal({
     return () => document.removeEventListener("keydown", onKey)
   }, [open, onClose])
 
-  if (!open) return null
+  if (!open && !keepMounted) return null
 
   return (
-    <div className="fixed inset-0 z-[1000] flex animate-fade-in items-end justify-center bg-slate-950/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={onClose}>
+    <div hidden={!open} className={cn("fixed inset-0 z-[1000] flex animate-fade-in items-end justify-center bg-slate-950/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4", !open && "hidden")} onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"

@@ -3,7 +3,7 @@ import { getCompanyInfo } from "@/app/settings-actions"
 import { CompanySettingsForm, SaveCompanyButton } from "./CompanySettingsForm"
 import { CompanyLogoForm } from "./CompanyLogoForm"
 import { getCompanyLogoUrl } from "@/lib/company-logo"
-import { Button, ButtonLink, Card, Checkbox, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Button, ButtonLink, Card, Checkbox, CreateDialog, Field, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { CURRENCIES } from "@/lib/invoicing"
 
 export default async function SettingsPage() {
@@ -80,43 +80,43 @@ export default async function SettingsPage() {
 
         {/* Rôles */}
         <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">Rôles & Permissions (RBAC)</h2>
-
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_280px]">
-            <Table>
-              <THead>
-                <tr>
-                  <Th>Nom du Rôle</Th>
-                  <Th>Action</Th>
-                </tr>
-              </THead>
-              <TBody>
-                {roles.map(role => (
-                  <Tr key={role.id}>
-                    <Td>
-                      <span className="rounded-md bg-primary-light px-3 py-1 font-mono text-[0.9rem] font-semibold text-primary-dark">
-                        {role.name}
-                      </span>
-                    </Td>
-                    <Td>
-                      <ButtonLink href={`/settings/roles/${role.id}`} variant="outline" size="sm">
-                        Gérer les permissions →
-                      </ButtonLink>
-                    </Td>
-                  </Tr>
-                ))}
-                {roles.length === 0 && <EmptyRow colSpan={2}>Aucun rôle créé.</EmptyRow>}
-              </TBody>
-            </Table>
-
-            <div className="rounded-xl bg-canvas p-5">
-              <h3 className="mb-4 text-[0.95rem] font-bold">Nouveau rôle</h3>
-              <form action={createRole} className="flex flex-col gap-3">
-                <Input type="text" name="name" placeholder="Ex: COMPTABLE" required aria-label="Nom du rôle" />
-                <Button type="submit" className="w-full">Créer</Button>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[1.1rem] font-bold">Rôles & Permissions (RBAC)</h2>
+            <CreateDialog label="Nouveau rôle" variant="outline">
+              <form action={createRole}>
+                <Field label="Nom du rôle" htmlFor="role-name">
+                  <Input id="role-name" type="text" name="name" placeholder="Ex: COMPTABLE" required />
+                </Field>
+                <Button type="submit" className="w-full">Créer le rôle</Button>
               </form>
-            </div>
+            </CreateDialog>
           </div>
+
+          <Table>
+            <THead>
+              <tr>
+                <Th>Nom du Rôle</Th>
+                <Th>Action</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {roles.map(role => (
+                <Tr key={role.id}>
+                  <Td>
+                    <span className="rounded-md bg-primary-light px-3 py-1 font-mono text-[0.9rem] font-semibold text-primary-dark">
+                      {role.name}
+                    </span>
+                  </Td>
+                  <Td>
+                    <ButtonLink href={`/settings/roles/${role.id}`} variant="outline" size="sm">
+                      Gérer les permissions →
+                    </ButtonLink>
+                  </Td>
+                </Tr>
+              ))}
+              {roles.length === 0 && <EmptyRow colSpan={2}>Aucun rôle créé.</EmptyRow>}
+            </TBody>
+          </Table>
         </Card>
       </div>
     </div>

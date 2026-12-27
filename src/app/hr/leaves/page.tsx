@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
 import { getLeaveRequests, createLeaveRequest, updateLeaveRequestStatus, getEmployees } from "@/app/hr-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -13,13 +13,10 @@ export default async function LeaveRequestsPage() {
 
   return (
     <div>
-      <PageHeader title={dict.hr.leavesTitle} subtitle={dict.hr.leavesSubtitle} />
-
-      <SplitLayout
-        asideWidth="360px"
-        aside={
-          <Card>
-            <h2 className="mb-6 text-[1.1rem] font-bold">{dict.hr.newRequest}</h2>
+      <PageHeader
+        title={dict.hr.leavesTitle} subtitle={dict.hr.leavesSubtitle}
+        actions={
+          <CreateDialog label={dict.hr.newRequest}>
             {employees.length === 0 ? (
               <p className="text-[0.9rem] text-muted">{dict.hr.noEmployeesFound}</p>
             ) : (
@@ -50,53 +47,53 @@ export default async function LeaveRequestsPage() {
                 <Button type="submit" className="w-full">{dict.hr.btnSubmitRequest}</Button>
               </form>
             )}
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">{dict.hr.leavesRequests}</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>{dict.hr.tableEmployee}</Th>
-                <Th>{dict.hr.tableType}</Th>
-                <Th>{dict.hr.tableDates}</Th>
-                <Th>{dict.hr.tableStatus}</Th>
-                <Th>{dict.hr.tableDecision}</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {leaves.map(leave => (
-                <Tr key={leave.id}>
-                  <Td className="font-semibold">{leave.employee.firstName} {leave.employee.lastName}</Td>
-                  <Td className="text-[0.9rem]">{typeLabels[leave.type] || leave.type}</Td>
-                  <Td className="text-[0.85rem] whitespace-nowrap text-muted">
-                    {new Date(leave.startDate).toLocaleDateString('fr-FR')} → {new Date(leave.endDate).toLocaleDateString('fr-FR')}
-                  </Td>
-                  <Td>
-                    <Badge tone={leave.status === 'APPROVED' ? 'success' : leave.status === 'REJECTED' ? 'danger' : 'warning'}>
-                      {leave.status === 'PENDING' ? dict.hr.statusPending : leave.status === 'APPROVED' ? dict.hr.statusApproved : dict.hr.statusRejected}
-                    </Badge>
-                  </Td>
-                  <Td>
-                    {leave.status === 'PENDING' && (
-                      <div className="flex gap-2">
-                        <form action={async () => { "use server"; await updateLeaveRequestStatus(leave.id, 'APPROVED') }}>
-                          <Button type="submit" variant="success-soft" size="sm">{dict.hr.btnApprove}</Button>
-                        </form>
-                        <form action={async () => { "use server"; await updateLeaveRequestStatus(leave.id, 'REJECTED') }}>
-                          <Button type="submit" variant="danger-soft" size="sm">{dict.hr.btnReject}</Button>
-                        </form>
-                      </div>
-                    )}
-                  </Td>
-                </Tr>
-              ))}
-              {leaves.length === 0 && <EmptyRow colSpan={5}>{dict.hr.noLeaves}</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+      />
+
+      <Card>
+        <h2 className="mb-6 text-[1.1rem] font-bold">{dict.hr.leavesRequests}</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>{dict.hr.tableEmployee}</Th>
+              <Th>{dict.hr.tableType}</Th>
+              <Th>{dict.hr.tableDates}</Th>
+              <Th>{dict.hr.tableStatus}</Th>
+              <Th>{dict.hr.tableDecision}</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {leaves.map(leave => (
+              <Tr key={leave.id}>
+                <Td className="font-semibold">{leave.employee.firstName} {leave.employee.lastName}</Td>
+                <Td className="text-[0.9rem]">{typeLabels[leave.type] || leave.type}</Td>
+                <Td className="text-[0.85rem] whitespace-nowrap text-muted">
+                  {new Date(leave.startDate).toLocaleDateString('fr-FR')} → {new Date(leave.endDate).toLocaleDateString('fr-FR')}
+                </Td>
+                <Td>
+                  <Badge tone={leave.status === 'APPROVED' ? 'success' : leave.status === 'REJECTED' ? 'danger' : 'warning'}>
+                    {leave.status === 'PENDING' ? dict.hr.statusPending : leave.status === 'APPROVED' ? dict.hr.statusApproved : dict.hr.statusRejected}
+                  </Badge>
+                </Td>
+                <Td>
+                  {leave.status === 'PENDING' && (
+                    <div className="flex gap-2">
+                      <form action={async () => { "use server"; await updateLeaveRequestStatus(leave.id, 'APPROVED') }}>
+                        <Button type="submit" variant="success-soft" size="sm">{dict.hr.btnApprove}</Button>
+                      </form>
+                      <form action={async () => { "use server"; await updateLeaveRequestStatus(leave.id, 'REJECTED') }}>
+                        <Button type="submit" variant="danger-soft" size="sm">{dict.hr.btnReject}</Button>
+                      </form>
+                    </div>
+                  )}
+                </Td>
+              </Tr>
+            ))}
+            {leaves.length === 0 && <EmptyRow colSpan={5}>{dict.hr.noLeaves}</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { getLocations, createLocation, deleteLocation } from "@/app/inventory-actions"
-import { Badge, Button, Card, Input, Label, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
+import { Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
 
 export default async function LocationsPage() {
   const locations = await getLocations()
@@ -20,13 +20,10 @@ export default async function LocationsPage() {
 
   return (
     <div>
-      <PageHeader title="Lieux de Stockage" subtitle="Gérez vos entrepôts, boutiques et pharmacies" />
-
-      <SplitLayout
-        asideWidth="350px"
-        aside={
-          <Card>
-            <h2 className="mb-6 text-[1.1rem] font-bold">Ajouter un lieu</h2>
+      <PageHeader
+        title="Lieux de Stockage" subtitle="Gérez vos entrepôts, boutiques et pharmacies"
+        actions={
+          <CreateDialog label="Nouveau lieu" title="Ajouter un lieu">
             <form action={createLocation} className="flex flex-col gap-4">
               <div>
                 <Label htmlFor="loc-name">Nom du lieu</Label>
@@ -47,38 +44,38 @@ export default async function LocationsPage() {
               </div>
               <Button type="submit" className="mt-2 w-full">Enregistrer l&apos;emplacement</Button>
             </form>
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">Emplacements enregistrés</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>Nom du lieu</Th>
-                <Th>Type</Th>
-                <Th>Adresse</Th>
-                <Th className="text-right">Action</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {locations.map(loc => (
-                <Tr key={loc.id}>
-                  <Td className="font-semibold">{loc.name}</Td>
-                  <Td><Badge tone={typeColors[loc.type] || 'purple'}>{typeLabels[loc.type] || loc.type}</Badge></Td>
-                  <Td className="text-muted">{loc.address || '—'}</Td>
-                  <Td className="text-right">
-                    <form action={async () => { "use server"; await deleteLocation(loc.id) }}>
-                      <Button type="submit" variant="danger-ghost" size="sm">Supprimer</Button>
-                    </form>
-                  </Td>
-                </Tr>
-              ))}
-              {locations.length === 0 && <EmptyRow colSpan={4}>Aucun lieu de stockage configuré.</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+      />
+
+      <Card>
+        <h2 className="mb-6 text-[1.1rem] font-bold">Emplacements enregistrés</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>Nom du lieu</Th>
+              <Th>Type</Th>
+              <Th>Adresse</Th>
+              <Th className="text-right">Action</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {locations.map(loc => (
+              <Tr key={loc.id}>
+                <Td className="font-semibold">{loc.name}</Td>
+                <Td><Badge tone={typeColors[loc.type] || 'purple'}>{typeLabels[loc.type] || loc.type}</Badge></Td>
+                <Td className="text-muted">{loc.address || '—'}</Td>
+                <Td className="text-right">
+                  <form action={async () => { "use server"; await deleteLocation(loc.id) }}>
+                    <Button type="submit" variant="danger-ghost" size="sm">Supprimer</Button>
+                  </form>
+                </Td>
+              </Tr>
+            ))}
+            {locations.length === 0 && <EmptyRow colSpan={4}>Aucun lieu de stockage configuré.</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }
