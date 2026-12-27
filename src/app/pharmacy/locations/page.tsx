@@ -1,5 +1,5 @@
 import { getLocations, createLocation, deleteLocation } from "@/app/inventory-actions"
-import { Badge, Button, Card, Input, Label, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
+import { Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
 export default async function PharmacyLocationsPage() {
@@ -20,13 +20,10 @@ export default async function PharmacyLocationsPage() {
 
   return (
     <div>
-      <PageHeader title={dict.pharmacy.locationsTitle} subtitle={dict.pharmacy.locationsSubtitle} />
-
-      <SplitLayout
-        asideWidth="350px"
-        aside={
-          <Card>
-            <h2 className="mb-6 text-[1.1rem] font-bold">{dict.pharmacy.addLocation}</h2>
+      <PageHeader
+        title={dict.pharmacy.locationsTitle} subtitle={dict.pharmacy.locationsSubtitle}
+        actions={
+          <CreateDialog label={dict.pharmacy.addLocation}>
             <form action={createLocation} className="flex flex-col gap-4">
               <div>
                 <Label htmlFor="loc-name">{dict.pharmacy.formLocationName}</Label>
@@ -45,38 +42,38 @@ export default async function PharmacyLocationsPage() {
               </div>
               <Button type="submit" className="mt-2 w-full">{dict.pharmacy.btnSaveLocation}</Button>
             </form>
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">{dict.pharmacy.savedLocations}</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>{dict.pharmacy.tableLocationName}</Th>
-                <Th>{dict.pharmacy.tableType}</Th>
-                <Th>{dict.pharmacy.tableAddress}</Th>
-                <Th className="text-right">{dict.pharmacy.tableAction}</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {locations.map(loc => (
-                <Tr key={loc.id}>
-                  <Td className="font-semibold">{loc.name}</Td>
-                  <Td><Badge tone={typeColors[loc.type] || 'purple'}>{typeLabels[loc.type] || loc.type}</Badge></Td>
-                  <Td className="text-muted">{loc.address || '—'}</Td>
-                  <Td className="text-right">
-                    <form action={async () => { "use server"; await deleteLocation(loc.id) }}>
-                      <Button type="submit" variant="danger-ghost" size="sm">{dict.pharmacy.btnDelete}</Button>
-                    </form>
-                  </Td>
-                </Tr>
-              ))}
-              {locations.length === 0 && <EmptyRow colSpan={4}>{dict.pharmacy.noLocations}</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+      />
+
+      <Card>
+        <h2 className="mb-6 text-[1.1rem] font-bold">{dict.pharmacy.savedLocations}</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>{dict.pharmacy.tableLocationName}</Th>
+              <Th>{dict.pharmacy.tableType}</Th>
+              <Th>{dict.pharmacy.tableAddress}</Th>
+              <Th className="text-right">{dict.pharmacy.tableAction}</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {locations.map(loc => (
+              <Tr key={loc.id}>
+                <Td className="font-semibold">{loc.name}</Td>
+                <Td><Badge tone={typeColors[loc.type] || 'purple'}>{typeLabels[loc.type] || loc.type}</Badge></Td>
+                <Td className="text-muted">{loc.address || '—'}</Td>
+                <Td className="text-right">
+                  <form action={async () => { "use server"; await deleteLocation(loc.id) }}>
+                    <Button type="submit" variant="danger-ghost" size="sm">{dict.pharmacy.btnDelete}</Button>
+                  </form>
+                </Td>
+              </Tr>
+            ))}
+            {locations.length === 0 && <EmptyRow colSpan={4}>{dict.pharmacy.noLocations}</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

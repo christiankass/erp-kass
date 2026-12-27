@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
+import { Badge, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
 import { getAccounts, createAccount } from "@/app/finance-actions"
 
 const typeLabels: Record<string, string> = {
@@ -22,13 +22,10 @@ export default async function AccountsPage() {
 
   return (
     <div>
-      <PageHeader title="Plan Comptable" subtitle="Structure comptable de votre entreprise" />
-
-      <SplitLayout
-        asideWidth="320px"
-        aside={
-          <Card>
-            <h2 className="mb-6 text-[1.1rem] font-bold">Nouveau Compte</h2>
+      <PageHeader
+        title="Plan Comptable" subtitle="Structure comptable de votre entreprise"
+        actions={
+          <CreateDialog label="Nouveau compte">
             <form action={createAccount}>
               <Field label="Code comptable *" htmlFor="acc-code" hint="Ex: 411 = Clients, 401 = Fournisseurs">
                 <Input id="acc-code" type="text" name="code" placeholder="411" required />
@@ -47,32 +44,32 @@ export default async function AccountsPage() {
               </Field>
               <Button type="submit" className="w-full">Ajouter au plan</Button>
             </form>
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">Comptes ({accounts.length})</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>Code</Th>
-                <Th>Nom du Compte</Th>
-                <Th>Type</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {accounts.map(a => (
-                <Tr key={a.id}>
-                  <Td><span className="font-mono text-base font-bold text-primary-dark">{a.code}</span></Td>
-                  <Td className="font-medium">{a.name}</Td>
-                  <Td><Badge tone={typeTones[a.type] || 'warning'}>{typeLabels[a.type] || a.type}</Badge></Td>
-                </Tr>
-              ))}
-              {accounts.length === 0 && <EmptyRow colSpan={3}>Plan comptable vide. Commencez par créer vos comptes ci-contre.</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+      />
+
+      <Card>
+        <h2 className="mb-6 text-[1.1rem] font-bold">Comptes ({accounts.length})</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>Code</Th>
+              <Th>Nom du Compte</Th>
+              <Th>Type</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {accounts.map(a => (
+              <Tr key={a.id}>
+                <Td><span className="font-mono text-base font-bold text-primary-dark">{a.code}</span></Td>
+                <Td className="font-medium">{a.name}</Td>
+                <Td><Badge tone={typeTones[a.type] || 'warning'}>{typeLabels[a.type] || a.type}</Badge></Td>
+              </Tr>
+            ))}
+            {accounts.length === 0 && <EmptyRow colSpan={3}>Plan comptable vide. Commencez par créer vos comptes avec « Nouveau compte ».</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

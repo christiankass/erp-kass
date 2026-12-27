@@ -2,7 +2,7 @@ import React from 'react'
 import { getJournalEntries, createJournalEntry, getAccounts } from "@/app/finance-actions"
 import { getCompanyInfo } from "@/app/settings-actions"
 import { formatMoney } from "@/lib/invoicing"
-import { Alert, Button, Card, Field, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Alert, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 export default async function JournalPage() {
@@ -13,13 +13,10 @@ export default async function JournalPage() {
 
   return (
     <div>
-      <PageHeader title="Journal Comptable" subtitle="Enregistrement des écritures en partie double" />
-
-      <SplitLayout
-        asideWidth="380px"
-        aside={
-          <Card>
-            <h2 className="mb-6 text-[1.1rem] font-bold">Saisir une écriture</h2>
+      <PageHeader
+        title="Journal Comptable" subtitle="Enregistrement des écritures en partie double"
+        actions={
+          <CreateDialog label="Nouvelle écriture" title="Saisir une écriture">
             {accounts.length === 0 ? (
               <Alert tone="warning">⚠️ Créez d&apos;abord des comptes dans le Plan Comptable.</Alert>
             ) : (
@@ -52,50 +49,50 @@ export default async function JournalPage() {
                 <Button type="submit" className="w-full">Enregistrer l&apos;écriture</Button>
               </form>
             )}
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">Écritures du Journal</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>Date & Réf.</Th>
-                <Th>Compte</Th>
-                <Th className="text-right">Débit</Th>
-                <Th className="text-right">Crédit</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {entries.map(entry => (
-                <React.Fragment key={entry.id}>
-                  <tr>
-                    <Td colSpan={4} className="bg-slate-50 text-[0.85rem] font-bold text-primary-dark">
-                      {new Date(entry.date).toLocaleDateString('fr-FR')} — {entry.reference}
-                      <span className="ml-4 font-normal text-muted">{entry.description}</span>
+      />
+
+      <Card>
+        <h2 className="mb-6 text-[1.1rem] font-bold">Écritures du Journal</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>Date & Réf.</Th>
+              <Th>Compte</Th>
+              <Th className="text-right">Débit</Th>
+              <Th className="text-right">Crédit</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {entries.map(entry => (
+              <React.Fragment key={entry.id}>
+                <tr>
+                  <Td colSpan={4} className="bg-slate-50 text-[0.85rem] font-bold text-primary-dark">
+                    {new Date(entry.date).toLocaleDateString('fr-FR')} — {entry.reference}
+                    <span className="ml-4 font-normal text-muted">{entry.description}</span>
+                  </Td>
+                </tr>
+                {entry.lines.map(line => (
+                  <Tr key={line.id}>
+                    <Td></Td>
+                    <Td className={cn("text-[0.9rem]", line.credit > 0 && "pl-8")}>
+                      <span className="font-mono text-muted">[{line.account.code}]</span> {line.account.name}
                     </Td>
-                  </tr>
-                  {entry.lines.map(line => (
-                    <Tr key={line.id}>
-                      <Td></Td>
-                      <Td className={cn("text-[0.9rem]", line.credit > 0 && "pl-8")}>
-                        <span className="font-mono text-muted">[{line.account.code}]</span> {line.account.name}
-                      </Td>
-                      <Td className={cn("text-right whitespace-nowrap", line.debit > 0 && "font-semibold text-green-800")}>
-                        {line.debit > 0 ? money(line.debit) : '—'}
-                      </Td>
-                      <Td className={cn("text-right whitespace-nowrap", line.credit > 0 && "font-semibold text-red-800")}>
-                        {line.credit > 0 ? money(line.credit) : '—'}
-                      </Td>
-                    </Tr>
-                  ))}
-                </React.Fragment>
-              ))}
-              {entries.length === 0 && <EmptyRow colSpan={4}>Aucune écriture comptable.</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+                    <Td className={cn("text-right whitespace-nowrap", line.debit > 0 && "font-semibold text-green-800")}>
+                      {line.debit > 0 ? money(line.debit) : '—'}
+                    </Td>
+                    <Td className={cn("text-right whitespace-nowrap", line.credit > 0 && "font-semibold text-red-800")}>
+                      {line.credit > 0 ? money(line.credit) : '—'}
+                    </Td>
+                  </Tr>
+                ))}
+              </React.Fragment>
+            ))}
+            {entries.length === 0 && <EmptyRow colSpan={4}>Aucune écriture comptable.</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
-import { Button, cardClasses } from "@/components/ui"
+import { Button, cardClasses, useCreateDialog } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 type Result = { ok: true; id?: string; message?: string } | { ok: false; error: string }
@@ -23,6 +23,8 @@ export default function ActionForm({ action, success, redirectBase, children, su
   const router = useRouter()
   const ref = useRef<HTMLFormElement>(null)
   const [busy, setBusy] = useState(false)
+  // Dans une fenêtre « Nouveau… » : elle ne se ferme qu'après un enregistrement réussi
+  const dialog = useCreateDialog()
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -31,14 +33,15 @@ export default function ActionForm({ action, success, redirectBase, children, su
     setBusy(false)
     if (!result.ok) return toast.error(result.error)
     toast.success(result.message || success)
+    dialog?.close()
     if (redirectBase && result.id) router.push(`${redirectBase}/${result.id}`)
     else { ref.current?.reset(); router.refresh() }
   }
 
   return (
-    <form ref={ref} onSubmit={onSubmit} className={cn(!bare && cardClasses, className)}>
+    <form ref={ref} onSubmit={onSubmit} data-dialog-close={dialog ? "manual" : undefined} className={cn(!bare && cardClasses, className)}>
       {children}
-      <Button type="submit" disabled={busy} className="mt-4">
+      <Button type="submit" disabled={busy} className={cn("mt-4", dialog && "w-full")}>
         {busy ? "Enregistrement…" : submitLabel}
       </Button>
     </form>

@@ -1,4 +1,4 @@
-import { Avatar, Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, ButtonLink } from "@/components/ui"
+import { Avatar, Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, ButtonLink, CreateDialog } from "@/components/ui"
 import { getEmployees, createEmployee, deleteEmployee } from "@/app/hr-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import { formatMoney } from "@/lib/invoicing"
@@ -11,13 +11,10 @@ export default async function EmployeesPage() {
 
   return (
     <div>
-      <PageHeader title={dict.hr.employeesTitle} subtitle={dict.hr.employeesSubtitle} />
-
-      <SplitLayout
-        asideWidth="320px"
-        aside={
-          <Card>
-            <h2 className="mb-6 text-[1.1rem] font-bold">{dict.hr.newEmployee}</h2>
+      <PageHeader
+        title={dict.hr.employeesTitle} subtitle={dict.hr.employeesSubtitle}
+        actions={
+          <CreateDialog label={dict.hr.newEmployee}>
             <form action={createEmployee}>
               <FieldGrid className="gap-x-3">
                 <Field label={dict.hr.firstName} htmlFor="emp-first">
@@ -55,60 +52,60 @@ export default async function EmployeesPage() {
               </Field>
               <Button type="submit" className="w-full">{dict.hr.btnSaveEmployee}</Button>
             </form>
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">{dict.hr.headcount} ({employees.length})</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>{dict.hr.tableEmployee}</Th>
-                <Th>{dict.hr.tableEmail}</Th>
-                <Th>{dict.hr.tablePosition}</Th>
-                <Th>{dict.hr.tableDepartment}</Th>
-                <Th>{dict.hr.tableContract}</Th>
-                <Th>{dict.hr.tableBaseSalary}</Th>
-                <Th>{dict.hr.tableAction}</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {employees.map(e => (
-                <Tr key={e.id}>
-                  <Td className="font-semibold">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={`${e.firstName[0]}${e.lastName[0]}`} className="size-9 text-[0.85rem]" />
-                      {e.firstName} {e.lastName}
-                    </div>
-                  </Td>
-                  <Td className="text-muted">{e.email || '—'}</Td>
-                  <Td>{e.position || '—'}</Td>
-                  <Td><Badge tone="info">{e.department?.name || 'Général'}</Badge></Td>
-                  <Td>
-                    <Badge tone={e.contractType === 'CDI' ? 'success' : 'warning'}>{e.contractType || 'CDI'}</Badge>
-                  </Td>
-                  <Td className="font-medium whitespace-nowrap">
-                    {formatMoney(e.baseSalary || 0, currency, 0)}
-                  </Td>
-                  <Td>
-                    <div className="flex items-center gap-3">
-                      <ButtonLink href={`/hr/employees/${e.id}`} variant="link" size="sm">
-                        {dict.hr.btnEdit}
-                      </ButtonLink>
-                      <form action={async () => { "use server"; await deleteEmployee(e.id) }}>
-                        <Button type="submit" variant="danger-link" size="sm">
-                          {dict.hr.btnRemove}
-                        </Button>
-                      </form>
-                    </div>
-                  </Td>
-                </Tr>
-              ))}
-              {employees.length === 0 && <EmptyRow colSpan={7}>{dict.hr.noEmployees}</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+      />
+
+      <Card>
+        <h2 className="mb-6 text-[1.1rem] font-bold">{dict.hr.headcount} ({employees.length})</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>{dict.hr.tableEmployee}</Th>
+              <Th>{dict.hr.tableEmail}</Th>
+              <Th>{dict.hr.tablePosition}</Th>
+              <Th>{dict.hr.tableDepartment}</Th>
+              <Th>{dict.hr.tableContract}</Th>
+              <Th>{dict.hr.tableBaseSalary}</Th>
+              <Th>{dict.hr.tableAction}</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {employees.map(e => (
+              <Tr key={e.id}>
+                <Td className="font-semibold">
+                  <div className="flex items-center gap-3">
+                    <Avatar name={`${e.firstName[0]}${e.lastName[0]}`} className="size-9 text-[0.85rem]" />
+                    {e.firstName} {e.lastName}
+                  </div>
+                </Td>
+                <Td className="text-muted">{e.email || '—'}</Td>
+                <Td>{e.position || '—'}</Td>
+                <Td><Badge tone="info">{e.department?.name || 'Général'}</Badge></Td>
+                <Td>
+                  <Badge tone={e.contractType === 'CDI' ? 'success' : 'warning'}>{e.contractType || 'CDI'}</Badge>
+                </Td>
+                <Td className="font-medium whitespace-nowrap">
+                  {formatMoney(e.baseSalary || 0, currency, 0)}
+                </Td>
+                <Td>
+                  <div className="flex items-center gap-3">
+                    <ButtonLink href={`/hr/employees/${e.id}`} variant="link" size="sm">
+                      {dict.hr.btnEdit}
+                    </ButtonLink>
+                    <form action={async () => { "use server"; await deleteEmployee(e.id) }}>
+                      <Button type="submit" variant="danger-link" size="sm">
+                        {dict.hr.btnRemove}
+                      </Button>
+                    </form>
+                  </div>
+                </Td>
+              </Tr>
+            ))}
+            {employees.length === 0 && <EmptyRow colSpan={7}>{dict.hr.noEmployees}</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }

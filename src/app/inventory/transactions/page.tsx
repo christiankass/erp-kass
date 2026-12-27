@@ -1,6 +1,6 @@
 import { getInventoryTransactions, createInventoryTransaction } from "@/app/purchases-actions"
 import { getProducts } from "@/app/sales-actions"
-import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, SplitLayout, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
+import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 const typeMap: Record<string, { label: string; tone: BadgeTone }> = {
@@ -15,13 +15,10 @@ export default async function InventoryTransactionsPage() {
 
   return (
     <div>
-      <PageHeader title="Mouvements de Stock" subtitle="Historique des entrées, sorties et ajustements" />
-
-      <SplitLayout
-        asideWidth="320px"
-        aside={
-          <Card>
-            <h2 className="mb-6 text-[1.1rem] font-bold">Nouvel Ajustement</h2>
+      <PageHeader
+        title="Mouvements de Stock" subtitle="Historique des entrées, sorties et ajustements"
+        actions={
+          <CreateDialog label="Nouvel ajustement">
             {products.length === 0 ? (
               <Alert tone="warning">
                 Aucun produit dans votre catalogue. Ajoutez-en d&apos;abord dans <strong>Ventes → Produits</strong>.
@@ -56,41 +53,41 @@ export default async function InventoryTransactionsPage() {
                 <Button type="submit" className="mt-2 w-full">Enregistrer le mouvement</Button>
               </form>
             )}
-          </Card>
+          </CreateDialog>
         }
-      >
-        <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold">Historique ({transactions.length})</h2>
-          <Table>
-            <THead>
-              <tr>
-                <Th>Date</Th>
-                <Th>Produit</Th>
-                <Th>Type</Th>
-                <Th>Quantité</Th>
-                <Th>Motif</Th>
-              </tr>
-            </THead>
-            <TBody>
-              {transactions.map(t => {
-                const m = typeMap[t.type] || { label: t.type, tone: 'neutral' as const }
-                return (
-                  <Tr key={t.id}>
-                    <Td className="text-[0.85rem] whitespace-nowrap text-muted">{new Date(t.createdAt).toLocaleDateString('fr-FR')}</Td>
-                    <Td className="font-semibold">{t.product.name}</Td>
-                    <Td><Badge tone={m.tone} dot={false} className="rounded">{m.label}</Badge></Td>
-                    <Td className={cn("text-base font-bold", t.quantity > 0 ? "text-green-800" : "text-red-800")}>
-                      {t.quantity > 0 ? `+${t.quantity}` : t.quantity}
-                    </Td>
-                    <Td className="text-[0.85rem] text-muted">{t.description || '—'}</Td>
-                  </Tr>
-                )
-              })}
-              {transactions.length === 0 && <EmptyRow colSpan={5}>Aucun mouvement enregistré.</EmptyRow>}
-            </TBody>
-          </Table>
-        </Card>
-      </SplitLayout>
+      />
+
+      <Card>
+        <h2 className="mb-6 text-[1.1rem] font-bold">Historique ({transactions.length})</h2>
+        <Table>
+          <THead>
+            <tr>
+              <Th>Date</Th>
+              <Th>Produit</Th>
+              <Th>Type</Th>
+              <Th>Quantité</Th>
+              <Th>Motif</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {transactions.map(t => {
+              const m = typeMap[t.type] || { label: t.type, tone: 'neutral' as const }
+              return (
+                <Tr key={t.id}>
+                  <Td className="text-[0.85rem] whitespace-nowrap text-muted">{new Date(t.createdAt).toLocaleDateString('fr-FR')}</Td>
+                  <Td className="font-semibold">{t.product.name}</Td>
+                  <Td><Badge tone={m.tone} dot={false} className="rounded">{m.label}</Badge></Td>
+                  <Td className={cn("text-base font-bold", t.quantity > 0 ? "text-green-800" : "text-red-800")}>
+                    {t.quantity > 0 ? `+${t.quantity}` : t.quantity}
+                  </Td>
+                  <Td className="text-[0.85rem] text-muted">{t.description || '—'}</Td>
+                </Tr>
+              )
+            })}
+            {transactions.length === 0 && <EmptyRow colSpan={5}>Aucun mouvement enregistré.</EmptyRow>}
+          </TBody>
+        </Table>
+      </Card>
     </div>
   )
 }
