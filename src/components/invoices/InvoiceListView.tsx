@@ -1,13 +1,14 @@
 import { getInvoices } from "@/app/finance-actions"
 import { getCompanyInfo } from "@/app/settings-actions"
 import Link from "next/link"
-import { Badge, ButtonLink, Card, FilterTabs, Metric, MetricGrid, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
+import { Badge, ButtonLink, Card, FilterTabs, Metric, MetricGrid, PageHeader, SearchInput, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone } from "@/components/ui"
 import { cn } from "@/lib/cn"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import { formatMoney, isOverdue, round2 } from "@/lib/invoicing"
+import { matchesSearch } from "@/lib/search"
 
 // Liste des factures, partagée par Finance (/finance/invoices) et Facturation (/billing/invoices)
-export default async function InvoiceListView({ basePath, status }: { basePath: string; status?: string }) {
+export default async function InvoiceListView({ basePath, status, q = "" }: { basePath: string; status?: string; q?: string }) {
   const [allInvoices, company, { dict }] = await Promise.all([getInvoices(), getCompanyInfo(), getDictionary()])
   const currency = company?.currency || 'CDF'
 
@@ -29,9 +30,16 @@ export default async function InvoiceListView({ basePath, status }: { basePath: 
     { key: 'CANCELLED', label: dict.finance.statusCancelled },
   ]
 
-  const invoices = allInvoices.filter(inv =>
+  const posLabel = 'Vente Comptoir (POS)'
+  const byStatus = allInvoices.filter(inv =>
     !status ? true : status === 'OVERDUE' ? isOverdue(inv) : inv.status === status
   )
+  // Recherche : numéro de facture, client (nom, téléphone, e-mail) ou montant
+  const invoices = byStatus.filter(inv => matchesSearch(q, [
+    inv.reference, inv.customer?.name, inv.customer?.phone, inv.customer?.email,
+    inv.source === 'POS' ? posLabel : null, String(inv.total),
+  ]))
+  const query = q.trim() ? `q=${encodeURIComponent(q.trim())}` : ''
 
   const open = allInvoices.filter(inv => inv.status === 'SENT' || inv.status === 'PARTIALLY_PAID')
   const toCollect = round2(open.reduce((sum, inv) => sum + inv.total - inv.amountPaid, 0))
@@ -55,13 +63,18 @@ export default async function InvoiceListView({ basePath, status }: { basePath: 
       <Card>
         <FilterTabs
           items={filters.map(f => ({
-            href: f.key ? `${basePath}?status=${f.key}` : basePath,
+            href: f.key ? `${basePath}?status=${f.key}${query && `&${query}`}` : `${basePath}${query && `?${query}`}`,
             label: f.label,
             active: (status || '') === f.key,
           }))}
         />
 
-        <h2 className="mb-4 text-xl font-bold">{dict.finance.history} ({invoices.length})</h2>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-xl font-bold">
+            {dict.finance.history} ({query ? `${invoices.length} / ${byStatus.length}` : invoices.length})
+          </h2>
+          <SearchInput defaultValue={q} placeholder={dict.finance.searchPlaceholder} className="sm:max-w-sm" />
+        </div>
         <Table>
           <THead>
             <tr>
@@ -86,7 +99,7 @@ export default async function InvoiceListView({ basePath, status }: { basePath: 
                       {invoice.status === 'DRAFT' ? dict.finance.statusDraft : invoice.reference}
                     </Link>
                   </Td>
-                  <Td>{invoice.customer?.name || (invoice.source === 'POS' ? 'Vente Comptoir (POS)' : 'Client inconnu')}</Td>
+                  <Td>{invoice.customer?.name || (invoice.source === 'POS' ? posLabel : 'Client inconnu')}</Td>
                   <Td className="text-[0.85rem] whitespace-nowrap text-muted">{(invoice.issuedAt || invoice.createdAt).toLocaleDateString('fr-FR')}</Td>
                   <Td className={cn("text-[0.85rem] whitespace-nowrap", late ? "font-bold text-red-700" : "text-muted")}>
                     {invoice.dueDate ? invoice.dueDate.toLocaleDateString('fr-FR') : '—'}
@@ -110,7 +123,11 @@ export default async function InvoiceListView({ basePath, status }: { basePath: 
                 </Tr>
               )
             })}
-            {invoices.length === 0 && <EmptyRow colSpan={7}>{dict.finance.noInvoices}</EmptyRow>}
+            {invoices.length === 0 && (
+              <EmptyRow colSpan={7}>
+                {query && byStatus.length > 0 ? dict.finance.noSearchResults.replace('{q}', q.trim()) : dict.finance.noInvoices}
+              </EmptyRow>
+            )}
           </TBody>
         </Table>
       </Card>

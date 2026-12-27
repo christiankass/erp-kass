@@ -176,7 +176,9 @@ export const en = {
     draftsCount: "Drafts",
     btnMarkPaid: "✓ Mark as Paid",
     btnCancel: "✗ Cancel",
-    noInvoices: "No invoices. Create one or generate it from an accepted quote."
+    noInvoices: "No invoices. Create one or generate it from an accepted quote.",
+    searchPlaceholder: "Search by number, customer or amount…",
+    noSearchResults: "No invoice matches “{q}”."
   },
   crm: {
     customersTitle: "Customers",
@@ -189,7 +191,9 @@ export const en = {
     tableCredit: "Credit Limit",
     tableAction: "Action",
     btnView: "View details",
-    noCustomers: "No customers registered."
+    noCustomers: "No customers registered.",
+    searchPlaceholder: "Search by name, phone or email…",
+    noSearchResults: "No customer matches “{q}”."
   },
   hr: {
     employeesTitle: "Employees",
@@ -372,7 +376,9 @@ export const en = {
     tablePhone: "Phone",
     tableCreditLimit: "Credit Limit",
     btnViewProfile: "View Profile",
-    noCustomers: "No customer registered."
+    noCustomers: "No customer registered.",
+    searchPlaceholder: "Search by name, phone or email…",
+    noSearchResults: "No customer matches “{q}”."
   },
   pharmacy: {
     dashboardTitle: "Pharmacy Dashboard",

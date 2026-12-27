@@ -1,12 +1,17 @@
 import { getCustomers } from "@/app/sales-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
-import { ButtonLink, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { ButtonLink, Card, PageHeader, SearchInput, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { formatMoney } from "@/lib/invoicing"
 import { getCompanyCurrency } from "@/lib/company-currency"
+import { matchesSearch } from "@/lib/search"
 
-export default async function CustomersPage() {
+export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q = "" } = await searchParams
   const currency = await getCompanyCurrency()
-  const customers = await getCustomers()
+  const allCustomers = await getCustomers()
+  const customers = allCustomers
+    .filter(c => matchesSearch(q, [c.name, c.phone, c.email]))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"))
   const { dict } = await getDictionary()
 
   return (
@@ -14,7 +19,12 @@ export default async function CustomersPage() {
       <PageHeader title={dict.retail.customersTitle} subtitle={dict.retail.customersSubtitle} />
 
       <Card>
-        <h2 className="mb-4 text-xl font-bold">{dict.retail.customersList}</h2>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-xl font-bold">
+            {dict.retail.customersList} ({q ? `${customers.length} / ${allCustomers.length}` : allCustomers.length})
+          </h2>
+          <SearchInput defaultValue={q} placeholder={dict.retail.searchPlaceholder} className="sm:max-w-sm" />
+        </div>
         <Table>
           <THead>
             <tr>
@@ -39,7 +49,11 @@ export default async function CustomersPage() {
                 </Td>
               </Tr>
             ))}
-            {customers.length === 0 && <EmptyRow colSpan={6}>{dict.retail.noCustomers}</EmptyRow>}
+            {customers.length === 0 && (
+              <EmptyRow colSpan={6}>
+                {q && allCustomers.length > 0 ? dict.retail.noSearchResults.replace("{q}", q) : dict.retail.noCustomers}
+              </EmptyRow>
+            )}
           </TBody>
         </Table>
       </Card>

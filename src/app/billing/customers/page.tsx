@@ -1,12 +1,15 @@
 import { createBillingCustomer, getBillingCustomers, getBillingSettings } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
 import { formatMoney, round2 } from "@/lib/invoicing"
-import { ButtonLink, Card, CreateDialog, Field, Input, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { ButtonLink, Card, CreateDialog, Field, Input, PageHeader, SearchInput, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { matchesSearch } from "@/lib/search"
 import { cn } from "@/lib/cn"
 
-export default async function BillingCustomersPage() {
-  const [customers, settings] = await Promise.all([getBillingCustomers(), getBillingSettings()])
+export default async function BillingCustomersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q = "" } = await searchParams
+  const [allCustomers, settings] = await Promise.all([getBillingCustomers(), getBillingSettings()])
   const currency = settings?.currency || "CDF"
+  const customers = allCustomers.filter(c => matchesSearch(q, [c.name, c.phone, c.email]))
 
   return (
     <div>
@@ -30,7 +33,12 @@ export default async function BillingCustomersPage() {
       />
 
       <Card>
-        <h2 className="mb-4 text-[1.1rem] font-bold">Clients ({customers.length})</h2>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-[1.1rem] font-bold">
+            Clients ({q ? `${customers.length} sur ${allCustomers.length}` : allCustomers.length})
+          </h2>
+          <SearchInput defaultValue={q} placeholder="Rechercher par nom, téléphone ou e-mail…" className="sm:max-w-sm" />
+        </div>
         <Table>
           <THead>
             <tr><Th>Client</Th><Th>Téléphone</Th><Th>E-mail</Th><Th>Abonnements actifs</Th><Th>Reste à payer</Th><Th></Th></tr>
@@ -51,7 +59,9 @@ export default async function BillingCustomersPage() {
                 </Tr>
               )
             })}
-            {customers.length === 0 && <EmptyRow colSpan={6}>Aucun client.</EmptyRow>}
+            {customers.length === 0 && (
+              <EmptyRow colSpan={6}>{q && allCustomers.length > 0 ? `Aucun client ne correspond à « ${q} ».` : "Aucun client."}</EmptyRow>
+            )}
           </TBody>
         </Table>
       </Card>
