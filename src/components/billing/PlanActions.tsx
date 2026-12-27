@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { ArchiveRestore, Pencil, Trash2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { deletePlan, setPlanActive, updatePlan } from "@/app/billing-actions"
-import { Alert, Button, Checkbox, ConfirmDialog, Field, Input, Modal, Select } from "@/components/ui"
+import { Alert, Button, Checkbox, ConfirmDialog, Field, FieldGrid, Input, Modal, Select } from "@/components/ui"
 import { BILLING_INTERVALS } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
 
@@ -97,7 +97,7 @@ export default function PlanActions({ plan, subscriptionCount, ongoingCount, cur
           <Field label="Description" htmlFor={`plan-description-${plan.id}`}>
             <Input id={`plan-description-${plan.id}`} name="description" defaultValue={plan.description ?? ""} />
           </Field>
-          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <FieldGrid from="sm">
             <Field label={`Prix HT par période (${currency}) *`} htmlFor={`plan-price-${plan.id}`} hint={`Actuel : ${formatMoney(plan.price, currency)}`}>
               <Input id={`plan-price-${plan.id}`} name="price" type="number" min="0" step="0.01" required defaultValue={plan.price} />
             </Field>
@@ -111,7 +111,7 @@ export default function PlanActions({ plan, subscriptionCount, ongoingCount, cur
                 <Input id={`plan-tax-${plan.id}`} type="number" value={0} disabled readOnly />
               </Field>
             )}
-          </div>
+          </FieldGrid>
           <Field
             label="Périodicité *"
             htmlFor={`plan-interval-${plan.id}`}

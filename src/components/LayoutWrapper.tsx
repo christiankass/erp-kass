@@ -55,7 +55,7 @@ export default function LayoutWrapper({
           className={cn(
             // Ordinateur : barre latérale fixe. Téléphone et tablette : tiroir qui glisse depuis la gauche.
             "fixed inset-y-0 left-0 z-[1100] w-[min(var(--spacing-sidebar),85vw)] -translate-x-full transition-transform duration-250 ease-out",
-            "lg:static lg:z-10 lg:w-sidebar lg:translate-x-0 lg:transition-none print:hidden",
+            "lg:relative lg:z-10 lg:w-sidebar lg:translate-x-0 lg:transition-none print:hidden",
             menuOpen && "translate-x-0 shadow-popover",
           )}
         >

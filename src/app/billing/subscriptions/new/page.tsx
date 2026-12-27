@@ -4,7 +4,7 @@ import { createSubscription } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
 import { BILLING_INTERVALS, today } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
-import { ButtonLink, Card, Checkbox, Field, Input, PageHeader, Select, Textarea } from "@/components/ui"
+import { ButtonLink, Card, Checkbox, Field, FieldGrid, Input, PageHeader, Select, Textarea } from "@/components/ui"
 
 export default async function NewSubscriptionPage({ searchParams }: { searchParams: Promise<{ customerId?: string }> }) {
   const { customerId } = await searchParams
@@ -35,7 +35,7 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
         </Card>
       ) : (
         <ActionForm action={createSubscription} success="Abonnement créé" submitLabel="Créer l'abonnement" redirectBase="/billing/subscriptions" className="max-w-[760px]">
-          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <FieldGrid from="sm">
             <Field label="Client *" htmlFor="sub-customer">
               <Select id="sub-customer" name="customerId" required defaultValue={customers.some(c => c.id === customerId) ? customerId : ""}>
                 <option value="" disabled>-- Sélectionner un client --</option>
@@ -65,7 +65,7 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
             <Field label="Délai de paiement (jours)" htmlFor="sub-term">
               <Input id="sub-term" name="paymentTermDays" type="number" min="0" max="365" defaultValue={15} />
             </Field>
-          </div>
+          </FieldGrid>
           <Checkbox
             name="autoIssue"
             defaultChecked

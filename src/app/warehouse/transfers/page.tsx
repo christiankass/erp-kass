@@ -1,4 +1,4 @@
-import { Button, Card, Field, Input, PageHeader, Select } from "@/components/ui"
+import { Button, Card, Field, fieldRowClasses, Input, PageHeader, Select } from "@/components/ui"
 import { getProductsForWarehouse, transferStock } from "@/app/warehouse-actions"
 import { getLocations } from "@/app/inventory-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -21,7 +21,7 @@ export default async function TransfersPage() {
         <form action={transferStock} className="flex flex-col gap-6">
           <div className={step}>
             <h3 className={stepTitle}>{dict.warehouse.step1}</h3>
-            <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
+            <div className={`grid gap-x-4 md:grid-cols-[2fr_1fr] ${fieldRowClasses}`}>
               <Field label={dict.warehouse.formProductRequired} htmlFor="tr-product">
                 <Select id="tr-product" name="productId" required>
                   <option value="">{dict.warehouse.selectProduct}</option>
@@ -38,7 +38,7 @@ export default async function TransfersPage() {
 
           <div className={step}>
             <h3 className={stepTitle}>{dict.warehouse.step2}</h3>
-            <div className="grid items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
+            <div className={`grid items-start gap-x-4 md:grid-cols-[1fr_auto_1fr] ${fieldRowClasses}`}>
               <Field label={dict.warehouse.formFromLocation} htmlFor="tr-from" hint={dict.warehouse.leaveEmptyForNewStock}>
                 <Select id="tr-from" name="fromLocationId">
                   <option value="">{dict.warehouse.initialEntry}</option>
@@ -61,7 +61,7 @@ export default async function TransfersPage() {
 
           <div className={step}>
             <h3 className={stepTitle}>{dict.warehouse.step3Lots}</h3>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className={`grid gap-x-4 md:grid-cols-2 ${fieldRowClasses}`}>
               <Field label={dict.warehouse.formBatchNumber} htmlFor="tr-batch">
                 <Input id="tr-batch" type="text" name="batchNumber" placeholder={dict.warehouse.phBatchNumber} />
               </Field>

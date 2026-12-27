@@ -3,7 +3,7 @@ import ActionForm from "@/components/billing/ActionForm"
 import PlanActions from "@/components/billing/PlanActions"
 import { BILLING_INTERVALS } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
-import { Badge, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Badge, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 export default async function PlansPage() {
@@ -24,7 +24,7 @@ export default async function PlansPage() {
           <Field label="Description" htmlFor="plan-description">
             <Input id="plan-description" name="description" />
           </Field>
-          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <FieldGrid from="sm">
             <Field label={`Prix HT par période (${currency}) *`} htmlFor="plan-price">
               <Input id="plan-price" name="price" type="number" min="0" step="0.01" required />
             </Field>
@@ -38,7 +38,7 @@ export default async function PlansPage() {
                 <Input id="plan-tax" name="taxRate" type="number" min="0" max="100" step="0.01" defaultValue={settings?.defaultTaxRate ?? 16} />
               </Field>
             )}
-          </div>
+          </FieldGrid>
           <Field label="Périodicité *" htmlFor="plan-interval">
             <Select id="plan-interval" name="interval" defaultValue="MONTHLY">
               {Object.entries(BILLING_INTERVALS).map(([key, v]) => <option key={key} value={key}>{v.label}</option>)}

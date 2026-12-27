@@ -50,7 +50,8 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="flex h-full w-full flex-col border-r border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+    <aside className="flex h-full w-full flex-col bg-surface">
+      {/* Pas de trait vertical dans la bande du haut : logo et barre du haut forment un seul en-tête ; le trait sépare seulement le menu du contenu. */}
       <Link href="/" aria-label={dict.sidebar.home} className="flex h-topbar shrink-0 items-center gap-3 border-b border-line px-5 no-underline">
         <Image src="/logo-mark.png" alt="" width={256} height={149} className="h-7 w-auto shrink-0" priority />
         <span className="min-w-0">
@@ -58,7 +59,7 @@ export default function Sidebar({
           {companyName && <span className="block truncate text-xs leading-tight text-muted">{companyName}</span>}
         </span>
       </Link>
-      <nav aria-label="Menu principal" className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-3 py-4">
+      <nav aria-label="Menu principal" className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain border-r border-line px-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {sections.map(section => {
           if (section.bare) {
             return <div key={section.title} className="space-y-0.5 pb-2">{section.links.map(renderLink)}</div>
