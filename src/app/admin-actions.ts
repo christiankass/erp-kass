@@ -214,6 +214,15 @@ export async function toggleCompanyModule(id: string, moduleId: string, active: 
 }
 
 
+// Modèle de facture proforma « Bandeau et cachet » : réservé aux entreprises choisies par le Super-Admin
+// (kassBusiness). Les entreprises ne voient ni ne choisissent ce modèle dans leurs Paramètres.
+export async function setCompanyProformaTemplate(id: string, banner: boolean) {
+  await checkSuperAdmin()
+  await prisma.company.update({ where: { id }, data: { proformaTemplate: banner ? 'BANNER' : 'CLASSIC' } })
+  revalidatePath(`/companies/${id}`)
+  revalidatePath('/settings')
+}
+
 export async function createCompanyAsAdmin(formData: FormData) {
   await checkSuperAdmin()
   

@@ -150,7 +150,6 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
   const taxEnabled = formData.get('taxEnabled') === 'on'
   // Champs facultatifs : vide = effacé
   const text = (key: string) => ((formData.get(key) as string | null) ?? '').trim() || null
-  const proformaTemplate = formData.get('proformaTemplate') === 'BANNER' ? 'BANNER' : 'CLASSIC'
 
   if (!name) return { error: "Le nom de l'entreprise est obligatoire." }
 
@@ -168,7 +167,6 @@ export async function updateCompanyInfo(formData: FormData): Promise<{ success: 
         phone: text('phone'), email: text('email'), website: text('website'),
         rccm: text('rccm'), idNat: text('idNat'), nif: text('nif'),
         bankAccountName: text('bankAccountName'),
-        proformaTemplate,
       }
     })
   } catch (error) {
@@ -239,6 +237,8 @@ export async function removeCompanyLogo(): Promise<{ success: true } | { error: 
 export async function uploadCompanyStamp(formData: FormData): Promise<{ success: true } | { error: string }> {
   const companyId = await getAdminCompanyId()
   if (!companyId) return { error: "Seul un administrateur peut changer le cachet de l'entreprise." }
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { proformaTemplate: true } })
+  if (company?.proformaTemplate !== 'BANNER') return { error: "Le cachet n'est pas disponible pour votre entreprise." }
 
   const file = formData.get('stamp')
   if (!(file instanceof File) || file.size === 0) return { error: "Choisissez une image." }
