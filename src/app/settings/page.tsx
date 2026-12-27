@@ -22,11 +22,11 @@ export default async function SettingsPage() {
           <CompanyLogoForm logoUrl={logoUrl} companyName={company?.name || "Votre entreprise"} />
         </Card>
 
-        {/* Cachet apposé sur les factures proforma (présentation « Bandeau et cachet ») */}
-        <Card>
+        {/* Cachet apposé sur les factures proforma : seulement pour les entreprises au modèle « Bandeau et cachet » (activé par le Super-Admin) */}
+        {company?.proformaTemplate === 'BANNER' && <Card>
           <h2 className="mb-6 text-[1.1rem] font-bold">Cachet de l&apos;entreprise</h2>
           <CompanyLogoForm kind="stamp" logoUrl={stampUrl} companyName={company?.name || "Votre entreprise"} />
-        </Card>
+        </Card>}
 
         {/* Profil entreprise & Facturation */}
         <Card>
@@ -106,17 +106,6 @@ export default async function SettingsPage() {
               <p className="mt-1.5 pl-6 text-[0.85rem] text-muted">
                 Décochée, les nouvelles factures (y compris celles des devis et des abonnements) sont établies sans TVA.
                 Les factures déjà enregistrées gardent leur TVA.
-              </p>
-            </div>
-
-            <div className="md:col-span-2">
-              <Label htmlFor="proformaTemplate">Présentation de la facture proforma</Label>
-              <Select id="proformaTemplate" name="proformaTemplate" defaultValue={company?.proformaTemplate || 'CLASSIC'}>
-                <option value="CLASSIC">Classique</option>
-                <option value="BANNER">Bandeau et cachet (coordonnées en tête, tableau noir, cachet, pied de page noir)</option>
-              </Select>
-              <p className="mt-1.5 text-[0.85rem] text-muted">
-                S&apos;applique aux factures encore en brouillon, imprimées comme proforma. Les factures validées gardent la présentation classique.
               </p>
             </div>
 

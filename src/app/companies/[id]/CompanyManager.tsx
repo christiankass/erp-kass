@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { updateCompanyLicense, toggleCompanyModule } from "@/app/admin-actions"
+import { updateCompanyLicense, toggleCompanyModule, setCompanyProformaTemplate } from "@/app/admin-actions"
 import { deleteCompany } from "@/app/actions"
 import toast from "react-hot-toast"
 import { Button, Card, ConfirmDialog, Input, Label, Select } from "@/components/ui"
@@ -118,6 +118,38 @@ export default function CompanyManager({ company }: { company: CompanyDetails })
               </div>
             )
           })}
+        </div>
+      </Card>
+
+      {/* Modèle de proforma réservé (kassBusiness) */}
+      <Card className="lg:col-span-2">
+        <h2 className="mb-2 text-[1.2rem] font-bold">Modèle de facture proforma</h2>
+        <p className="mb-4 text-[0.9rem] text-muted">
+          Le modèle « Bandeau et cachet » (coordonnées en tête, tableau noir, cachet, pied de page noir) est réservé à kassBusiness.
+          L&apos;entreprise ne peut pas le choisir elle-même ; une fois activé, elle peut envoyer son cachet dans ses Paramètres.
+        </p>
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4",
+            company.proformaTemplate === 'BANNER' ? "border-green-200 bg-green-50" : "border-line bg-slate-50",
+          )}
+        >
+          <span className={cn("font-semibold", company.proformaTemplate === 'BANNER' ? "text-green-800" : "text-ink")}>
+            {company.proformaTemplate === 'BANNER' ? 'Bandeau et cachet (activé)' : 'Classique'}
+          </span>
+          <form action={async () => {
+            try {
+              await setCompanyProformaTemplate(company.id, company.proformaTemplate !== 'BANNER')
+              toast.success("Modèle de proforma mis à jour.")
+              window.location.reload()
+            } catch (e) {
+              toast.error((e as Error).message || "Une erreur est survenue")
+            }
+          }}>
+            <Button type="submit" size="sm" variant={company.proformaTemplate === 'BANNER' ? "danger" : "primary"}>
+              {company.proformaTemplate === 'BANNER' ? 'Revenir au modèle classique' : 'Activer Bandeau et cachet'}
+            </Button>
+          </form>
         </div>
       </Card>
 

@@ -30,7 +30,7 @@ const KINDS = {
     saved: "Cachet enregistré.", replaced: "Cachet remplacé.",
     removed: "Cachet retiré de vos factures proforma.",
     empty: "Aucun cachet",
-    help: "Le cachet est apposé en bas de vos factures proforma quand la présentation « Bandeau et cachet » est choisie ci-dessous. Scannez-le ou photographiez-le sur un fond blanc, puis recadrez-le au plus près. PNG, JPEG ou WebP, 2 Mo au plus ; un PNG à fond transparent rend le mieux.",
+    help: "Le cachet est apposé en bas de vos factures proforma. Scannez-le ou photographiez-le sur un fond blanc, puis recadrez-le au plus près. PNG, JPEG ou WebP, 2 Mo au plus ; un PNG à fond transparent rend le mieux.",
     removeTitle: "Retirer le cachet ?",
     removeText: "Vos factures proforma n'afficheront plus de cachet. Vous pourrez en envoyer un autre à tout moment.",
   },
