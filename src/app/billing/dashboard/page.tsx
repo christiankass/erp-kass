@@ -6,6 +6,7 @@ import { StatCard, StatGrid, PanelGrid, DashboardHeader, ListCard, ListRow } fro
 import { ButtonLink } from "@/components/ui"
 import ActionButton from "@/components/billing/ActionButton"
 import { runBillingNow } from "@/app/billing-actions"
+import { closeEndedSubscriptions } from "@/lib/billing-run"
 import { formatMoney, isOverdue, round2 } from "@/lib/invoicing"
 import { addDays, formatDay, monthlyValue, today } from "@/lib/billing"
 
@@ -17,6 +18,7 @@ export default async function BillingDashboard() {
 
   const now = today()
   const in30 = addDays(now, 30)
+  await closeEndedSubscriptions(companyId)
   const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
 
   const [company, active, dueCount, upcoming, openInvoices, paidMonth, pausedCount] = await Promise.all([

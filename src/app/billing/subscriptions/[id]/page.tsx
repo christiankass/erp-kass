@@ -26,7 +26,11 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
     ["Montant par période", <>{money(totals.total)} TTC <span className="text-[0.8rem] text-muted">({sub.quantity} × {money(sub.unitPrice)} HT, TVA {sub.taxRate} %)</span></>],
     ["Début", formatDay(sub.startDate)],
     ["Date de fin", sub.endDate ? formatDay(sub.endDate) : "Sans date de fin"],
-    ["Prochaine facture", next ? <>{formatDay(next.start)} <span className="text-[0.8rem] text-muted">(période du {formatDay(next.start)} au {formatDay(next.end)})</span></> : "—"],
+    ["Prochaine facture", next
+      ? <>{formatDay(next.start)} <span className="text-[0.8rem] text-muted">(période du {formatDay(next.start)} au {formatDay(next.end)})</span></>
+      : sub.status === "ACTIVE" && sub.endDate
+        ? <>Aucune <span className="text-[0.8rem] text-muted">(dernière période déjà facturée, fin le {formatDay(sub.endDate)})</span></>
+        : "—"],
     ["Délai de paiement", `${sub.paymentTermDays} jours`],
     ["Validation des factures", sub.autoIssue ? "Automatique" : "Manuelle (brouillons)"],
     ["Reste à payer", money(due)],
@@ -42,10 +46,10 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         actions={<>
           {sub.status === "ACTIVE" && (
             <>
-              <ActionButton action={billSubscriptionNow.bind(null, sub.id)} success="Facture générée" variant="primary"
-                confirmText={next ? `Facturer maintenant la période du ${formatDay(next.start)} au ${formatDay(next.end)} ?` : undefined}>
+              {next && <ActionButton action={billSubscriptionNow.bind(null, sub.id)} success="Facture générée" variant="primary"
+                confirmText={`Facturer maintenant la période du ${formatDay(next.start)} au ${formatDay(next.end)} ?`}>
                 Facturer la prochaine période
-              </ActionButton>
+              </ActionButton>}
               <ActionButton action={pauseSubscription.bind(null, sub.id)} success="Abonnement suspendu"
                 confirmText="Suspendre l'abonnement ? Aucune facture ne sera générée pendant la suspension.">
                 Suspendre
