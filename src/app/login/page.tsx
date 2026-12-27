@@ -60,10 +60,10 @@ export default function LoginPage() {
       subtitle={dict.auth.loginSubtitle}
       footer={<p>{dict.auth.noAccount} <Link href="/register" className="font-semibold text-primary no-underline">{dict.auth.registerLink}</Link></p>}
     >
-      {error && <Alert tone="danger" className="mb-6 text-center">{error}</Alert>}
+      {error && <Alert tone="danger" className="mb-4 text-center">{error}</Alert>}
 
       {needsCode ? (
-        <form key="code" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form key="code" onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
             <Label htmlFor="code" className="flex items-center gap-2">
               <ShieldCheck size={16} /> Code de vérification
@@ -91,7 +91,7 @@ export default function LoginPage() {
           </Button>
         </form>
       ) : (
-        <form key="password" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form key="password" onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
             <Label htmlFor="email" className="flex items-center gap-2">
               <Mail size={16} /> {dict.auth.emailLabel}
@@ -105,7 +105,7 @@ export default function LoginPage() {
             <Input id="password" type="password" name="password" required autoComplete="current-password" placeholder={dict.auth.passwordPlaceholder} />
           </div>
 
-          <Button type="submit" disabled={loading} size="lg" className="mt-2 w-full">
+          <Button type="submit" disabled={loading} size="lg" className="mt-1 w-full">
             {loading ? dict.auth.signingIn : <>{dict.auth.loginBtn} <ArrowRight size={18} /></>}
           </Button>
         </form>
