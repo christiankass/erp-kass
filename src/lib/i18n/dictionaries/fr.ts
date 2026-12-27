@@ -176,7 +176,9 @@ export const fr = {
     draftsCount: "Brouillons",
     btnMarkPaid: "✓ Marquer Payée",
     btnCancel: "✗ Annuler",
-    noInvoices: "Aucune facture. Créez-en une ou générez-la depuis un devis accepté."
+    noInvoices: "Aucune facture. Créez-en une ou générez-la depuis un devis accepté.",
+    searchPlaceholder: "Rechercher par numéro, client ou montant…",
+    noSearchResults: "Aucune facture ne correspond à « {q} »."
   },
   crm: {
     customersTitle: "Clients",
@@ -189,7 +191,9 @@ export const fr = {
     tableCredit: "Plafond de crédit",
     tableAction: "Action",
     btnView: "Voir fiche",
-    noCustomers: "Aucun client enregistré."
+    noCustomers: "Aucun client enregistré.",
+    searchPlaceholder: "Rechercher par nom, téléphone ou e-mail…",
+    noSearchResults: "Aucun client ne correspond à « {q} »."
   },
   hr: {
     employeesTitle: "Employés",
@@ -323,7 +327,9 @@ export const fr = {
     tablePhone: "Téléphone",
     tableCreditLimit: "Plafond de crédit",
     btnViewProfile: "Voir fiche",
-    noCustomers: "Aucun client enregistré."
+    noCustomers: "Aucun client enregistré.",
+    searchPlaceholder: "Rechercher par nom, téléphone ou e-mail…",
+    noSearchResults: "Aucun client ne correspond à « {q} »."
   },
   pharmacy: {
     dashboardTitle: "Tableau de bord - Pharmacie",
