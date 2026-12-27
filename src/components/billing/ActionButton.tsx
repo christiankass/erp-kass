@@ -8,13 +8,15 @@ import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui"
 type Result = { ok: true; id?: string; message?: string } | { ok: false; error: string }
 
 // Bouton qui déclenche une action serveur (avec confirmation facultative)
-export default function ActionButton({ action, success, confirmText, children, variant = "outline", size, className }: {
+export default function ActionButton({ action, success, confirmText, children, variant = "outline", size, className, title }: {
   action: () => Promise<Result>
   success: string
   confirmText?: string
   variant?: ButtonVariant
   size?: ButtonSize
   className?: string
+  /** Libellé accessible et infobulle (utile quand le texte du bouton est masqué) */
+  title?: string
   children: ReactNode
 }) {
   const router = useRouter()
@@ -30,5 +32,5 @@ export default function ActionButton({ action, success, confirmText, children, v
     router.refresh()
   }
 
-  return <Button variant={variant} size={size} className={className} disabled={busy} onClick={onClick}>{children}</Button>
+  return <Button variant={variant} size={size} className={className} title={title} aria-label={title} disabled={busy} onClick={onClick}>{children}</Button>
 }

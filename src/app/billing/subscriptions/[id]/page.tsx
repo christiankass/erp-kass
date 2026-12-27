@@ -1,11 +1,12 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { billSubscriptionNow, cancelSubscription, getBillingSettings, getSubscriptionById, pauseSubscription, resumeSubscription } from "@/app/billing-actions"
+import { billSubscriptionNow, getBillingSettings, getSubscriptionById } from "@/app/billing-actions"
 import ActionButton from "@/components/billing/ActionButton"
 import DeleteSubscriptionButton from "@/components/billing/DeleteSubscriptionButton"
+import SubscriptionStatusActions from "@/components/billing/SubscriptionStatusActions"
 import { BILLING_INTERVALS, SUBSCRIPTION_STATUSES, billingPeriod, formatDay } from "@/lib/billing"
 import { INVOICE_STATUSES, formatMoney, invoiceTotals, round2 } from "@/lib/invoicing"
-import { Badge, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Alert, Badge, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
 export default async function SubscriptionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -44,30 +45,13 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         subtitle={sub.notes ? <span className="whitespace-pre-line">{sub.notes}</span> : undefined}
         className="md:mb-6"
         actions={<>
-          {sub.status === "ACTIVE" && (
-            <>
-              {next && <ActionButton action={billSubscriptionNow.bind(null, sub.id)} success="Facture générée" variant="primary"
-                confirmText={`Facturer maintenant la période du ${formatDay(next.start)} au ${formatDay(next.end)} ?`}>
-                Facturer la prochaine période
-              </ActionButton>}
-              <ActionButton action={pauseSubscription.bind(null, sub.id)} success="Abonnement suspendu"
-                confirmText="Suspendre l'abonnement ? Aucune facture ne sera générée pendant la suspension.">
-                Suspendre
-              </ActionButton>
-            </>
-          )}
-          {sub.status === "PAUSED" && (
-            <ActionButton action={resumeSubscription.bind(null, sub.id)} success="Abonnement repris" variant="primary"
-              confirmText="Reprendre l'abonnement ? Les périodes passées pendant la suspension ne seront pas facturées.">
-              Reprendre
+          {next && (
+            <ActionButton action={billSubscriptionNow.bind(null, sub.id)} success="Facture générée" variant="primary"
+              confirmText={`Facturer maintenant la période du ${formatDay(next.start)} au ${formatDay(next.end)} ?`}>
+              Facturer la prochaine période
             </ActionButton>
           )}
-          {(sub.status === "ACTIVE" || sub.status === "PAUSED") && (
-            <ActionButton action={cancelSubscription.bind(null, sub.id)} success="Abonnement résilié" variant="danger-soft"
-              confirmText="Résilier l'abonnement ? Plus aucune facture ne sera générée. Les factures déjà émises restent dues.">
-              Résilier
-            </ActionButton>
-          )}
+          <SubscriptionStatusActions id={sub.id} status={sub.status} />
           <DeleteSubscriptionButton
             subscriptionId={sub.id}
             reference={sub.reference}
@@ -78,6 +62,14 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
           />
         </>}
       />
+
+      {(sub.status === "ENDED" || sub.status === "CANCELLED") && (
+        <Alert className="mb-6">
+          Cet abonnement est {sub.status === "ENDED" ? "terminé (sa date de fin est passée)" : "résilié"}&nbsp;: il n&apos;est plus facturé
+          et ne peut plus être suspendu ni repris. Pour continuer à servir ce client,{" "}
+          <Link href={`/billing/subscriptions/new?customerId=${sub.customerId}`} className="font-semibold text-primary">créez un nouvel abonnement</Link>.
+        </Alert>
+      )}
 
       <Card className="mb-6">
         <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
