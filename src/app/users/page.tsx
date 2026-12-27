@@ -1,7 +1,7 @@
 import { getUsers, getRoles, createUser, deleteUser } from "@/app/actions"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import { Avatar, Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Avatar, Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 
 export default async function UsersPage() {
   const session = await getServerSession(authOptions)
@@ -36,7 +36,9 @@ export default async function UsersPage() {
                   ))}
                 </Select>
               </div>
-              <Button type="submit" className="mt-2 w-full">Ajouter le membre</Button>
+              <FormActions>
+                <Button type="submit">Ajouter le membre</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

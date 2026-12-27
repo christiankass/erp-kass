@@ -1,4 +1,4 @@
-import { Avatar, Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, ButtonLink, CreateDialog } from "@/components/ui"
+import { Avatar, Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, ButtonLink, CreateDialog, FormActions } from "@/components/ui"
 import { getEmployees, createEmployee, deleteEmployee } from "@/app/hr-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import { formatMoney } from "@/lib/invoicing"
@@ -50,7 +50,9 @@ export default async function EmployeesPage() {
                   <span className="font-semibold text-muted">{currency}</span>
                 </div>
               </Field>
-              <Button type="submit" className="w-full">{dict.hr.btnSaveEmployee}</Button>
+              <FormActions>
+                <Button type="submit">{dict.hr.btnSaveEmployee}</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

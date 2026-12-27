@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog, FormActions } from "@/components/ui"
 import { getAccounts, createAccount } from "@/app/finance-actions"
 
 const typeLabels: Record<string, string> = {
@@ -42,7 +42,9 @@ export default async function AccountsPage() {
                   <option value="EXPENSE">Charges (Dépenses)</option>
                 </Select>
               </Field>
-              <Button type="submit" className="w-full">Ajouter au plan</Button>
+              <FormActions>
+                <Button type="submit">Ajouter au plan</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

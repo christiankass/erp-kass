@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { ArchiveRestore, Pencil, Trash2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { deletePlan, setPlanActive, updatePlan } from "@/app/billing-actions"
-import { Alert, Button, Checkbox, ConfirmDialog, Field, FieldGrid, Input, Modal, Select } from "@/components/ui"
+import { Alert, Button, Checkbox, ConfirmDialog, Field, FieldGrid, FormActions, Input, Modal, Select } from "@/components/ui"
 import { BILLING_INTERVALS } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
 
@@ -124,7 +124,7 @@ export default function PlanActions({ plan, subscriptionCount, ongoingCount, cur
 
           {ongoingCount > 0 ? (
             <div className="rounded-control border border-line bg-slate-50 p-4">
-              <Checkbox name="applyToSubscriptions" label={`Appliquer aussi le prix et la TVA aux ${plural(ongoingCount, "abonnement")} en cours`} />
+              <Checkbox name="applyToSubscriptions" label={ongoingCount === 1 ? "Appliquer aussi le prix et la TVA à l'abonnement en cours" : `Appliquer aussi le prix et la TVA aux ${plural(ongoingCount, "abonnement")} en cours`} />
               <p className="mt-2 pl-6 text-sm text-muted">
                 Case non cochée : les abonnements en cours gardent leur prix actuel, seuls les nouveaux prennent le nouveau prix.
                 Les factures déjà émises ne changent jamais.
@@ -134,10 +134,10 @@ export default function PlanActions({ plan, subscriptionCount, ongoingCount, cur
             <Alert tone="info">Aucun abonnement en cours sur cette formule : les changements valent pour les prochains abonnements.</Alert>
           )}
 
-          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <FormActions>
             <Button variant="outline" onClick={() => setEditing(false)} disabled={busy}>Annuler</Button>
             <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : "Enregistrer les modifications"}</Button>
-          </div>
+          </FormActions>
         </form>
       </Modal>
 

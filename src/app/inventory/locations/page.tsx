@@ -1,5 +1,5 @@
 import { getLocations, createLocation, deleteLocation } from "@/app/inventory-actions"
-import { Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog, FormActions } from "@/components/ui"
 
 export default async function LocationsPage() {
   const locations = await getLocations()
@@ -42,7 +42,9 @@ export default async function LocationsPage() {
                 <Label htmlFor="loc-address">Adresse (Optionnel)</Label>
                 <Input id="loc-address" type="text" name="address" placeholder="Adresse complète..." />
               </div>
-              <Button type="submit" className="mt-2 w-full">Enregistrer l&apos;emplacement</Button>
+              <FormActions>
+                <Button type="submit">Enregistrer l&apos;emplacement</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

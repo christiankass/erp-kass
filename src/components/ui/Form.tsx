@@ -89,7 +89,8 @@ export function FieldGrid({ cols = 2, from = "md", className, ...props }: Compon
 /**
  * Boutons de fin de formulaire, action principale en dernier dans le code :
  * sur téléphone, empilés pleine largeur avec l'action principale en haut ; ensuite, en ligne à droite.
+ * Dans une fenêtre (Modal), ils restent collés en bas, visibles même quand le formulaire défile.
  */
 export function FormActions({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3 max-sm:[&>[data-slot=button]]:w-full", className)} {...props} />
+  return <div data-slot="form-actions" className={cn("mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3 max-sm:[&>[data-slot=button]]:w-full", className)} {...props} />
 }

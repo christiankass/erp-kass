@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, Input, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Field, Input, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 import { getAssets, createAsset, deleteAsset } from "@/app/ops-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 import { formatMoney } from "@/lib/invoicing"
@@ -27,7 +27,9 @@ export default async function AssetsPage() {
               <Field label={`${dict.ops.formPurchaseValueRequired} (${currency}) *`} htmlFor="as-value">
                 <Input id="as-value" type="number" step="0.01" min="0" name="value" placeholder={dict.ops.phPurchaseValue} required />
               </Field>
-              <Button type="submit" className="w-full">{dict.ops.btnSaveAsset}</Button>
+              <FormActions>
+                <Button type="submit">{dict.ops.btnSaveAsset}</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

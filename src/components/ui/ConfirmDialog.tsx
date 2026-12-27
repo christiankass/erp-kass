@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 import { Modal } from "./Modal"
 import { Button, type ButtonVariant } from "./Button"
-import { Label, Textarea } from "./Form"
+import { FormActions, Label, Textarea } from "./Form"
 
 /**
  * Fenêtre de confirmation d'une action sensible (suppression, annulation…).
@@ -59,10 +59,10 @@ export function ConfirmDialog({
               onChange={e => setReason(e.target.value)} placeholder={reasonPlaceholder} autoFocus />
           </div>
         )}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <FormActions>
           <Button variant="outline" onClick={close} disabled={busy}>{cancelLabel}</Button>
           <Button type="submit" variant={variant} disabled={busy || !valid}>{busy ? "Patientez…" : confirmLabel}</Button>
-        </div>
+        </FormActions>
       </form>
     </Modal>
   )

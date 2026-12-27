@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 import { getLeaveRequests, createLeaveRequest, updateLeaveRequestStatus, getEmployees } from "@/app/hr-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -44,7 +44,9 @@ export default async function LeaveRequestsPage() {
                     <Input id="lv-end" type="date" name="endDate" required />
                   </Field>
                 </FieldGrid>
-                <Button type="submit" className="w-full">{dict.hr.btnSubmitRequest}</Button>
+                <FormActions>
+                  <Button type="submit">{dict.hr.btnSubmitRequest}</Button>
+                </FormActions>
               </form>
             )}
           </CreateDialog>

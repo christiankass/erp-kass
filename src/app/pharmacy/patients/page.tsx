@@ -1,7 +1,7 @@
 import { getPatients, createPatient } from "@/app/pharmacy-actions"
 import Link from "next/link"
 import { getDictionary } from "@/lib/i18n/getDictionary"
-import { Button, ButtonLink, Card, Field, FieldGrid, Input, PageHeader, Select, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Button, ButtonLink, Card, Field, FieldGrid, Input, PageHeader, Select, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 
 export default async function PatientsPage() {
   const patients = await getPatients()
@@ -45,7 +45,11 @@ export default async function PatientsPage() {
                 <Textarea id="pt-diseases" name="chronicDiseases" placeholder={dict.pharmacy.phDiseases} rows={2} />
               </Field>
 
-              <Button type="submit" className="mt-4 w-full">{dict.pharmacy.btnCreateRecord}</Button>
+              <FormActions>
+
+                <Button type="submit">{dict.pharmacy.btnCreateRecord}</Button>
+
+              </FormActions>
             </form>
           </CreateDialog>
         }

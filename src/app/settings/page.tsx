@@ -3,7 +3,7 @@ import { getCompanyInfo } from "@/app/settings-actions"
 import { CompanySettingsForm, SaveCompanyButton } from "./CompanySettingsForm"
 import { CompanyLogoForm } from "./CompanyLogoForm"
 import { getCompanyLogoUrl } from "@/lib/company-logo"
-import { Button, ButtonLink, Card, Checkbox, CreateDialog, Field, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Button, ButtonLink, Card, Checkbox, CreateDialog, Field, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow, FormActions } from "@/components/ui"
 import { CURRENCIES } from "@/lib/invoicing"
 
 export default async function SettingsPage() {
@@ -87,7 +87,9 @@ export default async function SettingsPage() {
                 <Field label="Nom du rôle" htmlFor="role-name">
                   <Input id="role-name" type="text" name="name" placeholder="Ex: COMPTABLE" required />
                 </Field>
-                <Button type="submit" className="w-full">Créer le rôle</Button>
+                <FormActions>
+                  <Button type="submit">Créer le rôle</Button>
+                </FormActions>
               </form>
             </CreateDialog>
           </div>
