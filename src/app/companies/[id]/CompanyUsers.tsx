@@ -5,7 +5,7 @@ import toast from "react-hot-toast"
 import { KeyRound, Mail, Copy, Pencil, X, Check, ShieldCheck, ShieldOff } from "lucide-react"
 import { resetCompanyUserPassword, updateCompanyUserEmail, disableCompanyUserTwoFactor } from "@/app/admin-actions"
 import type { getCompanyDetails } from "@/app/admin-actions"
-import { Badge, Button, Card, Input, IconButton } from "@/components/ui"
+import { Badge, Button, Card, ConfirmDialog, Input, IconButton } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 type CompanyDetails = NonNullable<Awaited<ReturnType<typeof getCompanyDetails>>>
@@ -18,11 +18,11 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
   const [busy, setBusy] = useState(false)
   const [tempPassword, setTempPassword] = useState<string | null>(null)
   const [twoFactor, setTwoFactor] = useState(user.twoFactorEnabled)
+  const [asking, setAsking] = useState<"reset" | "2fa" | null>(null)
 
   const isAdmin = user.role?.name === "ADMIN"
 
   const handleReset = async () => {
-    if (!confirm(`Réinitialiser le mot de passe de ${email} ?\nL'ancien mot de passe ne fonctionnera plus.`)) return
     setBusy(true)
     try {
       const res = await resetCompanyUserPassword(companyId, user.id)
@@ -32,11 +32,11 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
       toast.error((e as Error).message || "Erreur lors de la réinitialisation")
     } finally {
       setBusy(false)
+      setAsking(null)
     }
   }
 
   const handleDisable2fa = async () => {
-    if (!confirm(`Désactiver la double authentification de ${email} ?\nÀ utiliser seulement si l'utilisateur a perdu son téléphone et ses codes de secours.`)) return
     setBusy(true)
     try {
       await disableCompanyUserTwoFactor(companyId, user.id)
@@ -46,6 +46,7 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
       toast.error((e as Error).message || "Erreur")
     } finally {
       setBusy(false)
+      setAsking(null)
     }
   }
 
@@ -123,12 +124,12 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
 
         <div className="flex flex-wrap gap-2">
           {twoFactor && (
-            <Button size="sm" variant="danger" disabled={busy} onClick={handleDisable2fa}>
+            <Button size="sm" variant="danger" disabled={busy} onClick={() => setAsking("2fa")}>
               <ShieldOff size={16} />
               Désactiver la 2FA
             </Button>
           )}
-          <Button size="sm" disabled={busy} onClick={handleReset}>
+          <Button size="sm" disabled={busy} onClick={() => setAsking("reset")}>
             <KeyRound size={16} />
             Réinitialiser le mot de passe
           </Button>
@@ -153,6 +154,16 @@ function UserRow({ companyId, user }: { companyId: string; user: CompanyUser }) 
           </div>
         </div>
       )}
+
+      <ConfirmDialog open={asking === "reset"} onClose={() => setAsking(null)} onConfirm={handleReset} busy={busy}
+        title="Réinitialiser le mot de passe" confirmLabel="Réinitialiser" variant="primary">
+        <p>Le mot de passe de <strong className="wrap-break-word">{email}</strong> va être remplacé par un mot de passe temporaire. L&apos;ancien ne fonctionnera plus.</p>
+      </ConfirmDialog>
+      <ConfirmDialog open={asking === "2fa"} onClose={() => setAsking(null)} onConfirm={handleDisable2fa} busy={busy}
+        title="Désactiver la double authentification" confirmLabel="Désactiver la 2FA">
+        <p>La double authentification de <strong className="wrap-break-word">{email}</strong> va être désactivée.</p>
+        <p>À utiliser seulement si l&apos;utilisateur a perdu son téléphone et ses codes de secours.</p>
+      </ConfirmDialog>
     </div>
   )
 }

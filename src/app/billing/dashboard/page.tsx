@@ -54,7 +54,8 @@ export default async function BillingDashboard() {
         subtitle="Abonnements clients, factures récurrentes et encaissements"
         actions={<>
           <ActionButton action={runBillingNow} success="Facturation effectuée" variant="primary"
-            confirmText={dueCount > 0 ? `Générer les factures des ${dueCount} abonnement(s) arrivé(s) à échéance ?` : undefined}>
+            confirmTitle="Facturer les échéances" confirmLabel="Générer les factures"
+            confirmText={dueCount > 0 ? `Les factures des ${dueCount} abonnement(s) arrivé(s) à échéance vont être générées.` : undefined}>
             Facturer les échéances{dueCount > 0 ? ` (${dueCount})` : ""}
           </ActionButton>
           <ButtonLink href="/billing/subscriptions/new" variant="outline">+ Nouvel abonnement</ButtonLink>

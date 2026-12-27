@@ -47,7 +47,8 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         actions={<>
           {next && (
             <ActionButton action={billSubscriptionNow.bind(null, sub.id)} success="Facture générée" variant="primary"
-              confirmText={`Facturer maintenant la période du ${formatDay(next.start)} au ${formatDay(next.end)} ?`}>
+              confirmTitle="Facturer la prochaine période" confirmLabel="Facturer maintenant"
+              confirmText={`La facture de la période du ${formatDay(next.start)} au ${formatDay(next.end)} va être générée maintenant.`}>
               Facturer la prochaine période
             </ActionButton>
           )}

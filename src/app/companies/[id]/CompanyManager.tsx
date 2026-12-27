@@ -4,7 +4,7 @@ import { useState } from "react"
 import { updateCompanyLicense, toggleCompanyModule } from "@/app/admin-actions"
 import { deleteCompany } from "@/app/actions"
 import toast from "react-hot-toast"
-import { Button, Card, Input, Label, Select } from "@/components/ui"
+import { Button, Card, ConfirmDialog, Input, Label, Select } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 import { APPS_CONFIG } from "@/lib/modules"
@@ -16,6 +16,20 @@ export default function CompanyManager({ company }: { company: CompanyDetails })
   const availableModules = APPS_CONFIG
 
   const activeModules = company.activeModules || []
+  const [askDelete, setAskDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  const handleDelete = async () => {
+    setDeleting(true)
+    try {
+      await deleteCompany(company.id)
+      window.location.href = "/companies"
+    } catch (e) {
+      toast.error((e as Error).message || "Erreur lors de la suppression")
+      setDeleting(false)
+      setAskDelete(false)
+    }
+  }
   const [validUntil, setValidUntil] = useState(
     company.licenseValidUntil ? new Date(company.licenseValidUntil).toISOString().split('T')[0] : ""
   )
@@ -114,18 +128,12 @@ export default function CompanyManager({ company }: { company: CompanyDetails })
           <p className="mb-6 text-[0.9rem] text-red-900">
             Attention : la suppression d&apos;une entreprise est irréversible. Toutes les agences, utilisateurs, et données liés à cette entreprise seront détruits.
           </p>
-          <form action={async () => {
-            if (confirm(`Êtes-vous ABSOLUMENT certain de vouloir supprimer ${company.name} ? Cette action est irréversible.`)) {
-              try {
-                await deleteCompany(company.id)
-                window.location.href = "/companies"
-              } catch (e) {
-                toast.error((e as Error).message || "Erreur lors de la suppression")
-              }
-            }
-          }}>
-            <Button type="submit" variant="danger">Supprimer définitivement l&apos;entreprise</Button>
-          </form>
+          <Button variant="danger" onClick={() => setAskDelete(true)}>Supprimer définitivement l&apos;entreprise</Button>
+          <ConfirmDialog open={askDelete} onClose={() => setAskDelete(false)} onConfirm={handleDelete} busy={deleting}
+            title="Supprimer l'entreprise" confirmLabel="Supprimer définitivement">
+            <p>Êtes-vous absolument certain de vouloir supprimer <strong className="wrap-break-word">{company.name}</strong> ?</p>
+            <p>Toutes ses agences, ses utilisateurs et ses données seront détruits. Cette action est irréversible.</p>
+          </ConfirmDialog>
         </Card>
       )}
     </div>
