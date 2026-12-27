@@ -4,6 +4,7 @@ import { BILLING_INTERVALS, SUBSCRIPTION_STATUSES, formatDay } from "@/lib/billi
 import { formatMoney, round2 } from "@/lib/invoicing"
 import { getBillingSettings } from "@/app/billing-actions"
 import DeleteSubscriptionButton from "@/components/billing/DeleteSubscriptionButton"
+import SubscriptionStatusActions from "@/components/billing/SubscriptionStatusActions"
 import { Badge, ButtonLink, Card, FilterTabs, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
 export default async function SubscriptionsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -31,9 +32,9 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
           }))}
         />
 
-        <Table>
+        <Table stackOnMobile="lg">
           <THead>
-            <tr><Th>Réf.</Th><Th>Client</Th><Th>Formule</Th><Th>Montant HT / période</Th><Th>Prochaine facture</Th><Th>Statut</Th><Th className="text-right">Actions</Th></tr>
+            <tr><Th>Réf.</Th><Th>Client et formule</Th><Th>Montant HT</Th><Th>Prochaine facture</Th><Th>Statut</Th><Th className="text-right">Actions</Th></tr>
           </THead>
           <TBody>
             {subs.map(sub => {
@@ -53,19 +54,26 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                   <Td className="font-bold whitespace-nowrap">
                     <Link href={`/billing/subscriptions/${sub.id}`} className="text-primary no-underline hover:text-primary-dark">{sub.reference}</Link>
                   </Td>
-                  <Td>{sub.customer.name}</Td>
-                  <Td>{sub.planName} <span className="text-[0.8rem] text-muted">· {BILLING_INTERVALS[sub.interval]?.label}</span></Td>
+                  <Td>
+                    <span className="font-semibold">{sub.customer.name}</span>
+                    <span className="block text-[0.8rem] text-muted">{sub.planName} · {BILLING_INTERVALS[sub.interval]?.label}</span>
+                  </Td>
                   <Td className="font-semibold">
                     {formatMoney(round2(sub.quantity * sub.unitPrice), currency)}
                     {sub.quantity > 1 && <span className="text-[0.8rem] font-normal text-muted"> ({sub.quantity} × {formatMoney(sub.unitPrice, currency)})</span>}
                   </Td>
                   <Td className="whitespace-nowrap">{formatDay(sub.nextBillingDate)}</Td>
                   <Td><Badge tone={s.tone}>{s.label}</Badge></Td>
-                  <Td className="text-right">{deleteButton}</Td>
+                  <Td className="text-right">
+                    <div className="flex flex-wrap items-center justify-end gap-2 lg:flex-nowrap">
+                      <SubscriptionStatusActions id={sub.id} status={sub.status} compact />
+                      {deleteButton}
+                    </div>
+                  </Td>
                 </Tr>
               )
             })}
-            {subs.length === 0 && <EmptyRow colSpan={7}>Aucun abonnement.</EmptyRow>}
+            {subs.length === 0 && <EmptyRow colSpan={6}>Aucun abonnement.</EmptyRow>}
           </TBody>
         </Table>
       </Card>
