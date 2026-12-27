@@ -1,6 +1,7 @@
 import { getInvoiceById } from "@/app/finance-actions"
 import { getCompanyInfo } from "@/app/settings-actions"
 import { getCompanyLogoUrl } from "@/lib/company-logo"
+import { getCompanyStampUrl } from "@/lib/company-stamp"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import PrintButton from "@/components/PrintButton"
@@ -10,10 +11,11 @@ import DeleteCancelledInvoiceButton from "@/components/invoices/DeleteCancelledI
 import { cn } from "@/lib/cn"
 import { Alert, Badge, ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, DocumentLabel, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
+import { ProformaBanner } from "@/components/documents/ProformaBanner"
 import { INVOICE_STATUSES, formatMoney, isOverdue, lineAmounts, round2, taxBreakdown } from "@/lib/invoicing"
 
 export default async function InvoiceDetailView({ id, basePath }: { id: string; basePath: string }) {
-  const [invoice, company, logoUrl] = await Promise.all([getInvoiceById(id), getCompanyInfo(), getCompanyLogoUrl()])
+  const [invoice, company, logoUrl, stampUrl] = await Promise.all([getInvoiceById(id), getCompanyInfo(), getCompanyLogoUrl(), getCompanyStampUrl()])
 
   if (!invoice || !company) notFound()
 
@@ -75,6 +77,29 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           status={invoice.status} total={invoice.total} balance={balance} currency={invoice.currency} />
       )}
 
+      {/* Brouillon = proforma : présentation « Bandeau et cachet » si l'entreprise l'a choisie dans Paramètres */}
+      {invoice.status === 'DRAFT' && company.proformaTemplate === 'BANNER' ? (
+        <ProformaBanner
+          company={{
+            name: company.name, address: company.address, phone: company.phone, email: company.email, website: company.website,
+            rccm: company.rccm, idNat: company.idNat, nif: company.nif,
+            bankAccountName: company.bankAccountName, bankAccountNumber: company.iban, logoUrl, stampUrl,
+          }}
+          reference={invoice.reference}
+          date={invoice.createdAt.toLocaleDateString('fr-FR')}
+          customer={invoice.customer ?? { name: 'Client inconnu' }}
+          lines={invoice.lines.map(line => ({
+            id: line.id, name: line.product.name, reference: line.product.reference, quantity: line.quantity,
+            unitPrice: money(line.unitPrice), amount: money(lineAmounts(line).subtotal),
+          }))}
+          totals={noTax ? [] : [
+            { label: 'Total HT', value: money(invoice.subtotal) },
+            ...breakdown.map(b => ({ label: `TVA ${b.rate} %`, value: money(b.tax) })),
+          ]}
+          grandTotal={money(invoice.total)}
+          notes={invoice.notes}
+        />
+      ) : (
       <DocumentSheet>
         <DocumentHeader
           title={invoice.status === 'DRAFT' ? 'PROFORMA' : 'FACTURE'}
@@ -158,6 +183,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           </div>
         </DocumentFooter>
       </DocumentSheet>
+      )}
     </div>
   )
 }

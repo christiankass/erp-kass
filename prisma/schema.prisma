@@ -22,6 +22,11 @@ model Company {
   idNat     String?
   nif       String?
   cnss      String?
+  phone     String? // Coordonnées imprimées sur les documents
+  email     String?
+  website   String?
+  bankAccountName  String? // Intitulé du compte bancaire (le numéro est dans iban)
+  proformaTemplate String  @default("CLASSIC") // Présentation de la proforma : CLASSIC, BANNER (cachet et bandeau noir)
   activeModules String[] @default(["CRM", "SALES", "INVENTORY", "FINANCE", "HR", "OPS"])
   licenseType       String    @default("TRIAL") // TRIAL, MONTHLY, QUARTERLY, ANNUAL
   licenseValidUntil DateTime?
@@ -32,12 +37,23 @@ model Company {
   branches Branch[]
   users    User[]
   logo     CompanyLogo?
+  stamp    CompanyStamp?
 }
 
 // Logo de l'entreprise, affiché sur ses documents (factures, devis, bulletins, tickets).
 // Gardé en base, et non dans /public : il survit aux mises à jour (git pull + build)
 // et part avec les sauvegardes. Servi par /api/company-logo, toujours pour l'entreprise connectée.
 model CompanyLogo {
+  companyId String   @id
+  data      Bytes
+  mimeType  String
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+// Cachet de l'entreprise, apposé sur ses factures proforma. Gardé en base, comme le logo.
+model CompanyStamp {
   companyId String   @id
   data      Bytes
   mimeType  String

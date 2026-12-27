@@ -3,12 +3,13 @@ import { getCompanyInfo } from "@/app/settings-actions"
 import { CompanySettingsForm, SaveCompanyButton } from "./CompanySettingsForm"
 import { CompanyLogoForm } from "./CompanyLogoForm"
 import { getCompanyLogoUrl } from "@/lib/company-logo"
+import { getCompanyStampUrl } from "@/lib/company-stamp"
 import { Button, ButtonLink, Card, Checkbox, CreateDialog, Field, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow, FormActions } from "@/components/ui"
 import { CURRENCIES } from "@/lib/invoicing"
 
 export default async function SettingsPage() {
   const roles = await getRoles()
-  const [company, logoUrl] = await Promise.all([getCompanyInfo(), getCompanyLogoUrl()])
+  const [company, logoUrl, stampUrl] = await Promise.all([getCompanyInfo(), getCompanyLogoUrl(), getCompanyStampUrl()])
 
   return (
     <div>
@@ -19,6 +20,12 @@ export default async function SettingsPage() {
         <Card>
           <h2 className="mb-6 text-[1.1rem] font-bold">Logo de l&apos;entreprise</h2>
           <CompanyLogoForm logoUrl={logoUrl} companyName={company?.name || "Votre entreprise"} />
+        </Card>
+
+        {/* Cachet apposé sur les factures proforma (présentation « Bandeau et cachet ») */}
+        <Card>
+          <h2 className="mb-6 text-[1.1rem] font-bold">Cachet de l&apos;entreprise</h2>
+          <CompanyLogoForm kind="stamp" logoUrl={stampUrl} companyName={company?.name || "Votre entreprise"} />
         </Card>
 
         {/* Profil entreprise & Facturation */}
@@ -38,13 +45,48 @@ export default async function SettingsPage() {
             </div>
 
             <div>
-              <Label htmlFor="siret">Numéro SIRET / RCCM</Label>
+              <Label htmlFor="phone">Téléphone</Label>
+              <Input id="phone" type="tel" name="phone" defaultValue={company?.phone || ''} placeholder="+243 800 000 000" />
+            </div>
+
+            <div>
+              <Label htmlFor="email">E-mail</Label>
+              <Input id="email" type="email" name="email" defaultValue={company?.email || ''} placeholder="contact@entreprise.cd" />
+            </div>
+
+            <div className="md:col-span-2">
+              <Label htmlFor="website">Site web</Label>
+              <Input id="website" type="text" name="website" defaultValue={company?.website || ''} placeholder="www.entreprise.cd" />
+            </div>
+
+            <div>
+              <Label htmlFor="rccm">Numéro RCCM</Label>
+              <Input id="rccm" type="text" name="rccm" defaultValue={company?.rccm || ''} placeholder="CD/KNG/RCCM/…" />
+            </div>
+
+            <div>
+              <Label htmlFor="idNat">Identification nationale (Id. Nat.)</Label>
+              <Input id="idNat" type="text" name="idNat" defaultValue={company?.idNat || ''} placeholder="01-…" />
+            </div>
+
+            <div>
+              <Label htmlFor="nif">NIF</Label>
+              <Input id="nif" type="text" name="nif" defaultValue={company?.nif || ''} />
+            </div>
+
+            <div>
+              <Label htmlFor="siret">Autre numéro légal (SIRET…)</Label>
               <Input id="siret" type="text" name="siret" defaultValue={company?.siret || ''} placeholder="123 456 789 00012" />
             </div>
 
             <div>
-              <Label htmlFor="iban">Coordonnées Bancaires (IBAN)</Label>
-              <Input id="iban" type="text" name="iban" defaultValue={company?.iban || ''} placeholder="FR76 1234 5678 9012 3456 7890 123" />
+              <Label htmlFor="bankAccountName">Intitulé du compte bancaire</Label>
+              <Input id="bankAccountName" type="text" name="bankAccountName" defaultValue={company?.bankAccountName || ''} placeholder="Nom du titulaire du compte" />
+            </div>
+
+            <div>
+              <Label htmlFor="iban">Numéro du compte bancaire (ou IBAN)</Label>
+              <Input id="iban" type="text" name="iban" defaultValue={company?.iban || ''} placeholder="00011 05001 12000221894 23 USD" />
             </div>
 
             <div>
@@ -64,6 +106,17 @@ export default async function SettingsPage() {
               <p className="mt-1.5 pl-6 text-[0.85rem] text-muted">
                 Décochée, les nouvelles factures (y compris celles des devis et des abonnements) sont établies sans TVA.
                 Les factures déjà enregistrées gardent leur TVA.
+              </p>
+            </div>
+
+            <div className="md:col-span-2">
+              <Label htmlFor="proformaTemplate">Présentation de la facture proforma</Label>
+              <Select id="proformaTemplate" name="proformaTemplate" defaultValue={company?.proformaTemplate || 'CLASSIC'}>
+                <option value="CLASSIC">Classique</option>
+                <option value="BANNER">Bandeau et cachet (coordonnées en tête, tableau noir, cachet, pied de page noir)</option>
+              </Select>
+              <p className="mt-1.5 text-[0.85rem] text-muted">
+                S&apos;applique aux factures encore en brouillon, imprimées comme proforma. Les factures validées gardent la présentation classique.
               </p>
             </div>
 
