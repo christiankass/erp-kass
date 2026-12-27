@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 import { getTasks, createTask, updateTaskStatus, getProjects } from "@/app/ops-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -30,7 +30,9 @@ export default async function TasksPage() {
                     ))}
                   </Select>
                 </Field>
-                <Button type="submit" className="w-full">{dict.ops.btnCreateTask}</Button>
+                <FormActions>
+                  <Button type="submit">{dict.ops.btnCreateTask}</Button>
+                </FormActions>
               </form>
             )}
           </CreateDialog>

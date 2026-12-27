@@ -1,6 +1,6 @@
 import { getInventoryTransactions, createInventoryTransaction } from "@/app/purchases-actions"
 import { getProducts } from "@/app/sales-actions"
-import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
+import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog, FormActions } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 const typeMap: Record<string, { label: string; tone: BadgeTone }> = {
@@ -50,7 +50,9 @@ export default async function InventoryTransactionsPage() {
                   <Label htmlFor="tx-desc">Motif</Label>
                   <Input id="tx-desc" type="text" name="description" placeholder="Raison du mouvement..." />
                 </div>
-                <Button type="submit" className="mt-2 w-full">Enregistrer le mouvement</Button>
+                <FormActions>
+                  <Button type="submit">Enregistrer le mouvement</Button>
+                </FormActions>
               </form>
             )}
           </CreateDialog>

@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 import { cn } from "@/lib/cn"
 import { getMedications, createMedication } from "@/app/pharmacy-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -52,7 +52,9 @@ export default async function ProductsPage() {
               <Field label={dict.pharmacy.formMinStockAlert} htmlFor="md-min">
                 <Input id="md-min" type="number" name="minStock" defaultValue="10" />
               </Field>
-              <Button type="submit" className="mt-4 w-full">{dict.pharmacy.btnAddMedication}</Button>
+              <FormActions>
+                <Button type="submit">{dict.pharmacy.btnAddMedication}</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

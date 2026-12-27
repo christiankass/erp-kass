@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
-import { Button, cardClasses, useCreateDialog } from "@/components/ui"
+import { Button, FormActions, cardClasses, useCreateDialog } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 type Result = { ok: true; id?: string; message?: string } | { ok: false; error: string }
@@ -41,9 +41,16 @@ export default function ActionForm({ action, success, redirectBase, children, su
   return (
     <form ref={ref} onSubmit={onSubmit} data-dialog-close={dialog ? "manual" : undefined} className={cn(!bare && cardClasses, className)}>
       {children}
-      <Button type="submit" disabled={busy} className={cn("mt-4", dialog && "w-full")}>
-        {busy ? "Enregistrement…" : submitLabel}
-      </Button>
+      {dialog ? (
+        // Dans une fenêtre : boutons de fin de formulaire, collés en bas de la fenêtre
+        <FormActions>
+          <Button type="submit" disabled={busy}>{busy ? "Enregistrement…" : submitLabel}</Button>
+        </FormActions>
+      ) : (
+        <Button type="submit" disabled={busy} className="mt-4">
+          {busy ? "Enregistrement…" : submitLabel}
+        </Button>
+      )}
     </form>
   )
 }

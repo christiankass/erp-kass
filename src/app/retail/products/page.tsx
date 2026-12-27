@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 import { cn } from "@/lib/cn"
 import { getRetailProducts, createRetailProduct } from "@/app/retail-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
@@ -35,7 +35,9 @@ export default async function ProductsPage() {
               <Field label={dict.retail.formMinStock} htmlFor="rp-min">
                 <Input id="rp-min" type="number" name="minStock" defaultValue="0" />
               </Field>
-              <Button type="submit" className="mt-4 w-full">{dict.retail.btnAdd}</Button>
+              <FormActions>
+                <Button type="submit">{dict.retail.btnAdd}</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

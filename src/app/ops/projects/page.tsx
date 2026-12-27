@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, Input, PageHeader, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Field, Input, PageHeader, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog, FormActions } from "@/components/ui"
 import { getProjects, createProject, updateProjectStatus, deleteProject } from "@/app/ops-actions"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
@@ -25,7 +25,9 @@ export default async function ProjectsPage() {
               <Field label={dict.ops.formDesc} htmlFor="pj-desc">
                 <Textarea id="pj-desc" name="description" rows={3} placeholder={dict.ops.descPlaceholder} className="resize-y" />
               </Field>
-              <Button type="submit" className="w-full">{dict.ops.btnSubmit}</Button>
+              <FormActions>
+                <Button type="submit">{dict.ops.btnSubmit}</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

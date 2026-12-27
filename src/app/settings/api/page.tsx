@@ -1,5 +1,5 @@
 import { getApiTokens, createApiToken, revokeApiToken } from "@/app/settings-actions"
-import { Button, Card, Field, Input, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Button, Card, Field, Input, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 
 export default async function ApiSettingsPage() {
   const tokens = await getApiTokens()
@@ -14,7 +14,9 @@ export default async function ApiSettingsPage() {
               <Field label="Nom de l'intégration" htmlFor="name">
                 <Input id="name" type="text" name="name" placeholder="ex: Application Mobile" required />
               </Field>
-              <Button type="submit" className="w-full">Générer la Clé Sécurisée</Button>
+              <FormActions>
+                <Button type="submit">Générer la Clé Sécurisée</Button>
+              </FormActions>
             </form>
             <p className="mt-4 text-[0.8rem] text-muted">
               <strong>Note :</strong> La clé générée commencera par <code>sk_live_</code> et contiendra 48 caractères hexadécimaux aléatoires.

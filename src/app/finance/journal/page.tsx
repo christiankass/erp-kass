@@ -2,7 +2,7 @@ import React from 'react'
 import { getJournalEntries, createJournalEntry, getAccounts } from "@/app/finance-actions"
 import { getCompanyInfo } from "@/app/settings-actions"
 import { formatMoney } from "@/lib/invoicing"
-import { Alert, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Alert, Button, Card, Field, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
 export default async function JournalPage() {
@@ -46,7 +46,9 @@ export default async function JournalPage() {
                 <Field label={`Montant (${company?.currency || "CDF"})`} htmlFor="je-amount" hint="Montant appliqué au débit ET au crédit (partie double)">
                   <Input id="je-amount" type="number" step="0.01" min="0.01" name="amount" required />
                 </Field>
-                <Button type="submit" className="w-full">Enregistrer l&apos;écriture</Button>
+                <FormActions>
+                  <Button type="submit">Enregistrer l&apos;écriture</Button>
+                </FormActions>
               </form>
             )}
           </CreateDialog>

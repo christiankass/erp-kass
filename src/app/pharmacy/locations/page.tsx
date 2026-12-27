@@ -1,5 +1,5 @@
 import { getLocations, createLocation, deleteLocation } from "@/app/inventory-actions"
-import { Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Input, Label, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog, FormActions } from "@/components/ui"
 import { getDictionary } from "@/lib/i18n/getDictionary"
 
 export default async function PharmacyLocationsPage() {
@@ -40,7 +40,9 @@ export default async function PharmacyLocationsPage() {
                 <Label htmlFor="loc-address">{dict.pharmacy.formAddress}</Label>
                 <Input id="loc-address" type="text" name="address" placeholder={dict.pharmacy.phAddress} />
               </div>
-              <Button type="submit" className="mt-2 w-full">{dict.pharmacy.btnSaveLocation}</Button>
+              <FormActions>
+                <Button type="submit">{dict.pharmacy.btnSaveLocation}</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

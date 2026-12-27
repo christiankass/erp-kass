@@ -1,6 +1,6 @@
 import { getSuppliers, getPurchaseOrders, updatePurchaseOrderStatus } from "@/app/purchases-actions"
 import Link from "next/link"
-import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
+import { Alert, Badge, Button, Card, Input, Label, PageHeader, Select, Textarea, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog, FormActions } from "@/components/ui"
 import { formatMoney } from "@/lib/invoicing"
 import { getCompanyCurrency } from "@/lib/company-currency"
 
@@ -48,7 +48,9 @@ export default async function PurchaseOrdersPage() {
                   <Label htmlFor="po-notes">Notes</Label>
                   <Textarea id="po-notes" name="notes" rows={2} className="min-h-0 resize-y" placeholder="Délai de livraison, conditions..." />
                 </div>
-                <Button type="submit" className="w-full">Créer le bon de commande</Button>
+                <FormActions>
+                  <Button type="submit">Créer le bon de commande</Button>
+                </FormActions>
               </form>
             )}
           </CreateDialog>

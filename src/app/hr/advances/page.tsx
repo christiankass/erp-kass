@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Field, Input, PageHeader, Select, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Field, Input, PageHeader, Select, Table, Textarea, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 import { getSalaryAdvances, requestSalaryAdvance, updateAdvanceStatus, getEmployees } from "@/app/hr-actions"
 import { formatMoney } from "@/lib/invoicing"
 import { getCompanyCurrency } from "@/lib/company-currency"
@@ -33,7 +33,9 @@ export default async function AdvancesPage() {
               <Field label="Motif de la demande" htmlFor="adv-reason">
                 <Textarea id="adv-reason" name="reason" placeholder="Raison de l'avance (optionnel)..." rows={3} />
               </Field>
-              <Button type="submit" className="w-full">Soumettre la demande</Button>
+              <FormActions>
+                <Button type="submit">Soumettre la demande</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

@@ -1,5 +1,5 @@
 import { getLeads, createLead, convertLeadToCustomer } from "@/app/sales-actions"
-import { Badge, Button, Card, Input, Label, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog } from "@/components/ui"
+import { Badge, Button, Card, Input, Label, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, type BadgeTone, CreateDialog, FormActions } from "@/components/ui"
 
 const statusColors: Record<string, { tone: BadgeTone; label: string }> = {
   NEW:       { tone: 'info', label: 'Nouveau' },
@@ -33,7 +33,9 @@ export default async function LeadsPage() {
                 <Label htmlFor="lead-phone">Téléphone</Label>
                 <Input id="lead-phone" type="tel" name="phone" placeholder="+243 XX XXX XXXX" />
               </div>
-              <Button type="submit" className="mt-2 w-full">Ajouter le prospect</Button>
+              <FormActions>
+                <Button type="submit">Ajouter le prospect</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

@@ -1,6 +1,6 @@
 import { getRoleById, getAllPermissions, createPermission, toggleRolePermission } from "@/app/settings-actions"
 import { redirect } from "next/navigation"
-import { Button, Card, CreateDialog, Field, Input, PageHeader } from "@/components/ui"
+import { Button, Card, CreateDialog, Field, Input, PageHeader, FormActions } from "@/components/ui"
 
 export default async function RolePermissionsPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -27,7 +27,9 @@ export default async function RolePermissionsPage(props: { params: Promise<{ id:
               <Field label="Nom de l'Action (ex: VIEW_FINANCE)" htmlFor="perm-name">
                 <Input id="perm-name" type="text" name="name" placeholder="NOM_DE_LA_PERMISSION" required />
               </Field>
-              <Button type="submit" className="w-full">Créer la permission</Button>
+              <FormActions>
+                <Button type="submit">Créer la permission</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }

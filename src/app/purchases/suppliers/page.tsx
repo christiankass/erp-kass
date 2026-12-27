@@ -1,5 +1,5 @@
 import { getSuppliers, createSupplier } from "@/app/purchases-actions"
-import { Avatar, Button, Card, Input, Label, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog } from "@/components/ui"
+import { Avatar, Button, Card, Input, Label, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow, CreateDialog, FormActions } from "@/components/ui"
 
 export default async function SuppliersPage() {
   const suppliers = await getSuppliers()
@@ -23,7 +23,9 @@ export default async function SuppliersPage() {
                 <Label htmlFor="sup-phone">Téléphone</Label>
                 <Input id="sup-phone" type="tel" name="phone" placeholder="+243 XX XXX XXXX" />
               </div>
-              <Button type="submit" className="mt-2 w-full">Ajouter le fournisseur</Button>
+              <FormActions>
+                <Button type="submit">Ajouter le fournisseur</Button>
+              </FormActions>
             </form>
           </CreateDialog>
         }
