@@ -12,19 +12,19 @@ export default function SubscriptionStatusActions({ id, status, compact = false 
     <>
       {status === "ACTIVE" && (
         <ActionButton action={pauseSubscription.bind(null, id)} success="Abonnement suspendu" size={size} title="Suspendre l'abonnement"
-          confirmText="Suspendre l'abonnement ? Aucune facture ne sera générée pendant la suspension.">
+          confirmText="Aucune facture ne sera générée pendant la suspension." confirmLabel="Suspendre">
           <Pause size={14} /> {label("Suspendre")}
         </ActionButton>
       )}
       {status === "PAUSED" && (
         <ActionButton action={resumeSubscription.bind(null, id)} success="Abonnement repris" variant="primary" size={size} title="Reprendre l'abonnement"
-          confirmText="Reprendre l'abonnement ? Les périodes passées pendant la suspension ne seront pas facturées.">
+          confirmText="Les périodes passées pendant la suspension ne seront pas facturées." confirmLabel="Reprendre">
           <Play size={14} /> {label("Reprendre")}
         </ActionButton>
       )}
       {(status === "ACTIVE" || status === "PAUSED") && (
         <ActionButton action={cancelSubscription.bind(null, id)} success="Abonnement résilié" variant="danger-soft" size={size} title="Résilier l'abonnement"
-          confirmText="Résilier l'abonnement ? Plus aucune facture ne sera générée. Les factures déjà émises restent dues.">
+          confirmText="Plus aucune facture ne sera générée. Les factures déjà émises restent dues." confirmLabel="Résilier" confirmVariant="danger">
           <Ban size={14} /> {label("Résilier")}
         </ActionButton>
       )}
