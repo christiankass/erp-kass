@@ -105,7 +105,7 @@ export const en = {
     companyName: "Company Name",
     companyNamePlaceholder: "Ex: KassTech RDC",
     companyType: "Company Type",
-    companyTypePlaceholder: "Select your company type",
+    companyTypePlaceholder: "Choose a type",
     typeEURL: "EURL (Single-person Company)",
     typeSARL: "SARL (Limited Liability Company)",
     typeSA: "SA (Public Limited Company)",

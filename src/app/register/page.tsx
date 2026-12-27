@@ -82,7 +82,9 @@ export default function RegisterPage() {
     }
   }
 
-  const sectionTitle = "mb-2 border-b border-line pb-2 text-[1.1rem] font-semibold text-primary-dark"
+  // Champs par deux : côte à côte sur grand téléphone et sur PC, empilés sur tablette où chaque colonne est étroite.
+  const pair = "grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2"
+  const sectionTitle = "border-b border-line pb-2 text-base font-semibold text-primary-dark"
 
   return (
     <AuthShell
@@ -91,33 +93,35 @@ export default function RegisterPage() {
       subtitle={dict.auth.registerSubtitle}
       footer={<p>{dict.auth.alreadyHaveAccount} <Link href="/login" className="font-semibold text-primary no-underline">{dict.auth.loginHere}</Link></p>}
     >
-      {error && <Alert tone="danger" className="mb-6 text-center">{error}</Alert>}
+      {error && <Alert tone="danger" className="mb-4 text-center">{error}</Alert>}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          <div className="flex flex-col gap-5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
+          <div className="flex flex-col gap-4">
             <h3 className={sectionTitle}>{dict.auth.companyInfo}</h3>
 
-            <div>
-              <Label htmlFor="companyName" className="flex items-center gap-2">
-                <Building2 size={16} /> {dict.auth.companyName}
-              </Label>
-              <Input id="companyName" type="text" name="companyName" required placeholder={dict.auth.companyNamePlaceholder} />
+            <div className={pair}>
+              <div>
+                <Label htmlFor="companyName" className="flex items-center gap-2">
+                  <Building2 size={16} /> {dict.auth.companyName}
+                </Label>
+                <Input id="companyName" type="text" name="companyName" required placeholder={dict.auth.companyNamePlaceholder} />
+              </div>
+
+              <div>
+                <Label htmlFor="companyType">{dict.auth.companyType}</Label>
+                <Select id="companyType" name="companyType" required defaultValue="">
+                  <option value="" disabled>{dict.auth.companyTypePlaceholder}</option>
+                  <option value="EURL">{dict.auth.typeEURL}</option>
+                  <option value="SARL">{dict.auth.typeSARL}</option>
+                  <option value="SA">{dict.auth.typeSA}</option>
+                  <option value="SAS">{dict.auth.typeSAS}</option>
+                  <option value="IND">{dict.auth.typeIND}</option>
+                </Select>
+              </div>
             </div>
 
-            <div>
-              <Label htmlFor="companyType">{dict.auth.companyType}</Label>
-              <Select id="companyType" name="companyType" required defaultValue="">
-                <option value="" disabled>{dict.auth.companyTypePlaceholder}</option>
-                <option value="EURL">{dict.auth.typeEURL}</option>
-                <option value="SARL">{dict.auth.typeSARL}</option>
-                <option value="SA">{dict.auth.typeSA}</option>
-                <option value="SAS">{dict.auth.typeSAS}</option>
-                <option value="IND">{dict.auth.typeIND}</option>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className={pair}>
               <div>
                 <Label htmlFor="rccm">{dict.auth.rccm}</Label>
                 <Input id="rccm" type="text" name="rccm" placeholder={dict.auth.rccmPlaceholder} />
@@ -128,7 +132,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className={pair}>
               <div>
                 <Label htmlFor="nif">{dict.auth.nif}</Label>
                 <Input id="nif" type="text" name="nif" placeholder={dict.auth.nifPlaceholder} />
@@ -140,10 +144,10 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-4">
             <h3 className={sectionTitle}>{dict.auth.adminAccess}</h3>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className={pair}>
               <div>
                 <Label htmlFor="userName" className="flex items-center gap-2">
                   <User size={16} /> {dict.auth.adminName}
@@ -156,21 +160,23 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="email" className="flex items-center gap-2">
-                <Mail size={16} /> {dict.auth.emailLabel}
-              </Label>
-              <Input id="email" type="email" name="email" required autoComplete="email" placeholder={dict.auth.emailPlaceholder} />
+            <div className={pair}>
+              <div>
+                <Label htmlFor="email" className="flex items-center gap-2">
+                  <Mail size={16} /> {dict.auth.emailLabel}
+                </Label>
+                <Input id="email" type="email" name="email" required autoComplete="email" placeholder={dict.auth.emailPlaceholder} />
+              </div>
+
+              <div>
+                <Label htmlFor="password" className="flex items-center gap-2">
+                  <Lock size={16} /> {dict.auth.passwordLabel}
+                </Label>
+                <Input id="password" type="password" name="password" required autoComplete="new-password" placeholder={dict.auth.passwordPlaceholder} />
+              </div>
             </div>
 
             <div>
-              <Label htmlFor="password" className="flex items-center gap-2">
-                <Lock size={16} /> {dict.auth.passwordLabel}
-              </Label>
-              <Input id="password" type="password" name="password" required autoComplete="new-password" placeholder={dict.auth.passwordPlaceholder} />
-            </div>
-
-            <div className="mt-2">
               <Label className="flex items-center gap-2">
                 <AppWindow size={16} /> {dict.auth.appsLabel}
               </Label>
@@ -239,7 +245,7 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <div className="mt-4 border-t border-line pt-6">
+        <div className="border-t border-line pt-5">
           <Button type="submit" disabled={isLoading} size="lg" className="w-full">
             {isLoading ? dict.auth.creating : <>{dict.auth.createAccount} <ArrowRight size={18} /></>}
           </Button>
