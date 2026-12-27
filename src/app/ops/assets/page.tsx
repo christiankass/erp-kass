@@ -18,7 +18,7 @@ export default async function AssetsPage() {
         actions={
           <Card className="px-6 py-4 text-center">
             <div className="text-[0.8rem] font-semibold text-muted uppercase">{dict.ops.totalValue}</div>
-            <div className="text-2xl font-extrabold text-primary-dark">
+            <div className="text-2xl font-semibold tracking-tight text-primary-dark">
               {formatMoney(totalValue, currency)}
             </div>
           </Card>

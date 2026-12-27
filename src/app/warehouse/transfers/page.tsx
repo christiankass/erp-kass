@@ -16,7 +16,7 @@ export default async function TransfersPage() {
       <PageHeader title={dict.warehouse.transfersTitle} subtitle={dict.warehouse.transfersSubtitle} />
 
       <Card className="mx-auto max-w-[800px]">
-        <h2 className="mb-8 text-[1.2rem] font-extrabold">{dict.warehouse.newStockMovement}</h2>
+        <h2 className="mb-8 text-[1.2rem] font-semibold tracking-tight">{dict.warehouse.newStockMovement}</h2>
 
         <form action={transferStock} className="flex flex-col gap-6">
           <div className={step}>

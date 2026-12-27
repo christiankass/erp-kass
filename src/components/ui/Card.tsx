@@ -8,7 +8,7 @@ type CardProps = ComponentProps<"div"> & {
 
 /** Classes d'une carte, pour donner l'apparence d'une carte à un autre élément (ex. un formulaire). */
 export const cardClasses =
-  "rounded-card border border-line/80 bg-surface p-5 shadow-card transition-shadow duration-200 hover:shadow-card-hover md:p-7"
+  "rounded-card border border-line bg-surface p-5 shadow-card md:p-6"
 
 export function Card({ className, flush, ...props }: CardProps) {
   return (
@@ -34,7 +34,7 @@ export function CardHeader({
   return (
     <div className={cn("mb-5 flex flex-wrap items-start justify-between gap-3", className)}>
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <h2 className="text-[0.9375rem] font-semibold tracking-tight text-ink">{title}</h2>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

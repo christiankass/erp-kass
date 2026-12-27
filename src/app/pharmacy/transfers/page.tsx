@@ -16,7 +16,7 @@ export default async function TransfersPage() {
       <PageHeader title={dict.pharmacy.transfersTitle} subtitle={dict.pharmacy.transfersSubtitle} />
 
       <Card className="mx-auto max-w-[800px]">
-        <h2 className="mb-8 text-[1.2rem] font-extrabold">{dict.pharmacy.newStockMovement}</h2>
+        <h2 className="mb-8 text-[1.2rem] font-semibold tracking-tight">{dict.pharmacy.newStockMovement}</h2>
 
         <form action={transferStock} className="flex flex-col gap-6">
           <div className={step}>
@@ -59,8 +59,8 @@ export default async function TransfersPage() {
             </div>
           </div>
 
-          <div className="rounded-control border border-sky-200 bg-sky-50 p-4 sm:p-6">
-            <h3 className="mb-4 text-base font-bold text-sky-700">{dict.pharmacy.step3}</h3>
+          <div className="rounded-control border border-brand-200 bg-primary-light p-4 sm:p-6">
+            <h3 className="mb-4 text-base font-bold text-primary-dark">{dict.pharmacy.step3}</h3>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label={dict.pharmacy.formBatchNumberRequired} htmlFor="tr-batch">
                 <Input id="tr-batch" type="text" name="batchNumber" placeholder={dict.pharmacy.phBatchNumber} required />

@@ -50,7 +50,7 @@ export function Table({
   ...props
 }: ComponentProps<"table"> & { containerClassName?: string; stackOnMobile?: boolean | "lg" }) {
   return (
-    <TableFrame className={cn("overflow-x-auto rounded-xl border border-line bg-surface [-webkit-overflow-scrolling:touch]", containerClassName)}>
+    <TableFrame className={cn("overflow-x-auto rounded-card border border-line bg-surface [-webkit-overflow-scrolling:touch]", containerClassName)}>
       <table className={cn("w-full border-separate border-spacing-0 text-left", className) + (stackOnMobile === "lg" ? " " + stackedLg : stackOnMobile ? " " + stacked : "")} {...props} />
     </TableFrame>
   )
@@ -65,14 +65,14 @@ export function TBody({ className, ...props }: ComponentProps<"tbody">) {
 }
 
 export function Tr({ className, ...props }: ComponentProps<"tr">) {
-  return <tr className={cn("transition-colors [&:hover>td]:bg-slate-100", className)} {...props} />
+  return <tr className={cn("transition-colors [&:hover>td]:bg-subtle", className)} {...props} />
 }
 
 export function Th({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "border-b border-line bg-slate-50 p-3 text-xs font-semibold tracking-wider whitespace-nowrap text-muted uppercase md:px-4 md:py-5 md:text-[0.85rem]",
+        "border-b border-line bg-subtle px-3 py-2.5 text-xs font-medium tracking-wide whitespace-nowrap text-muted uppercase md:px-4 md:py-3",
         className,
       )}
       {...props}
@@ -81,7 +81,7 @@ export function Th({ className, ...props }: ComponentProps<"th">) {
 }
 
 export function Td({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("border-b border-line p-3 text-[0.9rem] text-ink md:px-4 md:py-5 md:text-[0.95rem]", className)} {...props} />
+  return <td className={cn("border-b border-line px-3 py-3 text-sm text-ink md:px-4 md:py-3.5", className)} {...props} />
 }
 
 /** Ligne affichée quand le tableau est vide. */

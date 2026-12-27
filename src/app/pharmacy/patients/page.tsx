@@ -79,7 +79,7 @@ export default async function PatientsPage() {
                   </Td>
                   <Td className="whitespace-nowrap">{patient.birthDate ? new Date(patient.birthDate).toLocaleDateString('fr-FR') : '-'}</Td>
                   <Td className="text-[0.9rem]">{patient.allergies ? <span className="text-red-700">⚠️ {patient.allergies}</span> : <span className="text-muted">{dict.pharmacy.none}</span>}</Td>
-                  <Td className="text-[0.9rem]">{patient.chronicDiseases ? <span className="text-sky-700">{patient.chronicDiseases}</span> : <span className="text-muted">{dict.pharmacy.none}</span>}</Td>
+                  <Td className="text-[0.9rem]">{patient.chronicDiseases ? <span className="text-primary-dark">{patient.chronicDiseases}</span> : <span className="text-muted">{dict.pharmacy.none}</span>}</Td>
                   <Td>
                     <ButtonLink href={`/pharmacy/patients/${patient.id}/prescriptions/new`} size="sm" className="whitespace-nowrap">{dict.pharmacy.btnPrescription}</ButtonLink>
                   </Td>

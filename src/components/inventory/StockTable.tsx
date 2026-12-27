@@ -72,7 +72,7 @@ export function StockTable({ stocks, labels }: { stocks: StockRow[]; labels: Sto
                   ) : '—'}
                 </Td>
                 <Td className="text-right">
-                  <span className={cn("text-[1.1rem] font-extrabold", stock.quantity === 0 && "text-red-700")}>{stock.quantity}</span>
+                  <span className={cn("text-[1.1rem] font-semibold tracking-tight", stock.quantity === 0 && "text-red-700")}>{stock.quantity}</span>
                 </Td>
               </Tr>
             )

@@ -6,12 +6,15 @@ import { cn } from "@/lib/cn"
  * zoome à chaque saisie), un peu plus petite à partir de la tablette.
  */
 const control =
-  "min-h-11 w-full min-w-0 rounded-control border border-line bg-slate-50 px-4 py-3 text-base text-ink transition-all duration-200 outline-none md:text-[0.95rem] " +
-  "placeholder:text-slate-400 focus:border-primary focus:bg-white focus:ring-3 focus:ring-primary/15 " +
-  "disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-red-400"
+  "min-h-11 w-full min-w-0 rounded-control border border-line-strong bg-surface px-3 py-2.5 text-base text-ink shadow-control transition-[border-color,box-shadow] duration-150 outline-none md:text-sm lg:min-h-10 lg:py-2 " +
+  "placeholder:text-slate-400 hover:border-slate-400 focus:border-primary focus:ring-3 focus:ring-primary/20 " +
+  "disabled:cursor-not-allowed disabled:bg-subtle disabled:opacity-70 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/20"
+
+const selectArrow =
+  "appearance-none bg-[length:1rem] bg-[position:right_0.75rem_center] bg-no-repeat pr-9 bg-[image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%2364748b%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E)]"
 
 export function Label({ className, ...props }: ComponentProps<"label">) {
-  return <label className={cn("mb-2 block text-sm font-semibold text-ink", className)} {...props} />
+  return <label className={cn("mb-1.5 block text-sm font-medium text-slate-700", className)} {...props} />
 }
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
@@ -19,7 +22,8 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(control, "cursor-pointer", className)} {...props} />
+  // Flèche dessinée par le design system (la flèche native change d'un navigateur à l'autre)
+  return <select className={cn(control, selectArrow, "cursor-pointer", className)} {...props} />
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
@@ -29,8 +33,8 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 /** Case à cocher avec son libellé. */
 export function Checkbox({ label, className, ...props }: Omit<ComponentProps<"input">, "type"> & { label: ReactNode }) {
   return (
-    <label className={cn("flex cursor-pointer items-center gap-2 text-[0.9rem]", className)}>
-      <input type="checkbox" className="size-4 shrink-0 cursor-pointer accent-primary" {...props} />
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-2.5 text-sm lg:min-h-0", className)}>
+      <input type="checkbox" className="size-4 shrink-0 cursor-pointer rounded accent-primary" {...props} />
       <span className="font-medium">{label}</span>
     </label>
   )

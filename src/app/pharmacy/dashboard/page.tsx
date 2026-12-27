@@ -53,7 +53,7 @@ export default async function PharmacyDashboard() {
       </StatGrid>
 
       <PanelGrid>
-        <ListCard title={dict.pharmacy.expiringLotsSection} titleClassName="text-sky-700" empty={dict.pharmacy.noExpiringLots} isEmpty={expiringLots.length === 0}>
+        <ListCard title={dict.pharmacy.expiringLotsSection} titleClassName="text-primary-dark" empty={dict.pharmacy.noExpiringLots} isEmpty={expiringLots.length === 0}>
           {expiringLots.map(stock => {
             const isExpired = new Date(stock.expirationDate!) < new Date()
             return (

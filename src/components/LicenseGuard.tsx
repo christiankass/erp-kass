@@ -28,7 +28,7 @@ export default function LicenseGuard({
           <div className="mb-6 flex justify-center text-red-700">
             <AlertTriangle size={48} />
           </div>
-          <h1 className="mb-2 text-center text-[1.8rem] font-extrabold">
+          <h1 className="mb-2 text-center text-[1.8rem] font-semibold tracking-tight">
             Abonnement Expiré
           </h1>
           <p className="mb-8 text-center text-muted">

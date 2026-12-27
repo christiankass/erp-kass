@@ -6,27 +6,27 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "gh
 export type ButtonSize = "sm" | "md" | "lg" | "icon"
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-white shadow-primary hover:-translate-y-px hover:bg-primary-dark hover:shadow-primary-hover",
-  secondary: "bg-slate-100 text-ink hover:bg-slate-200",
-  outline: "border border-line bg-surface text-ink hover:bg-slate-50",
-  danger: "bg-red-500 text-white hover:bg-red-600",
-  success: "bg-emerald-500 text-white hover:bg-emerald-600",
-  "primary-soft": "bg-primary-light text-primary-dark hover:bg-sky-200",
-  "danger-soft": "bg-red-100 text-red-700 hover:bg-red-200",
-  "success-soft": "bg-green-100 text-green-800 hover:bg-green-200",
-  "danger-ghost": "bg-transparent px-2 text-red-500 shadow-none hover:bg-red-50 hover:text-red-600",
-  ghost: "bg-transparent text-muted hover:bg-slate-100 hover:text-ink",
+  primary: "bg-primary text-white shadow-primary hover:bg-primary-dark hover:shadow-primary-hover",
+  secondary: "bg-slate-100 text-ink hover:bg-slate-200/80",
+  outline: "border-line-strong bg-surface text-ink shadow-control hover:border-slate-400 hover:bg-subtle",
+  danger: "bg-red-600 text-white shadow-control hover:bg-red-700",
+  success: "bg-emerald-600 text-white shadow-control hover:bg-emerald-700",
+  "primary-soft": "bg-primary-light text-primary-dark hover:bg-primary-soft",
+  "danger-soft": "bg-red-50 text-red-700 hover:bg-red-100",
+  "success-soft": "bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+  "danger-ghost": "bg-transparent px-2 text-red-600 shadow-none hover:bg-red-50 hover:text-red-700",
+  ghost: "bg-transparent text-slate-600 hover:bg-slate-100 hover:text-ink",
   // Action discrète dans un tableau ou une liste (« Éditer », « Retirer ») : texte seul, sans fond
-  link: "border-0 bg-transparent text-primary-dark shadow-none hover:text-primary hover:underline active:scale-100",
-  "danger-link": "border-0 bg-transparent text-red-500 shadow-none hover:text-red-600 hover:underline active:scale-100",
+  link: "border-0 bg-transparent text-primary shadow-none hover:text-primary-dark hover:underline active:scale-100",
+  "danger-link": "border-0 bg-transparent text-red-600 shadow-none hover:text-red-700 hover:underline active:scale-100",
 }
 
 const sizes: Record<ButtonSize, string> = {
   // Hauteur de ligne fixée après la taille du texte : <button> et <a> ont ainsi la même hauteur
   // Écran tactile (< 1024 px) : 44 px de haut au minimum ; ordinateur : tailles compactes
-  sm: "min-h-11 px-3 py-1.5 text-sm leading-5 lg:min-h-0",
-  md: "min-h-11 px-5 py-2.5 text-[0.95rem] leading-5 md:text-[0.9rem] lg:min-h-0",
-  lg: "min-h-12 px-6 py-3 text-base leading-6",
+  sm: "min-h-11 px-3 py-1.5 text-sm leading-5 lg:min-h-8 lg:text-[0.8125rem]",
+  md: "min-h-11 px-4 py-2 text-sm leading-5 lg:min-h-10",
+  lg: "min-h-12 px-5 py-3 text-base leading-6",
   icon: "size-11 p-0 lg:size-10",
 }
 
@@ -37,8 +37,8 @@ export function buttonClasses({
   className,
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
   return cn(
-    "inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-center font-semibold whitespace-normal sm:whitespace-nowrap no-underline transition-all duration-200 outline-none",
-    "focus-visible:ring-3 focus-visible:ring-primary/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent text-center font-medium whitespace-normal sm:whitespace-nowrap no-underline transition-[color,background-color,border-color,box-shadow,transform] duration-150 outline-none [&_svg]:shrink-0",
+    "focus-visible:ring-3 focus-visible:ring-primary/35 focus-visible:ring-offset-1 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     // Les variantes « lien » gardent la taille de texte mais pas les marges intérieures

@@ -156,7 +156,7 @@ export default function QuoteForm({ customers, products, currency }: QuoteFormPr
       <div className="mt-8 flex justify-end border-t border-line pt-6">
         <div className="text-right">
           <div className="mb-2 text-muted">Total du devis</div>
-          <div className="text-[1.75rem] font-extrabold text-primary">
+          <div className="text-[1.75rem] font-semibold tracking-tight text-primary">
             {formatMoney(calculateTotal(), currency)}
           </div>
           <Button type="submit" size="lg" className="mt-6" disabled={loading}>

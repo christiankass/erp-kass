@@ -90,7 +90,7 @@ export function CompanyLogoForm({ logoUrl, companyName }: { logoUrl: string | nu
           <img src={shown} alt={`Logo de ${companyName}`} className="max-h-full max-w-full object-contain" />
         ) : (
           <div className="text-center">
-            <div className="text-xl font-extrabold break-words text-ink">{companyName}</div>
+            <div className="text-xl font-semibold tracking-tight break-words text-ink">{companyName}</div>
             <div className="mt-1 text-[0.8rem] text-muted">Aucun logo : le nom s&apos;affiche sur les documents</div>
           </div>
         )}

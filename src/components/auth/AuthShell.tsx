@@ -38,7 +38,7 @@ export function AuthShell({
             priority
           />
           <div className="min-w-0">
-            <h2 className="text-2xl font-extrabold text-ink">{title}</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-ink">{title}</h2>
             {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
           </div>
         </div>

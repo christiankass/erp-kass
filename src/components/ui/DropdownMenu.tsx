@@ -63,7 +63,7 @@ export function DropdownMenu({
           id={menuId}
           role="menu"
           className={cn(
-            "absolute top-full z-[1000] mt-2 w-60 max-w-[calc(100vw-2rem)] animate-fade-in overflow-hidden rounded-xl border border-line bg-white shadow-popover",
+            "absolute top-full z-[1000] mt-2 w-64 max-w-[calc(100vw-2rem)] animate-fade-in overflow-hidden rounded-card border border-line bg-surface shadow-popover",
             align === "end" ? "right-0" : "left-0",
             className,
           )}
@@ -77,8 +77,8 @@ export function DropdownMenu({
 
 const itemClasses = (tone: "default" | "danger") =>
   cn(
-    "flex w-full cursor-pointer items-center gap-3 rounded-md px-4 py-3 text-left text-[0.9rem] no-underline transition-colors duration-200",
-    tone === "danger" ? "text-red-600 hover:bg-red-100 [&_svg]:text-red-600" : "text-ink hover:bg-slate-100 [&_svg]:text-muted",
+    "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm no-underline transition-colors duration-150 lg:min-h-9",
+    tone === "danger" ? "text-red-600 hover:bg-red-50 [&_svg]:text-red-600" : "text-ink hover:bg-slate-100 [&_svg]:text-muted",
   )
 
 /** Action du menu : lien (`href`) ou bouton (`onClick`). */
@@ -110,14 +110,14 @@ export function DropdownMenuItem({
 
 /** En-tête d'information en haut du menu (nom, e-mail…). */
 export function DropdownMenuHeader({ children }: { children: ReactNode }) {
-  return <div className="border-b border-line bg-slate-50 p-4">{children}</div>
+  return <div className="border-b border-line px-4 py-3">{children}</div>
 }
 
 /** Groupe d'actions, avec un séparateur optionnel au-dessus. */
 export function DropdownMenuGroup({ children }: { children: ReactNode }) {
-  return <div className="p-2">{children}</div>
+  return <div className="p-1.5">{children}</div>
 }
 
 export function DropdownMenuSeparator() {
-  return <div role="separator" className="my-2 h-px bg-line" />
+  return <div role="separator" className="-mx-1.5 my-1.5 h-px bg-line" />
 }

@@ -4,12 +4,12 @@ import { cn } from "@/lib/cn"
 export type BadgeTone = "success" | "info" | "warning" | "danger" | "neutral" | "purple"
 
 const tones: Record<BadgeTone, string> = {
-  success: "bg-green-100 text-green-800 before:bg-green-600",
-  info: "bg-sky-100 text-sky-800 before:bg-sky-500",
-  warning: "bg-amber-100 text-amber-800 before:bg-amber-600",
-  danger: "bg-red-100 text-red-800 before:bg-red-500",
-  neutral: "bg-slate-100 text-slate-700 before:bg-slate-400",
-  purple: "bg-violet-100 text-violet-800 before:bg-violet-500",
+  success: "bg-emerald-50 text-emerald-700 ring-emerald-600/20 before:bg-emerald-500",
+  info: "bg-brand-50 text-brand-700 ring-brand-600/20 before:bg-brand-500",
+  warning: "bg-amber-50 text-amber-800 ring-amber-600/25 before:bg-amber-500",
+  danger: "bg-red-50 text-red-700 ring-red-600/20 before:bg-red-500",
+  neutral: "bg-slate-50 text-slate-700 ring-slate-500/20 before:bg-slate-400",
+  purple: "bg-violet-50 text-violet-700 ring-violet-600/20 before:bg-violet-500",
 }
 
 type BadgeProps = ComponentProps<"span"> & {
@@ -22,7 +22,7 @@ export function Badge({ tone = "neutral", dot = true, className, ...props }: Bad
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.8125rem] font-semibold whitespace-nowrap md:text-xs",
+        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[0.8125rem] leading-5 font-medium whitespace-nowrap ring-1 ring-inset md:text-xs",
         dot && "before:block before:size-1.5 before:shrink-0 before:rounded-full before:content-['']",
         tones[tone],
         className,

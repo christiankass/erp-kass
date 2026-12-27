@@ -113,7 +113,7 @@ export default function TwoFactorCard({ enabled: initialEnabled, recoveryCodesLe
       {codes && <RecoveryCodes codes={codes} email={email} onDone={() => setCodes(null)} />}
 
       {!enabled && !setup && (
-        <Button disabled={busy} onClick={begin}>Activer la double authentification</Button>
+        <Button disabled={busy} onClick={begin} className="max-sm:w-full">Activer</Button>
       )}
 
       {!enabled && setup && (
