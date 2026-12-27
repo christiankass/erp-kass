@@ -84,7 +84,7 @@ export default async function CustomerDetailsPage({ params }: { params: Promise<
 
         {/* Dossier Médical (Pharmacie) */}
         <Card>
-          <h2 className="mb-6 text-[1.1rem] font-bold text-sky-700">Dossier Médical (Pharmacie)</h2>
+          <h2 className="mb-6 text-[1.1rem] font-bold text-primary-dark">Dossier Médical (Pharmacie)</h2>
           <dl className="flex flex-col gap-4">
             {medical.map(([label, value, alert]) => (
               <div key={label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
@@ -156,7 +156,7 @@ export default async function CustomerDetailsPage({ params }: { params: Promise<
         {/* Ordonnances */}
         <Card className="min-w-0 lg:col-span-2">
           <CardHeader
-            title={<span className="text-sky-700">Ordonnances & Prescriptions</span>}
+            title={<span className="text-primary-dark">Ordonnances & Prescriptions</span>}
             actions={<ButtonLink href={`/pharmacy/patients/${customer.id}/prescriptions/new`} size="sm">+ Ajouter une ordonnance</ButtonLink>}
           />
           {customer.prescriptions.length === 0 ? (

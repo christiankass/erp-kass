@@ -184,7 +184,7 @@ export default function InvoiceForm({ customers, products, currency, defaultTaxR
               <span>TVA {b.rate} %</span><span>{formatMoney(b.tax, currency)}</span>
             </div>
           ))}
-          <div className="flex justify-between border-t border-line py-3 text-[1.4rem] font-extrabold text-primary">
+          <div className="flex justify-between border-t border-line py-3 text-[1.4rem] font-semibold tracking-tight text-primary">
             <span>Total TTC</span><span>{formatMoney(totals.total, currency)}</span>
           </div>
           <Button type="submit" size="lg" className="mt-4 w-full" disabled={loading}>

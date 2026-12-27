@@ -18,10 +18,10 @@ interface UserProfileDropdownProps {
 export default function UserProfileDropdown({ session, companyName, dict, avatarUrl }: UserProfileDropdownProps) {
   return (
     <DropdownMenu
-      triggerClassName="flex items-center gap-1.5 rounded-lg p-1 hover:bg-slate-100 md:gap-4 md:p-2"
+      triggerClassName="flex min-h-11 items-center gap-2 rounded-control p-1 pr-1.5 hover:bg-slate-100 md:gap-2.5 md:pr-2 lg:min-h-0"
       trigger={open => (
         <>
-          <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-light text-[1.1rem] font-bold text-primary-dark">
+          <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-950 text-[0.8125rem] font-semibold text-white">
             {avatarUrl ? (
               <Image src={avatarUrl} alt="Avatar" fill className="object-cover" />
             ) : (
@@ -30,8 +30,8 @@ export default function UserProfileDropdown({ session, companyName, dict, avatar
           </div>
           <div className="flex items-center gap-2 text-left">
             <div className="hidden md:block">
-              <div className="text-[0.9rem] font-semibold text-ink">{session?.user?.name || 'Visiteur'}</div>
-              <div className="text-xs text-muted">{session ? companyName : dict.topbar.notConnected}</div>
+              <div className="text-sm leading-tight font-medium text-ink">{session?.user?.name || 'Visiteur'}</div>
+              <div className="text-xs leading-tight text-muted">{session ? companyName : dict.topbar.notConnected}</div>
             </div>
             <ChevronDown size={16} className={cn("text-muted transition-transform duration-200", open && "rotate-180")} />
           </div>
@@ -41,8 +41,8 @@ export default function UserProfileDropdown({ session, companyName, dict, avatar
       {session && (
         <>
           <DropdownMenuHeader>
-            <div className="text-[0.9rem] font-semibold text-ink">{session.user?.name}</div>
-            <div className="truncate text-[0.8rem] text-muted">{session.user?.email}</div>
+            <div className="text-sm font-medium text-ink">{session.user?.name}</div>
+            <div className="truncate text-[0.8125rem] text-muted">{session.user?.email}</div>
           </DropdownMenuHeader>
           <DropdownMenuGroup>
             <DropdownMenuItem href="/settings/profile">

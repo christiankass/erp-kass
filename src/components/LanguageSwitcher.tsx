@@ -25,13 +25,15 @@ export default function LanguageSwitcher({ currentLocale }: { currentLocale: str
       disabled={isPending}
       aria-label={currentLocale === 'fr' ? 'Switch to English' : 'Passer en français'}
       className={cn(
-        "flex min-h-11 cursor-pointer items-center gap-2 border-r border-line pr-3 text-[0.9rem] font-semibold text-muted lg:pr-6",
+        "flex min-h-11 cursor-pointer items-center rounded-control p-0.5 text-xs font-semibold text-muted outline-none focus-visible:ring-3 focus-visible:ring-primary/35 lg:min-h-0",
         isPending && "cursor-wait opacity-50",
       )}
     >
-      <span className={currentLocale === 'fr' ? 'text-primary' : undefined}>FR</span>
-      <span className="text-line">|</span>
-      <span className={currentLocale === 'en' ? 'text-primary' : undefined}>EN</span>
+      {/* Sélecteur à deux positions : la langue active est mise en relief */}
+      <span className="flex items-center rounded-control border border-line bg-subtle p-0.5">
+        <span className={cn("rounded-md px-2 py-1", currentLocale === 'fr' ? 'bg-surface text-ink shadow-control' : 'hover:text-ink')}>FR</span>
+        <span className={cn("rounded-md px-2 py-1", currentLocale === 'en' ? 'bg-surface text-ink shadow-control' : 'hover:text-ink')}>EN</span>
+      </span>
     </button>
   )
 }

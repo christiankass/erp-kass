@@ -51,7 +51,7 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={close} title={title}>
       <form onSubmit={submit}>
-        <div className="space-y-3 text-[0.95rem] text-ink">{children}</div>
+        <div className="space-y-3 text-sm leading-relaxed text-slate-700">{children}</div>
         {needsReason && (
           <div className="mt-5">
             <Label htmlFor="confirm-reason">{reasonLabel}</Label>

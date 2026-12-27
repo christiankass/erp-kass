@@ -31,21 +31,21 @@ export function Modal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[1000] flex animate-fade-in items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[1000] flex animate-fade-in items-end justify-center bg-slate-950/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={e => e.stopPropagation()}
         className={cn(
-          "max-h-[92dvh] w-full overflow-y-auto rounded-t-card bg-surface p-6 text-left font-normal text-ink shadow-[0_10px_25px_rgb(0_0_0/0.2)] sm:max-w-[500px] sm:rounded-card sm:p-8",
+          "max-h-[92dvh] w-full animate-slide-up overflow-y-auto rounded-t-card border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-left font-normal text-ink shadow-popover sm:max-w-[500px] sm:rounded-card sm:p-6",
           className,
         )}
       >
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight">{title}</h2>
           <IconButton label="Fermer" size="sm" onClick={onClose}>
-            <X size={22} />
+            <X size={20} />
           </IconButton>
         </div>
         {children}

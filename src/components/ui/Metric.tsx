@@ -5,9 +5,9 @@ import { Card } from "./Card"
 /** Petite carte « libellé + valeur » (montants, compteurs en tête de liste). */
 export function Metric({ label, value, valueClassName, className }: { label: ReactNode; value: ReactNode; valueClassName?: string; className?: string }) {
   return (
-    <Card className={cn("p-5 md:p-6", className)}>
-      <div className="text-[0.85rem] text-muted">{label}</div>
-      <div className={cn("text-xl font-extrabold wrap-anywhere md:text-[1.4rem]", valueClassName)}>{value}</div>
+    <Card className={cn("p-4 md:p-5", className)}>
+      <div className="text-sm font-medium text-muted">{label}</div>
+      <div className={cn("mt-1 text-xl font-semibold tracking-tight tabular-nums wrap-anywhere text-ink md:text-2xl", valueClassName)}>{value}</div>
     </Card>
   )
 }

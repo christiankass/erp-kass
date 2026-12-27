@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { Toaster } from "react-hot-toast";
 import Sidebar from "@/components/Sidebar";
 import { getServerSession } from "next-auth/next";
@@ -10,6 +12,7 @@ import { headers } from "next/headers";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import UserProfileDropdown from "@/components/UserProfileDropdown";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 
 
@@ -91,34 +94,29 @@ export default async function RootLayout({
   }
 
   const topbar = (
-    <header className="z-[5] flex h-topbar shrink-0 items-center justify-between gap-3 bg-surface py-0 pr-4 pl-14 shadow-[0_1px_10px_rgb(0_0_0/0.03)] lg:px-8 print:hidden">
+    <header className="z-[5] flex h-topbar shrink-0 items-center justify-between gap-3 border-b border-line bg-surface py-0 pr-3 pl-14 sm:pr-4 lg:px-8 print:hidden">
       <div className="flex min-w-0 flex-1 items-center">
-        {/* Téléphone : nom de l'entreprise seul, sur deux lignes au besoin, au lieu d'un titre coupé */}
-        <h2 className="line-clamp-2 text-sm leading-tight font-bold wrap-break-word text-ink sm:truncate sm:text-base lg:text-xl">
-          {session ? (
-            <>
-              <span className="hidden sm:inline">{dict.topbar.space} </span>
-              {companyName}
-            </>
-          ) : (
-            dict.topbar.welcome
-          )}
-        </h2>
+        {session ? (
+          <Breadcrumbs dict={dict} isMainCompany={session.user?.isMainCompany} fallback={companyName} />
+        ) : (
+          <p className="truncate text-[0.9375rem] font-semibold text-ink">{dict.topbar.welcome}</p>
+        )}
       </div>
-      <div className="flex shrink-0 items-center gap-3 lg:gap-6">
+      <div className="flex shrink-0 items-center gap-2 lg:gap-4">
         <LanguageSwitcher currentLocale={locale} />
+        <span className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
         <UserProfileDropdown session={session} companyName={companyName} dict={dict} avatarUrl={avatarUrl} />
       </div>
     </header>
   );
 
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <Toaster position="bottom-right" />
         <LicenseGuard isExpired={isExpired} validUntil={validUntil}>
           <I18nProvider dict={dict}>
-            <LayoutWrapper sidebar={session ? <Sidebar activeModules={activeModules} isMainCompany={session.user?.isMainCompany} dict={dict} /> : null} topbar={topbar}>
+            <LayoutWrapper sidebar={session ? <Sidebar activeModules={activeModules} isMainCompany={session.user?.isMainCompany} companyName={companyName} dict={dict} /> : null} topbar={topbar}>
               {children}
             </LayoutWrapper>
           </I18nProvider>

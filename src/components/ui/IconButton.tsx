@@ -5,7 +5,7 @@ export type IconButtonTone = "neutral" | "primary" | "danger" | "inverse"
 export type IconButtonSize = "sm" | "md"
 
 const tones: Record<IconButtonTone, string> = {
-  neutral: "text-muted hover:bg-slate-100 hover:text-ink",
+  neutral: "text-slate-500 hover:bg-slate-100 hover:text-ink",
   primary: "text-primary-dark hover:bg-primary-light",
   danger: "text-red-500 hover:bg-red-50 hover:text-red-600",
   inverse: "text-white/80 hover:bg-white/10 hover:text-white",
@@ -21,7 +21,7 @@ const sizes: Record<IconButtonSize, string> = {
 export function iconButtonClasses({ tone = "neutral", size = "md", className }: { tone?: IconButtonTone; size?: IconButtonSize; className?: string } = {}) {
   return cn(
     "inline-flex shrink-0 cursor-pointer items-center justify-center transition-colors duration-200 outline-none",
-    "focus-visible:ring-3 focus-visible:ring-primary/30 disabled:pointer-events-none disabled:opacity-40",
+    "focus-visible:ring-3 focus-visible:ring-primary/35 disabled:pointer-events-none disabled:opacity-40",
     tones[tone],
     sizes[size],
     className,

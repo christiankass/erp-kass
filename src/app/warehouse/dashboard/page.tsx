@@ -56,7 +56,7 @@ export default async function WarehouseDashboard() {
       <PanelGrid>
         <Card className="min-w-0">
           <CardHeader
-            title={<span className="text-sky-700">{dict.warehouse.recentMovements}</span>}
+            title={<span className="text-primary-dark">{dict.warehouse.recentMovements}</span>}
             actions={<ButtonLink href="/inventory/transactions" variant="outline" size="sm">{dict.warehouse.viewAll}</ButtonLink>}
             className="items-center"
           />

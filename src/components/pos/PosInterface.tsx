@@ -229,7 +229,7 @@ export default function PosInterface({ products, currency, company, onCheckout }
                     {product.stock} en stock
                   </span>
                 )}
-                <span className="text-[1.05rem] font-extrabold text-primary md:text-[1.2rem]">
+                <span className="text-[1.05rem] font-semibold tracking-tight text-primary md:text-[1.2rem]">
                   {formatCurrency(product.price)}
                 </span>
               </div>
@@ -248,7 +248,7 @@ export default function PosInterface({ products, currency, company, onCheckout }
 
         {/* En-tête Panier */}
         <div className="flex items-center justify-between border-b border-line bg-slate-50 px-6 py-5">
-          <h2 className="flex items-center gap-2 text-[1.2rem] font-extrabold text-primary-dark">
+          <h2 className="flex items-center gap-2 text-[1.2rem] font-semibold tracking-tight text-primary-dark">
             <ShoppingCart size={20} />
             Ticket en cours
           </h2>
@@ -292,7 +292,7 @@ export default function PosInterface({ products, currency, company, onCheckout }
                   <span className="w-[30px] text-center text-[0.9rem] font-bold">{item.quantity}</span>
                   <IconButton label="Augmenter" size="sm" className="rounded-none text-ink hover:bg-slate-200" onClick={() => updateQuantity(item.id, 1)}><Plus size={14} /></IconButton>
                 </div>
-                <div className="min-w-[60px] text-right font-extrabold whitespace-nowrap">
+                <div className="min-w-[60px] text-right font-semibold tracking-tight whitespace-nowrap">
                   {formatCurrency(item.price * item.quantity)}
                 </div>
                 <IconButton label="Retirer" tone="danger" size="sm" onClick={() => removeFromCart(item.id)}>
@@ -307,7 +307,7 @@ export default function PosInterface({ products, currency, company, onCheckout }
         <div className="bg-primary-dark p-6 text-white">
           <div className="mb-6 flex items-end justify-between gap-3">
             <span className="text-[1.1rem] font-semibold opacity-80">Total à payer</span>
-            <span className="text-[2rem] leading-none font-extrabold">{formatCurrency(totalCart)}</span>
+            <span className="text-[2rem] leading-none font-semibold tracking-tight">{formatCurrency(totalCart)}</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">

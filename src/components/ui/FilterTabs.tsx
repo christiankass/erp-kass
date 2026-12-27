@@ -12,8 +12,8 @@ export function FilterTabs({ items, className }: { items: { href: string; label:
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-[0.8rem] font-semibold no-underline transition-colors duration-200 lg:min-h-0",
-            item.active ? "bg-primary text-white shadow-primary" : "bg-slate-100 text-ink hover:bg-slate-200",
+            "inline-flex min-h-11 items-center rounded-control border px-3 py-1.5 text-[0.8125rem] font-medium no-underline transition-colors duration-150 lg:min-h-8",
+            item.active ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-slate-600 shadow-control hover:border-slate-400 hover:text-ink",
           )}
         >
           {item.label}

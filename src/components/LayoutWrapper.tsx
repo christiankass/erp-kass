@@ -56,7 +56,7 @@ export default function LayoutWrapper({
             // Ordinateur : barre latérale fixe. Téléphone et tablette : tiroir qui glisse depuis la gauche.
             "fixed inset-y-0 left-0 z-[1100] w-[min(var(--spacing-sidebar),85vw)] -translate-x-full transition-transform duration-250 ease-out",
             "lg:static lg:z-10 lg:w-sidebar lg:translate-x-0 lg:transition-none print:hidden",
-            menuOpen && "translate-x-0 shadow-[8px_0_30px_rgb(15_23_42/0.25)]",
+            menuOpen && "translate-x-0 shadow-popover",
           )}
         >
           {sidebar}
@@ -65,7 +65,7 @@ export default function LayoutWrapper({
       {sidebar && (
         <div
           className={cn(
-            "fixed inset-0 z-[1050] bg-slate-900/45 transition-opacity duration-250 lg:hidden print:hidden",
+            "fixed inset-0 z-[1050] bg-slate-950/40 backdrop-blur-[2px] transition-opacity duration-250 lg:hidden print:hidden",
             menuOpen ? "opacity-100" : "pointer-events-none opacity-0",
           )}
           onClick={() => setMenuOpen(false)}
@@ -90,8 +90,9 @@ export default function LayoutWrapper({
         )}
         {topbar}
         {/* Téléphone : dans un formulaire, les boutons (sauf petits) occupent toute la largeur */}
-        <main className="flex-1 overflow-y-auto max-sm:[&_form_[data-slot=button]:not([data-size=sm]):not([data-size=icon])]:w-full p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-10 print:overflow-visible print:p-0">
-          {children}
+        <main className="flex-1 overflow-y-auto max-sm:[&_form_[data-slot=button]:not([data-size=sm]):not([data-size=icon])]:w-full p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-8 print:overflow-visible print:p-0">
+          {/* Grand écran : contenu limité à 1536 px de large, centré */}
+          <div className="mx-auto w-full max-w-screen-2xl">{children}</div>
         </main>
       </div>
     </div>

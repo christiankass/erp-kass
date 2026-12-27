@@ -15,18 +15,35 @@
 @import "tailwindcss";
 
 @theme {
-  /* Polices */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Oxygen, ui-sans-serif, system-ui, sans-serif;
+  /* Polices : Geist (servie par le paquet « geist », sans appel réseau au build) */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Couleurs du design system (palette Sky / Slate) */
-  --color-primary: var(--color-sky-500);
-  --color-primary-dark: var(--color-sky-600);
-  --color-primary-light: var(--color-sky-100);
-  --color-canvas: var(--color-slate-100);   /* fond des pages */
+  /* Bleu de la marque, tiré du logo kassOne (du bleu roi au marine) */
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dce7fe;
+  --color-brand-200: #c0d4fe;
+  --color-brand-300: #94b5fc;
+  --color-brand-400: #608cf8;
+  --color-brand-500: #3b67f2;
+  --color-brand-600: #2450e0;   /* blanc sur ce fond : contraste 6,1:1 (AA) */
+  --color-brand-700: #1d3fc0;
+  --color-brand-800: #1d369b;
+  --color-brand-900: #1d3279;
+  --color-brand-950: #0b1736;   /* marine du logo */
+
+  /* Couleurs du design system : toute l'application passe par ces noms */
+  --color-primary: var(--color-brand-600);
+  --color-primary-dark: var(--color-brand-700);
+  --color-primary-light: var(--color-brand-50);
+  --color-primary-soft: var(--color-brand-100);
+  --color-canvas: #f6f7f9;                  /* fond des pages */
   --color-surface: var(--color-white);      /* cartes, barres */
-  --color-ink: var(--color-slate-900);      /* texte principal, barre latérale */
+  --color-subtle: var(--color-slate-50);    /* en-têtes de tableau, zones calmes */
+  --color-ink: var(--color-slate-900);      /* texte principal */
   --color-muted: var(--color-slate-500);    /* texte secondaire */
-  --color-line: var(--color-slate-200);     /* bordures */
+  --color-line: #e5e7eb;                    /* bordures */
+  --color-line-strong: var(--color-slate-300); /* bordures des champs */
 
   /* Site vitrine (page d'accueil publique) : palette propre à la marque */
   --color-site-primary: #3157f6;
@@ -42,18 +59,19 @@
 
   /* Dimensions de la mise en page */
   --spacing-sidebar: 280px;
-  --spacing-topbar: 70px;
+  --spacing-topbar: 64px;
 
-  /* Rayons */
-  --radius-card: 16px;
-  --radius-control: 10px;
+  /* Rayons : sobres, les mêmes partout */
+  --radius-card: 12px;
+  --radius-control: 8px;
 
-  /* Ombres */
-  --shadow-card: 0 4px 20px rgb(0 0 0 / 0.03);
-  --shadow-card-hover: 0 10px 30px rgb(0 0 0 / 0.05);
-  --shadow-primary: 0 4px 14px rgb(14 165 233 / 0.3);
-  --shadow-primary-hover: 0 6px 20px rgb(14 165 233 / 0.4);
-  --shadow-popover: 0 10px 25px rgb(0 0 0 / 0.1);
+  /* Ombres : discrètes, la profondeur vient surtout des bordures */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-card-hover: 0 1px 3px rgb(16 24 40 / 0.06), 0 6px 16px -4px rgb(16 24 40 / 0.08);
+  --shadow-control: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-primary: 0 1px 2px rgb(36 80 224 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --shadow-primary-hover: 0 2px 6px rgb(36 80 224 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --shadow-popover: 0 16px 40px -8px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.06);
   --shadow-auth: 0 10px 40px rgb(0 0 0 / 0.08);
 
   /* Animations (fenêtres modales, pages publiques) */
@@ -93,7 +111,20 @@
   }
 
   body {
-    @apply bg-canvas font-sans leading-[1.6] text-ink antialiased;
+    @apply bg-canvas font-sans leading-normal text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Chiffres alignés dans les tableaux et les montants */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Repère de focus clavier visible sur tout élément interactif (WCAG 2.4.7) */
+  :where(a, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   /* Les champs et boutons gardent une hauteur de ligne compacte */
