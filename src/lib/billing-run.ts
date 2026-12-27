@@ -22,7 +22,11 @@ export async function billNextPeriod(companyId: string, subscriptionId: string):
 
     const period = billingPeriod(sub.startDate, sub.interval, sub.cyclesDone)
     if (sub.endDate && period.start >= sub.endDate) {
-      await tx.subscription.updateMany({ where: { id: sub.id, cyclesDone: sub.cyclesDone }, data: { status: "ENDED", nextBillingDate: null } })
+      // Plus rien à facturer ; l'abonnement reste actif jusqu'à sa date de fin
+      await tx.subscription.updateMany({
+        where: { id: sub.id, cyclesDone: sub.cyclesDone },
+        data: { status: sub.endDate <= today() ? "ENDED" : "ACTIVE", nextBillingDate: null },
+      })
       return null
     }
     const following = billingPeriod(sub.startDate, sub.interval, sub.cyclesDone + 1)
@@ -33,8 +37,9 @@ export async function billNextPeriod(companyId: string, subscriptionId: string):
       where: { id: sub.id, companyId, status: "ACTIVE", cyclesDone: sub.cyclesDone },
       data: {
         cyclesDone: sub.cyclesDone + 1,
+        // Dernière période facturée : plus de prochaine facture, mais l'abonnement
+        // reste actif jusqu'à sa date de fin (closeEndedSubscriptions le termine ce jour-là)
         nextBillingDate: ends ? null : following.start,
-        status: ends ? "ENDED" : "ACTIVE",
       },
     })
     if (claimed.count === 0) return null
@@ -72,6 +77,16 @@ export async function billNextPeriod(companyId: string, subscriptionId: string):
   })
 }
 
+// Passe à « Terminé » les abonnements actifs dont la date de fin est arrivée.
+// companyId absent : toutes les entreprises (tâche planifiée).
+export async function closeEndedSubscriptions(companyId?: string) {
+  const res = await prisma.subscription.updateMany({
+    where: { status: "ACTIVE", endDate: { lte: today() }, ...(companyId ? { companyId } : {}) },
+    data: { status: "ENDED", nextBillingDate: null },
+  })
+  return res.count
+}
+
 // Facture les périodes échues d'un abonnement (rattrapage borné). Renvoie le nombre de factures créées.
 export async function billDuePeriods(companyId: string, subscriptionId: string) {
   const now = today()
@@ -89,6 +104,7 @@ export async function billDuePeriods(companyId: string, subscriptionId: string) 
 // companyId absent : toutes les entreprises dont la licence est valide (tâche planifiée).
 export async function runDueBilling(companyId?: string) {
   const now = today()
+  await closeEndedSubscriptions(companyId)
   let companyFilter: string[] | undefined
   if (!companyId) {
     const companies = await prisma.company.findMany({

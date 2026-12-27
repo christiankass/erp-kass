@@ -6,7 +6,7 @@ import { getActiveCompanyId } from "@/lib/session"
 import { nextSequenceNumber } from "@/lib/accounting"
 import { round2 } from "@/lib/invoicing"
 import { BILLING_INTERVALS, billingPeriod, today, toDay } from "@/lib/billing"
-import { billDuePeriods, billNextPeriod, runDueBilling } from "@/lib/billing-run"
+import { billDuePeriods, billNextPeriod, closeEndedSubscriptions, runDueBilling } from "@/lib/billing-run"
 
 type ActionResult = { ok: true; id?: string; message?: string } | { ok: false; error: string }
 
@@ -50,6 +50,7 @@ export async function getPlans() {
 export async function getSubscriptions() {
   const companyId = await getActiveCompanyId()
   if (!companyId) return []
+  await closeEndedSubscriptions(companyId)
   return prisma.subscription.findMany({
     where: { companyId },
     include: { customer: { select: { id: true, name: true } }, _count: { select: { invoices: true } } },
@@ -60,6 +61,7 @@ export async function getSubscriptions() {
 export async function getSubscriptionById(id: string) {
   const companyId = await getActiveCompanyId()
   if (!companyId) return null
+  await closeEndedSubscriptions(companyId)
   return prisma.subscription.findFirst({
     where: { id, companyId },
     include: {
@@ -73,6 +75,7 @@ export async function getSubscriptionById(id: string) {
 export async function getBillingCustomers() {
   const companyId = await getActiveCompanyId()
   if (!companyId) return []
+  await closeEndedSubscriptions(companyId)
   return prisma.customer.findMany({
     where: { companyId },
     include: {
@@ -319,7 +322,8 @@ export async function resumeSubscription(id: string): Promise<ActionResult> {
 
   const res = await prisma.subscription.updateMany({
     where: { id, companyId, status: "PAUSED", cyclesDone: sub.cyclesDone },
-    data: { status: ended ? "ENDED" : "ACTIVE", cyclesDone: cycle, nextBillingDate: ended ? null : next },
+    // Plus de période à facturer : actif jusqu'à la date de fin, terminé si elle est passée
+    data: { status: ended && sub.endDate! <= now ? "ENDED" : "ACTIVE", cyclesDone: cycle, nextBillingDate: ended ? null : next },
   })
   if (res.count === 0) return { ok: false, error: "L'abonnement a été modifié entre-temps, réessayez" }
   if (!ended) await billDuePeriods(companyId, id)
