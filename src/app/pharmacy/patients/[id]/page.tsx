@@ -7,6 +7,7 @@ import { redirect } from "next/navigation"
 import { cn } from "@/lib/cn"
 import { formatMoney } from "@/lib/invoicing"
 import { getCompanyCurrency } from "@/lib/company-currency"
+import EditCustomerButton from "@/components/customers/EditCustomerButton"
 
 export default async function CustomerDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const currency = await getCompanyCurrency()
@@ -58,7 +59,10 @@ export default async function CustomerDetailsPage({ params }: { params: Promise<
       <PageHeader
         back={{ href: "/pharmacy/patients", label: "Retour aux Patients" }}
         title={<>Dossier : <span className="text-primary">{customer.name}</span></>}
-        actions={<ButtonLink href={`/sales/quotes/new?customerId=${customer.id}`}>+ Créer un devis</ButtonLink>}
+        actions={<>
+          <EditCustomerButton customer={customer} currency={currency} creditLimit medical />
+          <ButtonLink href={`/sales/quotes/new?customerId=${customer.id}`}>+ Créer un devis</ButtonLink>
+        </>}
       />
 
       <StatGrid>

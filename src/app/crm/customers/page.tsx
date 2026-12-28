@@ -4,6 +4,7 @@ import { ButtonLink, Card, PageHeader, SearchInput, Table, THead, TBody, Tr, Th,
 import { formatMoney } from "@/lib/invoicing"
 import { getCompanyCurrency } from "@/lib/company-currency"
 import { matchesSearch } from "@/lib/search"
+import EditCustomerButton from "@/components/customers/EditCustomerButton"
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams
@@ -45,7 +46,10 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <Td className="whitespace-nowrap">{customer.phone || '-'}</Td>
                 <Td className="whitespace-nowrap">{formatMoney(customer.creditLimit, currency)}</Td>
                 <Td>
-                  <ButtonLink href={`/crm/customers/${customer.id}`} variant="secondary" size="sm">{dict.crm.btnView}</ButtonLink>
+                  <div className="flex flex-wrap justify-end gap-2 md:justify-start">
+                    <ButtonLink href={`/crm/customers/${customer.id}`} variant="secondary" size="sm">{dict.crm.btnView}</ButtonLink>
+                    <EditCustomerButton customer={customer} currency={currency} creditLimit size="sm" />
+                  </div>
                 </Td>
               </Tr>
             ))}

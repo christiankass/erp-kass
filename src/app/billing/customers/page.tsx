@@ -4,6 +4,7 @@ import { formatMoney, round2 } from "@/lib/invoicing"
 import { ButtonLink, Card, CreateDialog, Field, Input, PageHeader, SearchInput, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { matchesSearch } from "@/lib/search"
 import { cn } from "@/lib/cn"
+import EditCustomerButton from "@/components/customers/EditCustomerButton"
 
 export default async function BillingCustomersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams
@@ -54,7 +55,10 @@ export default async function BillingCustomersPage({ searchParams }: { searchPar
                   <Td>{c.subscriptions.length}</Td>
                   <Td className={cn("whitespace-nowrap", balance > 0 && "font-bold")}>{formatMoney(balance, currency)}</Td>
                   <Td>
-                    <ButtonLink href={`/billing/subscriptions/new?customerId=${c.id}`} variant="outline" size="sm">+ Abonnement</ButtonLink>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <EditCustomerButton customer={c} size="sm" />
+                      <ButtonLink href={`/billing/subscriptions/new?customerId=${c.id}`} variant="outline" size="sm">+ Abonnement</ButtonLink>
+                    </div>
                   </Td>
                 </Tr>
               )
