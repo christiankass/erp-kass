@@ -4,7 +4,7 @@ import { billSubscriptionNow, getBillingSettings, getSubscriptionById } from "@/
 import ActionButton from "@/components/billing/ActionButton"
 import DeleteSubscriptionButton from "@/components/billing/DeleteSubscriptionButton"
 import SubscriptionStatusActions from "@/components/billing/SubscriptionStatusActions"
-import { BILLING_INTERVALS, SUBSCRIPTION_STATUSES, billingPeriod, formatDay } from "@/lib/billing"
+import { BILLING_INTERVALS, SUBSCRIPTION_STATUSES, addDays, billingPeriod, formatDay, today } from "@/lib/billing"
 import { INVOICE_STATUSES, formatMoney, invoiceTotals, round2 } from "@/lib/invoicing"
 import { Alert, Badge, Card, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
@@ -18,6 +18,8 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
   const currency = sub.invoices[0]?.currency || settings?.currency || "CDF"
   const money = (n: number) => formatMoney(n, currency)
   const next = sub.status === "ACTIVE" && sub.nextBillingDate ? billingPeriod(sub.startDate, sub.interval, sub.cyclesDone) : null
+  // Même calcul que billNextPeriod : facturée au début de la période (ou aujourd'hui si elle a commencé), plus le délai
+  const nextDue = next ? addDays(next.start > today() ? next.start : today(), sub.paymentTermDays) : null
   const open = sub.invoices.filter(i => i.status === "SENT" || i.status === "PARTIALLY_PAID")
   const due = round2(open.reduce((s, i) => s + i.total - i.amountPaid, 0))
 
@@ -28,11 +30,13 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
     ["Début", formatDay(sub.startDate)],
     ["Date de fin", sub.endDate ? formatDay(sub.endDate) : "Sans date de fin"],
     ["Prochaine facture", next
-      ? <>{formatDay(next.start)} <span className="text-[0.8rem] text-muted">(période du {formatDay(next.start)} au {formatDay(next.end)})</span></>
+      ? <>{formatDay(next.start)} <span className="text-[0.8rem] text-muted">(période du {formatDay(next.start)} au {formatDay(next.end)}, échéance le {formatDay(nextDue)})</span></>
       : sub.status === "ACTIVE" && sub.endDate
         ? <>Aucune <span className="text-[0.8rem] text-muted">(dernière période déjà facturée, fin le {formatDay(sub.endDate)})</span></>
         : "—"],
-    ["Délai de paiement", `${sub.paymentTermDays} jours`],
+    ["Délai de paiement", sub.paymentTermDays === 0
+      ? "À payer le jour de la facturation"
+      : `${sub.paymentTermDays} jours après la date de facturation`],
     ["Validation des factures", sub.autoIssue ? "Automatique" : "Manuelle (brouillons)"],
     ["Reste à payer", money(due)],
   ]

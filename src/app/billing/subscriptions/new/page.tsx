@@ -62,7 +62,8 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
             <Field label="Date de fin (facultatif)" htmlFor="sub-end">
               <Input id="sub-end" name="endDate" type="date" />
             </Field>
-            <Field label="Délai de paiement (jours)" htmlFor="sub-term">
+            <Field label="Délai de paiement (jours)" htmlFor="sub-term"
+              hint="Échéance de chaque facture = date de facturation + ce délai. Mettez 0 pour un paiement le jour même.">
               <Input id="sub-term" name="paymentTermDays" type="number" min="0" max="365" defaultValue={15} />
             </Field>
           </FieldGrid>

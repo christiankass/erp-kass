@@ -26,6 +26,10 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
   const noTax = !company.taxEnabled && invoice.lines.every(l => l.taxRate === 0)
   const status = INVOICE_STATUSES[invoice.status] || { label: invoice.status, tone: 'info' as const }
   const late = isOverdue(invoice)
+  // Période facturée (factures d'abonnement)
+  const period = invoice.periodStart && invoice.periodEnd
+    ? `du ${invoice.periodStart.toLocaleDateString('fr-FR')} au ${invoice.periodEnd.toLocaleDateString('fr-FR')}`
+    : null
   const legalIds = [
     company.rccm && `RCCM : ${company.rccm}`,
     company.idNat && `Id. Nat. : ${company.idNat}`,
@@ -48,7 +52,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           Prévisualisation et impression
           {invoice.quotation && <> · issue du devis <Link href={`/sales/quotes/${invoice.quotation.id}`}>{invoice.quotation.reference}</Link></>}
           {invoice.subscription && <> · abonnement <Link href={`/billing/subscriptions/${invoice.subscription.id}`}>{invoice.subscription.reference}</Link></>}
-          {invoice.periodStart && invoice.periodEnd && <> · période du {invoice.periodStart.toLocaleDateString('fr-FR')} au {invoice.periodEnd.toLocaleDateString('fr-FR')}</>}
+          {period && <> · période {period}</>}
         </>}
         actions={<>
           <ButtonLink href={basePath} variant="outline">Retour aux factures</ButtonLink>
@@ -87,6 +91,8 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           }}
           reference={invoice.reference}
           date={invoice.createdAt.toLocaleDateString('fr-FR')}
+          dueDate={invoice.dueDate?.toLocaleDateString('fr-FR')}
+          period={period}
           customer={invoice.customer ?? { name: 'Client inconnu' }}
           lines={invoice.lines.map(line => ({
             id: line.id, name: line.product.name, reference: line.product.reference, quantity: line.quantity,
@@ -106,6 +112,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           meta={<>
             {invoice.status !== 'DRAFT' && <div className="text-[1.1rem] font-semibold">N° {invoice.reference}</div>}
             <div>Date : {(invoice.issuedAt || invoice.createdAt).toLocaleDateString('fr-FR')}</div>
+            {period && <div>Période facturée : {period}</div>}
             {invoice.dueDate && <div>Échéance : {invoice.dueDate.toLocaleDateString('fr-FR')}</div>}
           </>}
           stamp={invoice.status === 'PAID' ? { label: 'Payée', tone: 'success' } : invoice.status === 'CANCELLED' ? { label: 'Annulée', tone: 'danger' } : undefined}
