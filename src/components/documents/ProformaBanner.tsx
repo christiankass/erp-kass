@@ -29,6 +29,8 @@ export function ProformaBanner({
   company,
   reference,
   date,
+  dueDate,
+  period,
   customer,
   lines,
   totals,
@@ -38,6 +40,10 @@ export function ProformaBanner({
   company: ProformaCompany
   reference: string
   date: string
+  /** Date limite de paiement, si elle est connue. */
+  dueDate?: string | null
+  /** Période facturée (factures d'abonnement), ex. « du 01/01/2027 au 31/01/2027 ». */
+  period?: string | null
   customer: { name: string; phone?: string | null; email?: string | null }
   lines: ProformaLine[]
   /** Lignes avant le total (Total HT, TVA…), vides quand la facture est sans TVA. */
@@ -75,6 +81,8 @@ export function ProformaBanner({
           <InfoRow label="Adresse">{company.address?.split("\n")[0]}</InfoRow>
           <InfoRow label="N° de facture">{reference}</InfoRow>
           <InfoRow label="Date de facturation">{date}</InfoRow>
+          {period && <InfoRow label="Période facturée">{period}</InfoRow>}
+          {dueDate && <InfoRow label="Échéance">{dueDate}</InfoRow>}
         </dl>
       </div>
 
