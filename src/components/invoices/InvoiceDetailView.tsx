@@ -14,7 +14,7 @@ import { canRebill } from "@/lib/billing"
 import { Banknote, RotateCcw } from "lucide-react"
 import { PayLinkButton } from "@/components/payments/PayLinkButton"
 import { isOnlinePaymentEnabled } from "@/app/online-payment-actions"
-import { FLEXPAY_CURRENCIES } from "@/lib/payments/flexpay"
+import { MOBILE_MONEY_CURRENCIES } from "@/lib/payments/pawapay"
 import { cn } from "@/lib/cn"
 import { Alert, Badge, ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, DocumentLabel, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
@@ -42,7 +42,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
   const rebillable = canRebill(invoice) && period !== null && invoice.subscription?.billingMode !== 'PREPAID'
   // Lien de paiement mobile money : facture émise non réglée, en CDF ou USD, paiement en ligne activé
   const payableOnline = onlinePayment && invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID')
-    && balance > 0 && FLEXPAY_CURRENCIES.includes(invoice.currency)
+    && balance > 0 && MOBILE_MONEY_CURRENCIES.includes(invoice.currency)
   const legalIds = [
     company.rccm && `RCCM : ${company.rccm}`,
     company.idNat && `Id. Nat. : ${company.idNat}`,

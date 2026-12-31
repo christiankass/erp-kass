@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/db"
 import { getActiveCompanyId, getAdminCompanyId } from "@/lib/session"
 import { sealSecret } from "@/lib/secret-box"
-import { isSimulation } from "@/lib/payments/flexpay"
+import { isSimulation } from "@/lib/payments/pawapay"
 import { newPayToken, payLinkUrl, publicBaseUrl, reconcilePendingPayments, refreshInvoicePayments } from "@/lib/payments/online"
 
 type Result = { ok: true; message?: string } | { ok: false; error: string }
@@ -15,14 +15,14 @@ export async function getGatewaySettings() {
   if (!companyId) return null
   const config = await prisma.paymentGatewayConfig.findUnique({
     where: { companyId },
-    select: { enabled: true, merchantCode: true, updatedAt: true },
+    select: { enabled: true, environment: true, updatedAt: true },
   })
   return {
     enabled: config?.enabled ?? false,
-    merchantCode: config?.merchantCode ?? "",
+    environment: config?.environment === "PRODUCTION" ? "PRODUCTION" : "SANDBOX",
     hasToken: Boolean(config),
     updatedAt: config?.updatedAt ?? null,
-    callbackUrl: `${publicBaseUrl()}/api/payments/flexpay/callback`,
+    callbackUrl: `${publicBaseUrl()}/api/payments/pawapay/callback`,
     simulation: isSimulation(),
   }
 }
@@ -31,22 +31,21 @@ export async function saveGatewaySettings(formData: FormData): Promise<Result> {
   const companyId = await getAdminCompanyId()
   if (!companyId) return { ok: false, error: "Réservé aux administrateurs de l'entreprise" }
 
-  const merchantCode = String(formData.get("merchantCode") || "").trim()
+  const environment = formData.get("environment") === "PRODUCTION" ? "PRODUCTION" : "SANDBOX"
   const token = String(formData.get("token") || "").trim()
   const enabled = formData.get("enabled") === "on"
-  if (!merchantCode || merchantCode.length > 100 || !/^[\w.-]+$/.test(merchantCode)) return { ok: false, error: "Code marchand invalide" }
-  if (token.length > 4000) return { ok: false, error: "Jeton trop long" }
+  if (token.length > 4000 || /\s/.test(token)) return { ok: false, error: "Clé d'API invalide" }
 
   const existing = await prisma.paymentGatewayConfig.findUnique({ where: { companyId }, select: { id: true } })
-  if (!existing && !token) return { ok: false, error: "Saisissez le jeton d'API fourni par FlexPay" }
+  if (!existing && !token) return { ok: false, error: "Collez la clé d'API de votre compte pawaPay" }
 
   await prisma.paymentGatewayConfig.upsert({
     where: { companyId },
-    create: { companyId, merchantCode, enabled, tokenEncrypted: sealSecret(token) },
-    update: { merchantCode, enabled, ...(token ? { tokenEncrypted: sealSecret(token) } : {}) },
+    create: { companyId, environment, enabled, tokenEncrypted: sealSecret(token) },
+    update: { environment, enabled, ...(token ? { tokenEncrypted: sealSecret(token) } : {}) },
   })
   revalidatePath("/settings/paiement-en-ligne")
-  return { ok: true, message: enabled ? "Paiement en ligne activé" : "Réglages enregistrés (paiement en ligne désactivé)" }
+  return { ok: true, message: !enabled ? "Réglages enregistrés (paiement en ligne désactivé)" : environment === "SANDBOX" ? "Paiement en ligne activé en mode test" : "Paiement en ligne activé" }
 }
 
 /**
@@ -105,6 +104,7 @@ export async function getOnlinePayments() {
   return payments.map(p => ({
     id: p.id, createdAt: p.createdAt, phone: p.phone, amount: p.amount, currency: p.currency, status: p.status,
     message: p.message, channel: p.channel, providerReference: p.providerReference, orderNumber: p.orderNumber,
+    operator: p.operator, environment: p.environment, provider: p.provider,
     invoiceId: p.invoiceId, invoiceReference: p.invoiceId ? refs.get(p.invoiceId) ?? null : null,
     subscriptionId: p.subscriptionId, subscriptionReference: p.subscriptionId ? subRefs.get(p.subscriptionId) ?? null : null, periods: p.periods,
   }))

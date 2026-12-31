@@ -1,12 +1,12 @@
--- Paiement en ligne (mobile money) : compte marchand par entreprise, liens de paiement et tentatives.
+-- Paiement en ligne (mobile money via pawaPay) : compte pawaPay par entreprise, liens de paiement et tentatives.
 -- Tables nouvelles uniquement, aucune donnée existante modifiée.
 -- CreateTable
 CREATE TABLE "PaymentGatewayConfig" (
     "id" TEXT NOT NULL,
     "companyId" TEXT NOT NULL,
-    "provider" TEXT NOT NULL DEFAULT 'FLEXPAY',
+    "provider" TEXT NOT NULL DEFAULT 'PAWAPAY',
+    "environment" TEXT NOT NULL DEFAULT 'SANDBOX',
     "enabled" BOOLEAN NOT NULL DEFAULT false,
-    "merchantCode" TEXT NOT NULL,
     "tokenEncrypted" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -36,9 +36,12 @@ CREATE TABLE "OnlinePayment" (
     "subscriptionId" TEXT,
     "periods" INTEGER,
     "expectedCycles" INTEGER,
-    "provider" TEXT NOT NULL DEFAULT 'FLEXPAY',
+    "provider" TEXT NOT NULL DEFAULT 'PAWAPAY',
+    "environment" TEXT NOT NULL DEFAULT 'PRODUCTION',
+    "operator" TEXT,
     "phone" TEXT NOT NULL,
     "amount" DOUBLE PRECISION NOT NULL,
+    "amountDue" DOUBLE PRECISION,
     "currency" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'PENDING',
     "reference" TEXT,

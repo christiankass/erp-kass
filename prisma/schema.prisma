@@ -724,15 +724,15 @@ model ChatMessage {
 // PAIEMENT EN LIGNE (MOBILE MONEY)
 // ==========================================
 
-// Compte marchand du prestataire de paiement, propre à chaque entreprise :
+// Compte pawaPay propre à chaque entreprise :
 // l'argent payé en ligne par ses clients arrive directement sur ce compte.
 model PaymentGatewayConfig {
   id             String   @id @default(uuid())
   companyId      String   @unique
-  provider       String   @default("FLEXPAY")
+  provider       String   @default("PAWAPAY")
+  environment    String   @default("SANDBOX") // SANDBOX (test pawaPay, aucun argent réel) ou PRODUCTION
   enabled        Boolean  @default(false)
-  merchantCode   String
-  tokenEncrypted String   // Jeton d'API chiffré (AES-256-GCM), jamais renvoyé au navigateur
+  tokenEncrypted String   // Clé d'API chiffrée (AES-256-GCM), jamais renvoyée au navigateur
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
@@ -760,13 +760,16 @@ model OnlinePayment {
   subscriptionId    String?
   periods           Int?      // Réabonnement : nombre de périodes payées
   expectedCycles    Int?      // Réabonnement : périodes déjà réglées à la demande (refuse un réabonnement rejoué)
-  provider          String    @default("FLEXPAY")
+  provider          String    @default("PAWAPAY") // PAWAPAY, ou SIMULATION (essais en local)
+  environment       String    @default("PRODUCTION") // Environnement pawaPay de la demande (SANDBOX = argent fictif)
+  operator          String?   // Opérateur choisi par le client (VODACOM_MPESA_COD, ORANGE_COD, AIRTEL_COD)
   phone             String
-  amount            Float
+  amount            Float     // Montant demandé au client (arrondi au franc pour M-Pesa en CDF)
+  amountDue         Float?    // Montant à enregistrer dans l'ERP (reste dû ou total du réabonnement)
   currency          String
   status            String    @default("PENDING") // PENDING, SUCCEEDED, FAILED, UNMATCHED (payé mais facture déjà réglée)
   reference         String?   // Référence envoyée au prestataire (n° de facture + suffixe)
-  orderNumber       String?   @unique // Numéro de la transaction chez le prestataire
+  orderNumber       String?   @unique // Identifiant de la transaction chez le prestataire (depositId pawaPay = id)
   providerReference String?
   channel           String?   // Opérateur indiqué par le prestataire (M-Pesa, Orange…)
   message           String?

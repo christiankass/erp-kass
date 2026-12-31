@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { CheckCircle2, Loader2, Smartphone, XCircle } from "lucide-react"
 import { Alert, Button, Field, Input, Select } from "@/components/ui"
 import { formatMoney, round2 } from "@/lib/invoicing"
+import { DRC_PROVIDERS } from "@/lib/payments/pawapay"
 import { pollPublicPayment, startPublicPayment } from "@/app/pay-actions"
 
 type Phase =
@@ -32,6 +33,16 @@ export function MobileMoneyPayForm({ token, amount, currency, periods }: {
   const [count, setCount] = useState(1)
   const amountLabel = formatMoney(round2(amount * (periods ? count : 1)), currency)
   const [phone, setPhone] = useState("")
+  const [operator, setOperator] = useState("")
+  // Opérateur présélectionné d'après le numéro, tant que le client ne l'a pas choisi lui-même
+  const [operatorTouched, setOperatorTouched] = useState(false)
+  const onPhone = (value: string) => {
+    setPhone(value)
+    if (operatorTouched) return
+    const digits = value.replace(/[^\d]/g, "").replace(/^(00)?243/, "").replace(/^0/, "")
+    const guess = DRC_PROVIDERS.find(p => (p.prefixes as readonly string[]).includes(digits.slice(0, 2)))
+    setOperator(guess?.code ?? "")
+  }
   const [busy, setBusy] = useState(false)
   const [phase, setPhase] = useState<Phase>({ step: "form" })
   const [slow, setSlow] = useState(false)
@@ -46,8 +57,10 @@ export function MobileMoneyPayForm({ token, amount, currency, periods }: {
       if (stopped) return
       if (status?.status === "SUCCEEDED") {
         setPhase({ step: "done" })
-        // Réabonnement : le résumé (payé jusqu'au, prochain réabonnement) se met à jour
-        return router.refresh()
+        // Réabonnement : le résumé (payé jusqu'au, prochain réabonnement) se met à jour.
+        // Pas pour une facture : la page passerait à « facture payée » et masquerait la confirmation.
+        if (periods) router.refresh()
+        return
       }
       if (status?.status === "UNMATCHED") return setPhase({ step: "unmatched" })
       if (status?.status === "FAILED") return setPhase({ step: "failed", message: status.message || "Le paiement n'a pas abouti." })
@@ -56,13 +69,14 @@ export function MobileMoneyPayForm({ token, amount, currency, periods }: {
     }
     timer = setTimeout(tick, POLL_MS)
     return () => { stopped = true; clearTimeout(timer) }
-  }, [phase, token, router])
+  }, [phase, token, router, periods])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (phone.replace(/[^\d]/g, "").length < 9) return setPhase({ step: "form", error: "Entrez un numéro de 9 chiffres au moins, par exemple 081 234 5678." })
+    if (!operator) return setPhase({ step: "form", error: "Choisissez votre opérateur." })
     setBusy(true)
-    const result = await startPublicPayment(token, phone, periods ? count : 1).catch(() => ({ ok: false as const, error: "Connexion impossible, réessayez." }))
+    const result = await startPublicPayment(token, phone, operator, periods ? count : 1).catch(() => ({ ok: false as const, error: "Connexion impossible, réessayez." }))
     setBusy(false)
     if (!result.ok) return setPhase({ step: "form", error: result.error })
     startedAt.current = Date.now()
@@ -128,9 +142,15 @@ export function MobileMoneyPayForm({ token, amount, currency, periods }: {
         </Field>
       )}
       <Field label="Numéro mobile money" htmlFor="phone" error={phase.step === "form" ? phase.error : undefined}
-        hint="M-Pesa, Orange Money ou Airtel Money, avec ou sans +243.">
+        hint="Avec ou sans +243.">
         <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="081 234 5678"
-          value={phone} onChange={e => setPhone(e.target.value)} required aria-invalid={phase.step === "form" && Boolean(phase.error)} />
+          value={phone} onChange={e => onPhone(e.target.value)} required aria-invalid={phase.step === "form" && Boolean(phase.error)} />
+      </Field>
+      <Field label="Opérateur" htmlFor="operator">
+        <Select id="operator" value={operator} onChange={e => { setOperator(e.target.value); setOperatorTouched(true) }} required>
+          <option value="" disabled>Choisissez votre opérateur</option>
+          {DRC_PROVIDERS.map(p => <option key={p.code} value={p.code}>{p.label}</option>)}
+        </Select>
       </Field>
       <Button type="submit" className="w-full" disabled={busy} aria-busy={busy}>
         {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Smartphone size={18} aria-hidden="true" />}

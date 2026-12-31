@@ -66,6 +66,11 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
                 )}
               </dl>
 
+              {view.sandbox && !view.simulation && (
+                <Alert tone="warning" className="mt-5">
+                  <strong>Mode test.</strong>{" "}Aucun argent réel n&apos;est débité : l&apos;entreprise fait des essais.
+                </Alert>
+              )}
               {view.simulation && (
                 <Alert tone="warning" className="mt-5">
                   <strong>Mode simulation.</strong>{" "}Aucun argent réel n&apos;est débité. Un numéro qui finit par 000 simule un refus.

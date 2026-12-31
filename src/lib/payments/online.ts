@@ -5,13 +5,13 @@ import { invoiceTotals, round2 } from "@/lib/invoicing"
 import { billingPeriod, paidThrough, toDay } from "@/lib/billing"
 import { renewPrepaidTx } from "@/lib/billing-run"
 import { recordInvoicePaymentTx } from "@/lib/accounting"
-import { FLEXPAY_CURRENCIES, checkPayment, isSimulation, requestMobilePayment, type FlexPayCredential } from "@/lib/payments/flexpay"
+import { MOBILE_MONEY_CURRENCIES, chargeAmount, checkDeposit, customerMessage, isDrcProvider, isSimulation, requestDeposit, type PawaPayCredential, type PawaPayEnvironment } from "@/lib/payments/pawapay"
 
 /*
  * Paiement en ligne par mobile money.
  * L'entreprise envoie à son client un lien public (/payer/<token>). Le client saisit son numéro,
  * reçoit la demande de paiement sur son téléphone et la valide avec son code. L'argent arrive sur
- * le compte marchand FlexPay de l'entreprise (identifiants dans Paramètres > Paiement en ligne).
+ * le compte pawaPay de l'entreprise (clé d'API dans Paramètres > Paiement en ligne).
  * Le paiement n'est enregistré dans l'ERP qu'après vérification auprès du prestataire.
  */
 
@@ -42,7 +42,7 @@ export function payLinkUrl(token: string) {
   return `${publicBaseUrl()}/payer/${token}`
 }
 
-/** Numéro congolais au format attendu par FlexPay : 243 suivi de 9 chiffres */
+/** Numéro congolais au format attendu par pawaPay : 243 suivi de 9 chiffres */
 export function normalizeDrcPhone(raw: string): string | null {
   let digits = (raw || "").replace(/[^\d]/g, "")
   if (digits.startsWith("00")) digits = digits.slice(2)
@@ -55,16 +55,17 @@ export function maskPhone(phone: string) {
   return phone.length > 6 ? `+${phone.slice(0, 3)} ••• ••${phone.slice(-3)}` : phone
 }
 
-/** Identifiants FlexPay de l'entreprise, seulement si le paiement en ligne est activé */
-export async function getGatewayCredential(companyId: string): Promise<FlexPayCredential | null> {
+/** Clé pawaPay de l'entreprise, seulement si le paiement en ligne est activé */
+export async function getGatewayCredential(companyId: string): Promise<PawaPayCredential | null> {
   const config = await prisma.paymentGatewayConfig.findUnique({ where: { companyId } })
   if (!config?.enabled) return null
-  if (isSimulation()) return { merchant: config.merchantCode, token: "simulation" }
+  const environment: PawaPayEnvironment = config.environment === "PRODUCTION" ? "PRODUCTION" : "SANDBOX"
+  if (isSimulation()) return { token: "simulation", environment }
   try {
-    return { merchant: config.merchantCode, token: openSecret(config.tokenEncrypted) }
+    return { token: openSecret(config.tokenEncrypted), environment }
   } catch {
-    // Clé de chiffrement changée : l'entreprise doit ressaisir son jeton (la valeur n'est jamais journalisée)
-    console.error("Paiement en ligne : jeton FlexPay illisible pour l'entreprise", companyId)
+    // Clé de chiffrement changée : l'entreprise doit ressaisir sa clé (la valeur n'est jamais journalisée)
+    console.error("Paiement en ligne : clé pawaPay illisible pour l'entreprise", companyId)
     return null
   }
 }
@@ -84,6 +85,8 @@ export type PublicPayView =
       currency: string
       reason?: string
       simulation: boolean
+      /** Compte pawaPay en environnement de test : aucun argent réel */
+      sandbox: boolean
       /** Réabonnement : périodes payables en une fois, libellé de la périodicité, dates */
       maxPeriods?: number
       intervalLabel?: string
@@ -160,6 +163,7 @@ export async function getPublicPayView(token: string): Promise<PublicPayView> {
       amount: periodTotal(sub, company.taxEnabled !== false),
       currency: company.currency || "CDF",
       simulation: isSimulation(),
+      sandbox: credential?.environment === "SANDBOX",
       maxPeriods: max,
       intervalLabel: INTERVAL_LABELS[sub.interval] || "période",
       paidThrough: day(paidThrough(sub)),
@@ -169,7 +173,7 @@ export async function getPublicPayView(token: string): Promise<PublicPayView> {
     if (sub.status !== "ACTIVE" || sub.billingMode !== "PREPAID") return unavailable("Cet abonnement ne peut pas être payé en ligne pour le moment. Contactez l'entreprise.")
     if (max < 1) return unavailable("Il ne reste aucune période à payer pour cet abonnement.")
     if (base.amount <= 0) return unavailable("Cet abonnement n'a pas de montant à payer.")
-    if (!FLEXPAY_CURRENCIES.includes(base.currency)) return unavailable(`Le paiement mobile money n'accepte que les francs congolais et les dollars (abonnement en ${base.currency}).`)
+    if (!MOBILE_MONEY_CURRENCIES.includes(base.currency)) return unavailable(`Le paiement mobile money n'accepte que les francs congolais et les dollars (abonnement en ${base.currency}).`)
     if (!credential) return unavailable("Le paiement en ligne n'est pas activé par l'entreprise pour le moment.")
     return { ...base, state: "PAYABLE" }
   }
@@ -190,13 +194,14 @@ export async function getPublicPayView(token: string): Promise<PublicPayView> {
     description: `Facture ${invoice.reference}${period}`,
     currency: invoice.currency,
     simulation: isSimulation(),
+    sandbox: credential?.environment === "SANDBOX",
   }
   if (invoice.status === "PAID") return { ...base, state: "PAID", amount: invoice.total }
   const unavailable = (reason: string) => ({ ...base, state: "UNAVAILABLE" as const, amount: balance, reason })
   if (!["SENT", "PARTIALLY_PAID"].includes(invoice.status) || invoice.source === "POS" || balance <= 0) {
     return unavailable("Cette facture ne peut plus être payée en ligne. Contactez l'entreprise.")
   }
-  if (!FLEXPAY_CURRENCIES.includes(invoice.currency)) {
+  if (!MOBILE_MONEY_CURRENCIES.includes(invoice.currency)) {
     return unavailable(`Le paiement mobile money n'accepte que les francs congolais et les dollars (facture en ${invoice.currency}).`)
   }
   if (!credential) return unavailable("Le paiement en ligne n'est pas activé par l'entreprise pour le moment.")
@@ -205,10 +210,11 @@ export async function getPublicPayView(token: string): Promise<PublicPayView> {
 
 type StartResult = { ok: true; paymentId: string } | { ok: false; error: string }
 
-/** periods : réabonnement seulement, nombre de périodes payées d'un coup */
-export async function startLinkPayment(token: string, rawPhone: string, periods = 1): Promise<StartResult> {
+/** operator : opérateur choisi par le client ; periods : réabonnement seulement, nombre de périodes payées d'un coup */
+export async function startLinkPayment(token: string, rawPhone: string, operator: string, periods = 1): Promise<StartResult> {
   const phone = normalizeDrcPhone(rawPhone)
   if (!phone) return { ok: false, error: "Numéro invalide. Exemple : 081 234 5678" }
+  if (!isDrcProvider(operator)) return { ok: false, error: "Choisissez votre opérateur : M-Pesa, Orange Money ou Airtel Money" }
 
   const link = await findLink(token)
   if (!link || (link.kind === "INVOICE" ? !link.invoiceId : link.kind !== "SUBSCRIPTION" || !link.subscriptionId)) {
@@ -228,17 +234,19 @@ export async function startLinkPayment(token: string, rawPhone: string, periods 
   if (!credential) return { ok: false, error: "Le paiement en ligne n'est pas activé" }
 
   // Montant fixé par le serveur : reste dû de la facture, ou prix d'une période × nombre de périodes
-  let amount = view.amount
+  let amountDue = view.amount
   let expectedCycles: number | null = null
   if (view.kind === "SUBSCRIPTION") {
     if (!Number.isInteger(periods) || periods < 1 || periods > (view.maxPeriods ?? 0)) return { ok: false, error: "Nombre de périodes invalide" }
-    amount = round2(view.amount * periods)
+    amountDue = round2(view.amount * periods)
     const sub = await prisma.subscription.findFirst({ where: { id: link.subscriptionId!, companyId: link.companyId }, select: { cyclesDone: true } })
     if (!sub) return { ok: false, error: "Lien de paiement invalide" }
     expectedCycles = sub.cyclesDone
   }
 
+  const amount = chargeAmount(amountDue, view.currency, operator)
   const now = Date.now()
+  // L'identifiant de la tentative sert de depositId chez pawaPay (UUID v4)
   const id = randomUUID()
   const reference = `${view.reference}-${id.slice(0, 8)}`
   // Création atomique : verrou sur le lien, une seule demande en attente à la fois
@@ -265,8 +273,8 @@ export async function startLinkPayment(token: string, rawPhone: string, periods 
       data: {
         id, companyId: link.companyId, linkId: link.id, invoiceId: link.invoiceId, subscriptionId: link.subscriptionId,
         periods: view.kind === "SUBSCRIPTION" ? periods : null, expectedCycles,
-        provider: isSimulation() ? "SIMULATION" : "FLEXPAY",
-        phone, amount, currency: view.currency, reference,
+        provider: isSimulation() ? "SIMULATION" : "PAWAPAY", environment: credential.environment, operator,
+        phone, amount, amountDue, currency: view.currency, reference, orderNumber: id,
       },
     })
     return { ok: true as const, paymentId: id, existing: false }
@@ -274,20 +282,16 @@ export async function startLinkPayment(token: string, rawPhone: string, periods 
   if (!created.ok) return created
   if (created.existing) return { ok: true, paymentId: created.paymentId }
 
-  const sent = await requestMobilePayment(credential, {
-    phone, amount, currency: view.currency, reference,
-    callbackUrl: `${publicBaseUrl()}/api/payments/flexpay/callback`,
+  const company = await prisma.company.findUnique({ where: { id: link.companyId }, select: { name: true } })
+  const sent = await requestDeposit(credential, {
+    depositId: id, phone, provider: operator, amount, currency: view.currency, reference,
+    message: customerMessage(company?.name || ""),
   })
-  if (!sent.ok) {
+  if (sent.state === "REJECTED") {
     await prisma.onlinePayment.update({ where: { id }, data: { status: "FAILED", message: sent.error.slice(0, 300) } })
     return { ok: false, error: sent.error }
   }
-  try {
-    await prisma.onlinePayment.update({ where: { id }, data: { orderNumber: sent.orderNumber } })
-  } catch (e) {
-    // La demande est partie : la tentative garde sa référence, le rappel du prestataire la retrouvera par elle
-    console.error("Paiement en ligne : numéro de transaction non enregistré", id, (e as Error).message)
-  }
+  // ACCEPTED, ou réponse incertaine (erreur réseau) : la consultation par depositId tranchera
   return { ok: true, paymentId: id }
 }
 
@@ -322,15 +326,31 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
     return reread()
   }
   if (!payment.orderNumber) return publicView(payment)
+  // Tentative faite avec un autre environnement pawaPay (test / production) que celui réglé maintenant : pas de vérification croisée
   // Une tentative simulée n'est jamais vérifiée hors simulation (et inversement)
   if ((payment.provider === "SIMULATION") !== isSimulation()) return publicView(payment)
 
   const credential = await getGatewayCredential(payment.companyId)
   if (!credential) return publicView(payment)
 
+  if (payment.provider !== "SIMULATION" && payment.environment !== credential.environment) return publicView(payment)
+
   const expectedReference = payment.reference || ""
-  const result = await checkPayment(credential, payment.orderNumber, { amount: payment.amount, currency: payment.currency, reference: expectedReference })
-  if (result.state === "PENDING") return publicView(payment)
+  const result = await checkDeposit(credential, payment.orderNumber, {
+    amount: payment.amount, currency: payment.currency, reference: expectedReference, phone: payment.phone, createdAt: payment.createdAt,
+  })
+  // Toujours en attente : on note l'heure de la vérification (le rattrapage passe d'abord aux autres)
+  const touch = () => prisma.onlinePayment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { updatedAt: new Date() } })
+  if (result.state === "PENDING") { await touch(); return publicView(payment) }
+  if (result.state === "NOT_FOUND") {
+    // Demande jamais arrivée chez pawaPay (coupure réseau à l'envoi) : échec après quelques minutes
+    if (Date.now() - payment.createdAt.getTime() > 10 * 60_000) {
+      await prisma.onlinePayment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "FAILED", message: "Demande inconnue du prestataire" } })
+      return reread()
+    }
+    await touch()
+    return publicView(payment)
+  }
 
   if (result.state === "FAILED") {
     await prisma.onlinePayment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "FAILED", message: result.message.slice(0, 300) } })
@@ -339,10 +359,12 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
 
   // Le prestataire confirme : vérifier qu'il s'agit bien de notre demande, pour le montant demandé
   const paid = round2(result.amount)
+  const due = round2(payment.amountDue ?? payment.amount)
+  // Référence obligatoire hors simulation : elle prouve que la transaction confirmée est bien notre demande
   const mismatch =
     result.currency !== payment.currency ||
     paid !== round2(payment.amount) ||
-    Boolean(result.reference && expectedReference && result.reference !== expectedReference)
+    result.reference !== expectedReference
   const confirmedAt = new Date()
   const simulated = payment.provider === "SIMULATION"
 
@@ -358,7 +380,7 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
         await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Montant confirmé différent : ${result.amount} ${result.currency} pour ${payment.amount} ${payment.currency} demandés` } })
         return "done"
       }
-      const providerRef = `${simulated ? "SIMULATION" : "FlexPay"} ${result.providerReference || payment.orderNumber}`.slice(0, 190)
+      const providerRef = `${simulated ? "SIMULATION" : payment.environment === "SANDBOX" ? "pawaPay TEST" : "pawaPay"} ${result.providerReference || payment.orderNumber}`.slice(0, 190)
       // Point de sauvegarde : si l'encaissement échoue, la tentative reste marquée « à régulariser »
       await tx.$executeRaw`SAVEPOINT online_payment`
 
@@ -372,9 +394,11 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
             expectedCyclesDone: payment.expectedCycles ?? undefined,
           })
           // Le prix a pu changer entre la demande et la confirmation : les factures doivent égaler la somme payée
-          const invoices = await tx.invoice.findMany({ where: { id: { in: renewed.invoices.map(i => i.invoiceId) }, companyId: payment.companyId }, select: { total: true } })
+          const invoices = await tx.invoice.findMany({ where: { id: { in: renewed.invoices.map(i => i.invoiceId) }, companyId: payment.companyId }, select: { total: true, currency: true } })
           const billed = round2(invoices.reduce((sum, i) => sum + i.total, 0))
-          if (billed !== round2(payment.amount)) throw new Error(`les factures du réabonnement (${billed}) ne correspondent pas au montant payé`)
+          if (invoices.length !== periods || invoices.some(i => i.currency !== payment.currency) || billed !== due) {
+            throw new Error(`les factures du réabonnement (${billed} ${invoices[0]?.currency ?? ""}) ne correspondent pas au montant payé`)
+          }
           await tx.onlinePayment.update({
             where: { id: payment.id },
             data: {
@@ -398,7 +422,7 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
       }
       try {
         const recorded = await recordInvoicePaymentTx(tx, payment.companyId, payment.invoiceId, {
-          amount: payment.amount, method: "MOBILE_MONEY", date: confirmedAt, reference: providerRef,
+          amount: due, method: "MOBILE_MONEY", date: confirmedAt, reference: providerRef,
         })
         await tx.onlinePayment.update({ where: { id: payment.id }, data: { invoicePaymentId: recorded.paymentId, message: "Encaissement enregistré sur la facture" } })
         return "done"
@@ -430,32 +454,26 @@ export async function getPublicPaymentStatus(token: string, paymentId: string) {
   return refreshOnlinePayment(payment.id)
 }
 
-/** Rappel du prestataire : son contenu n'est pas authentifié, il sert seulement à déclencher la vérification */
-export async function handleProviderCallback(orderNumber: string, reference: string) {
-  const byOrder = orderNumber && orderNumber.length <= 100
-    ? await prisma.onlinePayment.findUnique({ where: { orderNumber }, select: { id: true, status: true, orderNumber: true } })
-    : null
-  // Numéro de transaction non enregistré au moment de la demande : on retrouve la tentative par sa référence
-  const payment = byOrder ?? (reference && reference.length <= 100
-    ? await prisma.onlinePayment.findFirst({ where: { reference, status: "PENDING" }, select: { id: true, status: true, orderNumber: true } })
-    : null)
-  if (payment?.status !== "PENDING") return
-  if (!payment.orderNumber && orderNumber && orderNumber.length <= 100) {
-    await prisma.onlinePayment.updateMany({ where: { id: payment.id, orderNumber: null }, data: { orderNumber } }).catch(() => undefined)
-  }
-  await refreshOnlinePayment(payment.id)
+/** Rappel de pawaPay : son contenu n'est pas pris pour vrai, il sert seulement à déclencher la vérification */
+export async function handleProviderCallback(depositId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(depositId)) return
+  const payment = await prisma.onlinePayment.findUnique({ where: { orderNumber: depositId }, select: { id: true, status: true } })
+  if (payment?.status === "PENDING") await refreshOnlinePayment(payment.id)
 }
 
 /** Vérifie les tentatives restées en attente (page fermée, rappel perdu), d'une entreprise ou de toutes */
-export async function reconcilePendingPayments(companyId?: string, limit = 20) {
+export async function reconcilePendingPayments(companyId?: string, limit = 20, budgetMs = 60_000) {
+  const started = Date.now()
   const pending = await prisma.onlinePayment.findMany({
-    where: { status: "PENDING", ...(companyId ? { companyId } : {}), createdAt: { lte: new Date(Date.now() - 30_000) } },
-    orderBy: { createdAt: "asc" },
+    where: { status: "PENDING", orderNumber: { not: null }, ...(companyId ? { companyId } : {}), createdAt: { lte: new Date(Date.now() - 30_000) } },
+    // Les moins récemment vérifiées d'abord (updatedAt avance à chaque vérification)
+    orderBy: { updatedAt: "asc" },
     take: limit,
     select: { id: true },
   })
   let confirmed = 0
   for (const p of pending) {
+    if (Date.now() - started > budgetMs) break
     const view = await refreshOnlinePayment(p.id).catch(() => null)
     if (view && view.status !== "PENDING") confirmed++
   }
