@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import toast from "react-hot-toast"
-import { ExternalLink, MessageCircle, Smartphone } from "lucide-react"
-import { Button, Field, FormActions, Modal, buttonClasses } from "@/components/ui"
+import { ExternalLink, MessageCircle, MessageSquare, Smartphone } from "lucide-react"
+import { Button, ButtonLink, Field, FormActions, Modal } from "@/components/ui"
 import { CopyField } from "@/components/payments/CopyField"
 import { getInvoicePayLink } from "@/app/online-payment-actions"
 
@@ -37,7 +37,7 @@ export function PayLinkButton({ invoiceId, invoiceReference, companyName, custom
   return (
     <>
       <Button variant="outline" onClick={show} disabled={busy}>
-        <Smartphone size={16} /> {busy ? "Préparation…" : "Lien de paiement"}
+        <Smartphone size={16} aria-hidden="true" /> {busy ? "Préparation…" : "Lien de paiement"}
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title="Lien de paiement mobile money">
         <p className="mb-4 text-sm text-muted">
@@ -49,13 +49,13 @@ export function PayLinkButton({ invoiceId, invoiceReference, companyName, custom
           </Field>
         )}
         <FormActions>
-          <a href={url || "#"} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "outline" })} data-slot="button">
-            <ExternalLink size={16} /> Ouvrir
-          </a>
-          <a href={sms} className={buttonClasses({ variant: "outline" })} data-slot="button">SMS</a>
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "primary" })} data-slot="button">
-            <MessageCircle size={16} /> Envoyer par WhatsApp
-          </a>
+          <ButtonLink href={url || "#"} target="_blank" rel="noopener noreferrer" variant="outline">
+            <ExternalLink size={16} aria-hidden="true" /> Ouvrir
+          </ButtonLink>
+          <ButtonLink href={sms} variant="outline"><MessageSquare size={16} aria-hidden="true" /> SMS</ButtonLink>
+          <ButtonLink href={whatsapp} target="_blank" rel="noopener noreferrer" variant="primary">
+            <MessageCircle size={16} aria-hidden="true" /> Envoyer par WhatsApp
+          </ButtonLink>
         </FormActions>
       </Modal>
     </>

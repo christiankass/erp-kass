@@ -13,7 +13,8 @@ type Phase =
   | { step: "unmatched" }
 
 const POLL_MS = 4000
-const GIVE_UP_MS = 5 * 60_000
+// Au-delà, proposer de recommencer (la notification de l'opérateur n'arrive pas toujours) ; le suivi continue
+const GIVE_UP_MS = 75_000
 
 /** Saisie du numéro, puis attente de la validation du client sur son téléphone */
 export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amountLabel: string }) {
@@ -42,6 +43,7 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (phone.replace(/[^\d]/g, "").length < 9) return setPhase({ step: "form", error: "Entrez un numéro de 9 chiffres au moins, par exemple 081 234 5678." })
     setBusy(true)
     const result = await startPublicPayment(token, phone).catch(() => ({ ok: false as const, error: "Connexion impossible, réessayez." }))
     setBusy(false)
@@ -62,7 +64,7 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
         {slow && (
           <Alert tone="info" className="mt-4 text-left">
             Toujours rien ? Si vous n&apos;avez pas reçu la demande, vous pouvez recommencer. Si vous avez déjà validé, la confirmation peut prendre quelques minutes.
-            <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setPhase({ step: "form" })}>Recommencer</Button>
+            <Button type="button" variant="outline" size="sm" className="mt-3 w-full sm:w-auto" onClick={() => setPhase({ step: "form" })}>Recommencer</Button>
           </Alert>
         )}
       </div>
@@ -72,7 +74,7 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
   if (phase.step === "done") {
     return (
       <div className="text-center" aria-live="polite">
-        <CheckCircle2 size={40} className="mx-auto text-green-600" aria-hidden="true" />
+        <CheckCircle2 size={40} className="mx-auto text-green-700" aria-hidden="true" />
         <h2 className="mt-3 text-lg font-semibold text-ink">Paiement reçu, merci !</h2>
         <p className="mt-1 text-sm text-muted">Votre paiement de {amountLabel}{" "}est enregistré sur la facture. Vous pouvez fermer cette page.</p>
       </div>
@@ -96,11 +98,11 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
         </Alert>
       )}
       <Field label="Numéro mobile money" htmlFor="phone" error={phase.step === "form" ? phase.error : undefined}
-        hint="M-Pesa, Orange Money ou Airtel Money. Exemple : 081 234 5678">
+        hint="M-Pesa, Orange Money ou Airtel Money, avec ou sans +243.">
         <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="081 234 5678"
           value={phone} onChange={e => setPhone(e.target.value)} required aria-invalid={phase.step === "form" && Boolean(phase.error)} />
       </Field>
-      <Button type="submit" className="w-full" disabled={busy || phone.trim().length < 9}>
+      <Button type="submit" className="w-full" disabled={busy} aria-busy={busy}>
         {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Smartphone size={18} aria-hidden="true" />}
         Payer {amountLabel}
       </Button>

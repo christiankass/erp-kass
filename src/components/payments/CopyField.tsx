@@ -20,7 +20,7 @@ export function CopyField({ id, value }: { id?: string; value: string }) {
   }
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <Input id={id} value={value} readOnly className="font-mono text-sm md:text-xs" onFocus={e => e.currentTarget.select()} />
+      <Input id={id} value={value} readOnly className="font-mono md:text-xs" onFocus={e => e.currentTarget.select()} />
       <IconButton type="button" label={copied ? "Copié" : "Copier"} onClick={copy}>
         {copied ? <Check size={18} /> : <Copy size={18} />}
       </IconButton>

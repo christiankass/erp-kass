@@ -33,7 +33,7 @@ export default async function OnlinePaymentSettingsPage() {
         )}
 
         <Card>
-          <h2 className="text-[1.1rem] font-bold">Compte marchand FlexPay</h2>
+          <h2 className="text-lg font-semibold text-ink">Compte marchand FlexPay</h2>
           <p className="mt-1 mb-6 text-sm text-muted">
             L&apos;argent payé par vos clients arrive sur votre propre compte FlexPay, kassOne ne le touche jamais.
             Le code marchand et le jeton d&apos;API vous sont remis par FlexPay à l&apos;ouverture du compte (RCCM et NIF demandés).
@@ -59,7 +59,7 @@ export default async function OnlinePaymentSettingsPage() {
 
         <Card flush>
           <div className="p-5 md:p-6">
-            <h2 className="text-[1.1rem] font-bold">Derniers paiements en ligne</h2>
+            <h2 className="text-lg font-semibold text-ink">Derniers paiements en ligne</h2>
             <p className="mt-1 text-sm text-muted">
               Un paiement confirmé est enregistré automatiquement sur sa facture (mode Mobile Money). « À régulariser » : l&apos;argent est arrivé mais la facture n&apos;a pas pu être mise à jour (déjà réglée entre-temps, par exemple).
             </p>
