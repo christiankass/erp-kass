@@ -149,7 +149,7 @@ export const en = {
     btnAccept: "✓ Accept",
     btnReject: "✗ Reject",
     btnInvoice: "🧾 Generate Invoice",
-    btnOpenInvoice: "Issue invoice",
+    btnOpenInvoice: "Open to issue",
     btnCollect: "Collect payment",
     btnViewInvoice: "View invoice",
     noQuotes: "No quotes generated yet."

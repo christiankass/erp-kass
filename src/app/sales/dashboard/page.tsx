@@ -48,7 +48,7 @@ export default async function SalesDashboard() {
       <StatGrid>
         <StatCard title="Nouveaux prospects" value={newLeads} color="#8b5cf6" />
         <StatCard title="Clients" value={customersCount} color="#3b82f6" />
-        <StatCard title="Devis ce mois" value={quotesMonth._count} sub={`(${formatCurrency(quotesMonth._sum.total || 0, currency)})`} color="#f59e0b" />
+        <StatCard title="Devis ce mois" value={quotesMonth._count} sub={`(${formatCurrency(quotesMonth._sum.total || 0, currency)} HT)`} color="#f59e0b" />
         <StatCard title="Taux d'acceptation (mois)" value={`${conversion} %`} color="#10b981" />
       </StatGrid>
 
@@ -60,7 +60,7 @@ export default async function SalesDashboard() {
               <ListRow
                 key={q.id}
                 primary={<Link href={`/sales/quotes/${q.id}`}>{q.reference}</Link>}
-                secondary={`${q.customer?.name || "Client inconnu"} — ${formatCurrency(q.total, currency)}`}
+                secondary={`${q.customer?.name || "Client inconnu"} — ${formatCurrency(q.total, currency)} HT`}
                 right={<span className={`badge ${s.badge}`}>{s.label}</span>}
               />
             )

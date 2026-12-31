@@ -149,14 +149,14 @@ export const fr = {
     btnAccept: "✓ Accepter",
     btnReject: "✗ Refuser",
     btnInvoice: "🧾 Générer Facture",
-    btnOpenInvoice: "Valider la facture",
+    btnOpenInvoice: "Ouvrir pour valider",
     btnCollect: "Encaisser",
     btnViewInvoice: "Voir la facture",
     noQuotes: "Aucun devis généré."
   },
 
   finance: {
-    invoicesTitle: "Factures Clients",
+    invoicesTitle: "Factures clients",
     invoicesSubtitle: "Suivi de la facturation et des encaissements",
     history: "Historique des factures",
     statusDraft: "Brouillon",

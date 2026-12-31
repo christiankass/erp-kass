@@ -56,3 +56,11 @@ export function monthlyValue(sub: { quantity: number; unitPrice: number; interva
 
 export const formatDay = (d: Date | null | undefined) =>
   d ? d.toLocaleDateString("fr-FR", { timeZone: "UTC" }) : "—"
+
+// Facture d'abonnement annulée dont la période peut être refacturée (rebillCancelledInvoice).
+// periodStart est vidé dès qu'une facture de remplacement est créée, et la contrainte unique
+// (subscriptionId, periodStart) garantit qu'aucune autre facture n'occupe la période tant qu'il est rempli.
+// subscriptionId est vidé quand l'abonnement est supprimé.
+export function canRebill(invoice: { status: string; subscriptionId: string | null; periodStart: Date | null }) {
+  return invoice.status === "CANCELLED" && Boolean(invoice.subscriptionId) && Boolean(invoice.periodStart)
+}

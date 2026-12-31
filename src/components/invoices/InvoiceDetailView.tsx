@@ -8,6 +8,10 @@ import PrintButton from "@/components/PrintButton"
 import InvoiceActions from "@/components/InvoiceActions"
 import PaymentHistory from "@/components/invoices/PaymentHistory"
 import DeleteCancelledInvoiceButton from "@/components/invoices/DeleteCancelledInvoiceButton"
+import ActionButton from "@/components/billing/ActionButton"
+import { rebillCancelledInvoice } from "@/app/billing-actions"
+import { canRebill } from "@/lib/billing"
+import { Banknote, RotateCcw } from "lucide-react"
 import { cn } from "@/lib/cn"
 import { Alert, Badge, ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, DocumentLabel, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
@@ -30,6 +34,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
   const period = invoice.periodStart && invoice.periodEnd
     ? `du ${invoice.periodStart.toLocaleDateString('fr-FR')} au ${invoice.periodEnd.toLocaleDateString('fr-FR')}`
     : null
+  const rebillable = canRebill(invoice) && period !== null
   const legalIds = [
     company.rccm && `RCCM : ${company.rccm}`,
     company.idNat && `Id. Nat. : ${company.idNat}`,
@@ -54,12 +59,12 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           {invoice.subscription && <> · abonnement <Link href={`/billing/subscriptions/${invoice.subscription.id}`}>{invoice.subscription.reference}</Link></>}
           {period && <> · période {period}</>}
         </>}
+        back={{ href: basePath, label: 'Retour aux factures' }}
         actions={<>
-          <ButtonLink href={basePath} variant="outline">Retour aux factures</ButtonLink>
+          <PrintButton variant={invoice.status === 'PAID' || invoice.status === 'CANCELLED' ? 'primary' : 'outline'} />
           {invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID') && (
-            <ButtonLink href="#encaissement">Encaisser</ButtonLink>
+            <ButtonLink href="#encaissement"><Banknote size={16} /> Encaisser</ButtonLink>
           )}
-          <PrintButton />
         </>}
       />
 
@@ -68,8 +73,21 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
           <strong>Facture annulée{invoice.cancelledAt && <> le {invoice.cancelledAt.toLocaleDateString('fr-FR')}</>}.</strong>{' '}
           {invoice.cancelReason && <>Motif : {invoice.cancelReason}. </>}
           L&apos;écriture de vente a été contre-passée dans le journal{invoice.payments.length > 0 && ', ainsi que les encaissements'}.
+          {rebillable && (
+            <div className="mt-2">
+              {`Cette facture couvrait la période ${period} de l'abonnement : vous pouvez la refacturer.`}
+            </div>
+          )}
           {invoice.source !== 'POS' && (
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {rebillable && (
+                <ActionButton action={rebillCancelledInvoice.bind(null, invoice.id)} variant="primary" size="sm"
+                  success="Période refacturée" redirectTo={`${basePath}/{id}`}
+                  confirmTitle="Refacturer cette période ?" confirmLabel="Refacturer"
+                  confirmText={`Une nouvelle facture sera créée pour la période ${period}, au prix actuel de l'abonnement.`}>
+                  <RotateCcw size={16} /> Refacturer la période
+                </ActionButton>
+              )}
               <DeleteCancelledInvoiceButton invoiceId={invoice.id} invoiceReference={invoice.reference} basePath={basePath} />
             </div>
           )}
@@ -78,6 +96,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
 
       {invoice.source !== 'POS' && ['DRAFT', 'SENT', 'PARTIALLY_PAID', 'PAID'].includes(invoice.status) && (
         <InvoiceActions basePath={basePath} key={`${invoice.status}-${balance}`} invoiceId={invoice.id} invoiceReference={invoice.reference} noTax={noTax}
+          period={invoice.subscriptionId ? period : null}
           status={invoice.status} total={invoice.total} balance={balance} currency={invoice.currency} />
       )}
 

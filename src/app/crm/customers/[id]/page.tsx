@@ -92,7 +92,7 @@ export default async function CustomerDetailsPage({ params }: { params: Promise<
                     <div className="text-[0.8rem] text-muted">{new Date(q.createdAt).toLocaleDateString('fr-FR')}</div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <div className="font-semibold whitespace-nowrap">{formatCurrency(q.total)}</div>
+                    <div className="font-semibold whitespace-nowrap">{formatCurrency(q.total)} HT</div>
                     <Badge tone={q.status === 'ACCEPTED' ? 'success' : q.status === 'REJECTED' ? 'danger' : q.status === 'SENT' ? 'info' : 'warning'}>
                       {statusLabels[q.status] || q.status}
                     </Badge>

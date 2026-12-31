@@ -8,9 +8,11 @@ import { Button, ConfirmDialog, type ButtonSize, type ButtonVariant } from "@/co
 type Result = { ok: true; id?: string; message?: string } | { ok: false; error: string }
 
 // Bouton qui déclenche une action serveur, avec confirmation facultative dans une fenêtre de l'application
-export default function ActionButton({ action, success, confirmText, confirmTitle, confirmLabel, confirmVariant = "primary", children, variant = "outline", size, className, title }: {
+export default function ActionButton({ action, success, redirectTo, confirmText, confirmTitle, confirmLabel, confirmVariant = "primary", children, variant = "outline", size, className, title }: {
   action: () => Promise<Result>
   success: string
+  /** Page ouverte après succès ; « {id} » est remplacé par l'id renvoyé par l'action */
+  redirectTo?: string
   /** Texte de la fenêtre de confirmation ; sans lui, l'action part directement */
   confirmText?: ReactNode
   confirmTitle?: ReactNode
@@ -34,6 +36,7 @@ export default function ActionButton({ action, success, confirmText, confirmTitl
     setAsking(false)
     if (!result.ok) return toast.error(result.error)
     toast.success(result.message || success)
+    if (redirectTo && result.id) router.push(redirectTo.replace("{id}", result.id))
     router.refresh()
   }
 
