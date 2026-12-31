@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { savePrescriptionFile } from "@/lib/uploads"
 import { getActiveCompanyId } from "@/lib/session"
 import { generateReference } from "@/lib/reference"
-import { invoiceTotals } from "@/lib/invoicing"
+import { companyTaxRate, invoiceTotals, quoteTaxedLines } from "@/lib/invoicing"
 
 
 // Licence expirée = actions bloquées côté serveur
@@ -151,6 +151,14 @@ export async function getQuoteById(id: string) {
   })
 }
 
+// Taux de TVA que la facture issue d'un devis recevra (même source que convertQuoteToInvoice)
+export async function getQuoteTaxRate() {
+  const companyId = await getSessionCompanyId()
+  if (!companyId) return 0
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { defaultTaxRate: true, taxEnabled: true } })
+  return companyTaxRate(company)
+}
+
 export async function updateQuoteStatus(id: string, status: string) {
   const companyId = await getSessionCompanyId()
   if (!companyId) return
@@ -169,7 +177,7 @@ export async function saveQuote(payload: { customerId: string, lines: { productI
   if (!companyId) throw new Error("Non autorisé")
 
   const lines = payload.lines || []
-  if (lines.length === 0 || lines.some(l => !l.productId || !Number.isInteger(l.quantity) || l.quantity <= 0 || !(l.unitPrice >= 0))) {
+  if (lines.length === 0 || lines.some(l => !l.productId || !Number.isInteger(l.quantity) || l.quantity <= 0 || !Number.isFinite(l.unitPrice) || l.unitPrice < 0)) {
     throw new Error("Lignes de devis invalides")
   }
   const [customer, productCount] = await Promise.all([
@@ -179,8 +187,9 @@ export async function saveQuote(payload: { customerId: string, lines: { productI
   if (!customer || productCount !== new Set(lines.map(l => l.productId)).size) {
     throw new Error("Client ou produit introuvable")
   }
-  // Le total est recalculé côté serveur, jamais repris du navigateur
-  const total = lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
+  // Le total est recalculé côté serveur, jamais repris du navigateur.
+  // Il reste HT : la TVA (taux de l'entreprise) est ajoutée à l'affichage et à la facturation.
+  const total = invoiceTotals(quoteTaxedLines(lines, 0)).subtotal
 
   const quote = await prisma.quotation.create({
     data: {
@@ -218,13 +227,11 @@ export async function convertQuoteToInvoice(quoteId: string) {
 
   const company = await prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, defaultTaxRate: true, taxEnabled: true } })
   // Les prix du devis sont HT : on applique le taux de TVA par défaut (modifiable tant que la facture est en brouillon),
-  // ou aucune TVA si elle est désactivée dans les paramètres
-  const lines = quote.lines.map(line => ({
-    productId: line.productId,
-    quantity: line.quantity,
-    unitPrice: line.unitPrice,
-    taxRate: company?.taxEnabled === false ? 0 : (company?.defaultTaxRate ?? 0)
-  }))
+  // ou aucune TVA si elle est désactivée dans les paramètres. Même calcul que l'affichage du devis (companyTaxRate).
+  const lines = quoteTaxedLines(
+    quote.lines.map(line => ({ productId: line.productId, quantity: line.quantity, unitPrice: line.unitPrice })),
+    companyTaxRate(company)
+  )
 
   const invoice = await prisma.$transaction(async (tx) => {
     // Verrou : un seul appel peut passer le devis en INVOICED (évite la double facturation)

@@ -2,7 +2,7 @@ import { createPlan, getBillingSettings, getPlans } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
 import PlanActions from "@/components/billing/PlanActions"
 import { BILLING_INTERVALS } from "@/lib/billing"
-import { formatMoney } from "@/lib/invoicing"
+import { formatMoney, invoiceTotals } from "@/lib/invoicing"
 import { Badge, Card, CreateDialog, Field, FieldGrid, Input, PageHeader, Select, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 import { cn } from "@/lib/cn"
 
@@ -52,7 +52,7 @@ export default async function PlansPage() {
         <h2 className="mb-4 text-[1.1rem] font-bold">Formules ({plans.length})</h2>
         <Table>
           <THead>
-            <tr><Th>Formule</Th><Th>Périodicité</Th><Th>Prix HT</Th><Th>Abonnés</Th><Th className="text-right">Actions</Th></tr>
+            <tr><Th>Formule</Th><Th>Périodicité</Th><Th>Prix par période</Th><Th>Abonnés</Th><Th className="text-right">Actions</Th></tr>
           </THead>
           <TBody>
             {plans.map(plan => {
@@ -77,8 +77,12 @@ export default async function PlansPage() {
                 </Td>
                 <Td>{BILLING_INTERVALS[plan.interval]?.label || plan.interval}</Td>
                 <Td className="whitespace-nowrap">
-                  {formatMoney(plan.price, currency)}
-                  <span className="block text-[0.8rem] text-muted">TVA {plan.taxRate} %</span>
+                  {settings?.taxEnabled !== false && plan.taxRate > 0 ? (
+                    <>
+                      {formatMoney(invoiceTotals([{ quantity: 1, unitPrice: plan.price, taxRate: plan.taxRate }]).total, currency)} <span className="text-[0.8rem] text-muted">TTC</span>
+                      <span className="block text-[0.8rem] text-muted">{formatMoney(plan.price, currency)} HT · TVA {plan.taxRate} %</span>
+                    </>
+                  ) : formatMoney(plan.price, currency)}
                 </Td>
                 <Td className="whitespace-nowrap">
                   {activeCount} actif{activeCount > 1 ? "s" : ""}

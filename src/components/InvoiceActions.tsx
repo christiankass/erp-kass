@@ -17,11 +17,13 @@ type Props = {
   basePath?: string
   invoiceReference?: string
   noTax?: boolean
+  /** Période facturée (factures d'abonnement), pour prévenir avant une annulation */
+  period?: string | null
 }
 
 type Result = { ok: true; id?: string } | { ok: false; error: string }
 
-export default function InvoiceActions({ invoiceId, status, total, balance, currency, basePath = '/finance/invoices', invoiceReference, noTax }: Props) {
+export default function InvoiceActions({ invoiceId, status, total, balance, currency, basePath = '/finance/invoices', invoiceReference, noTax, period }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<null | 'issue' | 'delete' | 'cancel'>(null)
@@ -58,8 +60,8 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
           Facture soldée. En cas d&apos;erreur, vous pouvez annuler un encaissement (dans « Paiements reçus ») ou annuler toute la facture, puis la supprimer.
         </Alert>
       )}
+      {status === 'DRAFT' && (
       <div className="flex flex-wrap items-center gap-3">
-        {status === 'DRAFT' && (
           <>
             <Button disabled={busy} onClick={() => setDialog('issue')}>
               <Check size={16} /> Valider pour encaisser
@@ -69,13 +71,8 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
               <Trash2 size={16} /> Supprimer le brouillon
             </Button>
           </>
-        )}
-        {canCancel && (
-          <Button variant="danger-soft" disabled={busy} onClick={() => setDialog('cancel')}>
-            <X size={16} /> Annuler la facture
-          </Button>
-        )}
       </div>
+      )}
 
       <ConfirmDialog
         open={dialog === 'issue'}
@@ -113,6 +110,11 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
         onConfirm={(motif) => run(() => cancelInvoice(invoiceId, motif), 'Facture annulée')}
       >
         <p>La facture garde son numéro, passe au statut « Annulée » et son écriture de vente est contre-passée dans le journal. Une fois annulée, vous pourrez la supprimer si besoin.</p>
+        {period && (
+          <Alert tone="info">
+            Cette facture couvre la période {period} de l&apos;abonnement. Après l&apos;annulation, vous pourrez la refacturer depuis la facture annulée (bouton « Refacturer la période »).
+          </Alert>
+        )}
         {paid > 0 && (
           <Alert tone="warning">
             <strong>{money(paid)} déjà encaissés</strong> seront annulés en même temps (écritures de règlement contre-passées). Pensez à rembourser le client.
@@ -127,7 +129,6 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
             run(() => recordPayment(invoiceId, { amount, method, date, reference }),
               amount >= balance ? 'Paiement encaissé : facture soldée' : 'Paiement partiel encaissé')
           }}
-          className="mt-5 border-t border-line pt-5"
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h3 className="flex items-center gap-2 text-lg font-bold">
@@ -179,6 +180,14 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
             Un montant inférieur au reste enregistre un paiement partiel ; la facture passe à « Payée » quand tout est réglé.
           </p>
         </form>
+      )}
+
+      {canCancel && (
+        <div className={status === 'PAID' ? '' : 'mt-5 border-t border-line pt-4'}>
+          <Button variant="danger-link" disabled={busy} onClick={() => setDialog('cancel')}>
+            <X size={16} /> Annuler la facture…
+          </Button>
+        </div>
       )}
     </Card>
   )

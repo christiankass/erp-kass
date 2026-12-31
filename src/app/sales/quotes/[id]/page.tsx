@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import PrintButton from "@/components/PrintButton"
 import { ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
-import { formatMoney } from "@/lib/invoicing"
+import { companyTaxRate, formatMoney, invoiceTotals, lineAmounts, quoteTaxedLines, taxBreakdown } from "@/lib/invoicing"
 import { getCompanyCurrency } from "@/lib/company-currency"
 
 export default async function QuoteDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -17,6 +17,11 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
   if (!quote || !company) notFound()
 
   const money = (n: number) => formatMoney(n, currency)
+  // Prix du devis HT ; TVA au taux de l'entreprise, comme sur la facture qui sera créée à la conversion
+  const taxRate = companyTaxRate(company)
+  const taxedLines = quoteTaxedLines(quote.lines, taxRate)
+  const totals = invoiceTotals(taxedLines)
+  const breakdown = taxBreakdown(taxedLines).filter(t => t.rate > 0)
 
   return (
     <div>
@@ -48,7 +53,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
               <DocTh align="left">Description</DocTh>
               <DocTh>Quantité</DocTh>
               <DocTh>Prix Unitaire</DocTh>
-              <DocTh>Total</DocTh>
+              <DocTh>Total HT</DocTh>
             </tr>
           </thead>
           <tbody>
@@ -60,16 +65,19 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
                 </DocTd>
                 <DocTd>{line.quantity}</DocTd>
                 <DocTd>{money(line.unitPrice)}</DocTd>
-                <DocTd className="font-semibold text-slate-800">{money(line.quantity * line.unitPrice)}</DocTd>
+                <DocTd className="font-semibold text-slate-800">{money(lineAmounts({ ...line, taxRate }).subtotal)}</DocTd>
               </tr>
             ))}
           </tbody>
         </DocTable>
 
         <TotalsBox>
-          <TotalRow label="Total HT" value={money(quote.total)} />
-          {company.taxEnabled && <TotalRow label="TVA (0%)" value={money(0)} />}
-          <TotalRow variant="grand" label="Total TTC" value={money(quote.total)} />
+          <TotalRow label="Total HT" value={money(totals.subtotal)} />
+          {breakdown.length === 0 && <TotalRow label="TVA" value="Non applicable" />}
+          {breakdown.map(b => (
+            <TotalRow key={b.rate} label={<>TVA {b.rate} % <span className="text-[0.8rem]">(base {money(b.base)})</span></>} value={money(b.tax)} />
+          ))}
+          <TotalRow variant="grand" label="Total TTC" value={money(totals.total)} />
         </TotalsBox>
 
         <DocumentFooter className="block">

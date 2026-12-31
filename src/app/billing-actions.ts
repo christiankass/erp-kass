@@ -6,7 +6,7 @@ import { getActiveCompanyId } from "@/lib/session"
 import { nextSequenceNumber } from "@/lib/accounting"
 import { round2 } from "@/lib/invoicing"
 import { BILLING_INTERVALS, billingPeriod, today, toDay } from "@/lib/billing"
-import { billDuePeriods, billNextPeriod, closeEndedSubscriptions, runDueBilling } from "@/lib/billing-run"
+import { billDuePeriods, billNextPeriod, closeEndedSubscriptions, rebillPeriod, runDueBilling } from "@/lib/billing-run"
 
 type ActionResult = { ok: true; id?: string; message?: string } | { ok: false; error: string }
 
@@ -285,6 +285,29 @@ export async function billSubscriptionNow(id: string): Promise<ActionResult> {
     return { ok: true, id: res.invoiceId, message: res.reference ? `Facture ${res.reference} émise` : "Brouillon de facture créé" }
   } catch (e) {
     return { ok: false, error: (e as Error).message || "Erreur lors de la facturation" }
+  }
+}
+
+// Refacture la période d'une facture d'abonnement annulée (condition côté interface : canRebill de @/lib/billing).
+// La facture annulée est cherchée dans l'entreprise active uniquement.
+export async function rebillCancelledInvoice(invoiceId: string): Promise<ActionResult> {
+  const companyId = await getActiveCompanyId()
+  if (!companyId) return { ok: false, error: "Non autorisé" }
+  if (typeof invoiceId !== "string" || !invoiceId) return { ok: false, error: "Facture introuvable" }
+  try {
+    const res = await rebillPeriod(companyId, invoiceId)
+    revalidateBilling()
+    revalidatePath(`/finance/invoices/${invoiceId}`)
+    return { ok: true, id: res.invoiceId, message: res.reference ? `Facture ${res.reference} émise` : "Brouillon de facture créé" }
+  } catch (e) {
+    // Course perdue sur la contrainte unique (subscriptionId, periodStart)
+    if ((e as { code?: string }).code === "P2002") return { ok: false, error: "Cette période a déjà été refacturée" }
+    // Erreurs de base de données : message générique, détail dans les journaux du serveur
+    if ((e as Error).name?.startsWith("PrismaClient")) {
+      console.error("rebillCancelledInvoice", e)
+      return { ok: false, error: "Erreur lors de la refacturation" }
+    }
+    return { ok: false, error: (e as Error).message || "Erreur lors de la refacturation" }
   }
 }
 

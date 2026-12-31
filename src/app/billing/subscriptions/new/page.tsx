@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db"
 import { getActiveCompanyId } from "@/lib/session"
 import { createSubscription } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
+import SubscriptionPreview from "@/components/billing/SubscriptionPreview"
 import { BILLING_INTERVALS, today } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
 import { ButtonLink, Card, Checkbox, Field, FieldGrid, Input, PageHeader, Select, Textarea } from "@/components/ui"
@@ -10,7 +11,7 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
   const { customerId } = await searchParams
   const companyId = await getActiveCompanyId()
   const [company, customers, plans] = companyId ? await Promise.all([
-    prisma.company.findUnique({ where: { id: companyId }, select: { currency: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, taxEnabled: true } }),
     prisma.customer.findMany({ where: { companyId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     prisma.subscriptionPlan.findMany({ where: { companyId, active: true }, orderBy: { name: "asc" } }),
   ]) : [null, [], []]
@@ -34,7 +35,7 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
           </div>
         </Card>
       ) : (
-        <ActionForm action={createSubscription} success="Abonnement créé" submitLabel="Créer l'abonnement" redirectBase="/billing/subscriptions" className="max-w-[760px]">
+        <ActionForm action={createSubscription} success="Abonnement créé" submitLabel="Créer l'abonnement" redirectBase="/billing/subscriptions" cancelHref="/billing/subscriptions" className="max-w-[760px]">
           <FieldGrid from="sm">
             <Field label="Client *" htmlFor="sub-customer">
               <Select id="sub-customer" name="customerId" required defaultValue={customers.some(c => c.id === customerId) ? customerId : ""}>
@@ -76,6 +77,11 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
           <Field label="Notes internes" htmlFor="sub-notes">
             <Textarea id="sub-notes" name="notes" rows={2} className="min-h-0" />
           </Field>
+          <SubscriptionPreview
+            plans={plans.map(p => ({ id: p.id, price: p.price, taxRate: p.taxRate, interval: p.interval }))}
+            currency={currency}
+            taxEnabled={company?.taxEnabled !== false}
+          />
         </ActionForm>
       )}
     </div>

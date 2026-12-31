@@ -436,6 +436,9 @@ export async function cancelInvoice(id: string, reason?: string): Promise<Action
         await tx.quotation.updateMany({ where: { id: invoice.quotationId, companyId, status: 'INVOICED' }, data: { status: 'ACCEPTED' } })
       }
 
+      // Facture d'abonnement : sa période n'est pas refacturée d'office (l'annulation peut vouloir
+      // dire « ne pas facturer ») ; elle se refacture à la demande depuis la facture annulée (rebillCancelledInvoice)
+
       // Les encaissements d'abord, puis la vente
       for (const payment of invoice.payments) {
         await reversePayment(tx, companyId, invoice.reference, payment, motif, now)

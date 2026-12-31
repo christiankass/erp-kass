@@ -53,6 +53,17 @@ export function invoiceTotals(lines: TaxedLine[]) {
   return { subtotal, taxTotal, total: round2(subtotal + taxTotal) }
 }
 
+// Taux de TVA appliqué par défaut aux nouvelles factures : celui des paramètres, 0 si la TVA est désactivée.
+// Sert aussi aux devis (leurs lignes n'ont pas de taux) : le devis annonce la TVA de la facture qui en sortira.
+export function companyTaxRate(company: { taxEnabled?: boolean | null; defaultTaxRate?: number | null } | null | undefined) {
+  return company?.taxEnabled === false ? 0 : (company?.defaultTaxRate ?? 0)
+}
+
+// Lignes d'un devis (prix HT, sans taux) complétées du taux de l'entreprise
+export function quoteTaxedLines<T extends { quantity: number; unitPrice: number }>(lines: T[], taxRate: number) {
+  return lines.map(line => ({ ...line, taxRate }))
+}
+
 // Ventilation de la TVA par taux, pour le pied de facture
 export function taxBreakdown(lines: TaxedLine[]) {
   const byRate = new Map<number, { base: number; tax: number }>()

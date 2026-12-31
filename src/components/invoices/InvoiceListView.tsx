@@ -54,10 +54,10 @@ export default async function InvoiceListView({ basePath, status, q = "" }: { ba
         actions={<ButtonLink href={`${basePath}/new`}>+ {dict.finance.newInvoice}</ButtonLink>}
       />
 
-      <MetricGrid>
+      <MetricGrid className="grid-cols-2">
         <Metric label={dict.finance.toCollect} value={formatMoney(toCollect, currency)} />
         <Metric label={dict.finance.overdueAmount} value={formatMoney(overdue, currency)} valueClassName={overdue > 0 ? "text-red-700" : undefined} />
-        <Metric label={dict.finance.draftsCount} value={drafts} />
+        <Metric label={dict.finance.draftsCount} value={drafts} className="col-span-2 sm:col-span-1" />
       </MetricGrid>
 
       <Card>
@@ -108,7 +108,7 @@ export default async function InvoiceListView({ basePath, status, q = "" }: { ba
                   <Td className="whitespace-nowrap">
                     {invoice.status === 'CANCELLED' || invoice.status === 'DRAFT' ? '—' : formatMoney(balance, invoice.currency)}
                     {invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID') && (
-                      <ButtonLink href={`${basePath}/${invoice.id}#encaissement`} size="sm" className="mt-1.5 flex w-fit">{dict.sales.btnCollect}</ButtonLink>
+                      <ButtonLink href={`${basePath}/${invoice.id}#encaissement`} size="sm" variant="primary-soft" className="mt-1.5 flex w-fit">{dict.sales.btnCollect}</ButtonLink>
                     )}
                     {invoice.status === 'DRAFT' && (
                       <ButtonLink href={`${basePath}/${invoice.id}#encaissement`} size="sm" variant="outline" className="mt-1.5 flex w-fit">{dict.sales.btnOpenInvoice}</ButtonLink>
