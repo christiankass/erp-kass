@@ -30,7 +30,8 @@ export default function LayoutWrapper({
 
   // Pages that never use the ERP layout
   const staticPages = ['/about', '/partners', '/careers', '/privacy', '/documentation']
-  if (staticPages.includes(pathname)) {
+  // Liens de paiement envoyés aux clients : jamais le menu de l'ERP, même si un employé est connecté
+  if (staticPages.includes(pathname) || pathname.startsWith('/payer/')) {
     return <>{children}</>
   }
 

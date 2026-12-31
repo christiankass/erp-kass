@@ -718,3 +718,63 @@ model ChatMessage {
 
   session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
+
+// ==========================================
+// PAIEMENT EN LIGNE (MOBILE MONEY)
+// ==========================================
+
+// Compte marchand du prestataire de paiement, propre à chaque entreprise :
+// l'argent payé en ligne par ses clients arrive directement sur ce compte.
+model PaymentGatewayConfig {
+  id             String   @id @default(uuid())
+  companyId      String   @unique
+  provider       String   @default("FLEXPAY")
+  enabled        Boolean  @default(false)
+  merchantCode   String
+  tokenEncrypted String   // Jeton d'API chiffré (AES-256-GCM), jamais renvoyé au navigateur
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// Lien de paiement envoyé au client (adresse publique /payer/<token>) :
+// pour régler une facture émise, ou pour payer le réabonnement d'un abonnement payé d'avance
+model PayLink {
+  id             String   @id @default(uuid())
+  companyId      String
+  kind           String   // INVOICE, SUBSCRIPTION
+  invoiceId      String?  @unique
+  subscriptionId String?  @unique
+  token          String   @unique
+  createdAt      DateTime @default(now())
+
+  payments OnlinePayment[]
+}
+
+// Tentative de paiement en ligne : demande envoyée au prestataire, puis confirmée ou refusée
+model OnlinePayment {
+  id                String    @id @default(uuid())
+  companyId         String
+  linkId            String
+  invoiceId         String?   // Facture réglée (lien de facture), ou première facture créée par le réabonnement
+  subscriptionId    String?
+  periods           Int?      // Réabonnement : nombre de périodes payées
+  provider          String    @default("FLEXPAY")
+  phone             String
+  amount            Float
+  currency          String
+  status            String    @default("PENDING") // PENDING, SUCCEEDED, FAILED, UNMATCHED (payé mais facture déjà réglée)
+  reference         String?   // Référence envoyée au prestataire (n° de facture + suffixe)
+  orderNumber       String?   @unique // Numéro de la transaction chez le prestataire
+  providerReference String?
+  channel           String?   // Opérateur indiqué par le prestataire (M-Pesa, Orange…)
+  message           String?
+  invoicePaymentId  String?   @unique // Encaissement créé sur la facture (lien de facture)
+  confirmedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  link PayLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, createdAt])
+  @@index([linkId, createdAt])
+}
