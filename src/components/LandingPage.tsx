@@ -6,6 +6,7 @@ import {
   Landmark, Mail, MapPin, Menu, MessageCircle, Phone, Plus, ReceiptText, Send, ShoppingCart, Star,
   Store, Users, X, type LucideIcon,
 } from "lucide-react"
+import Image from "next/image"
 import { cn } from "@/lib/cn"
 
 export default function LandingPage() {
@@ -134,8 +135,7 @@ export default function LandingPage() {
       <header className="fixed inset-x-0 top-0 z-[1000] pt-[env(safe-area-inset-top)] border-b border-site-line/70 bg-white/85 backdrop-blur-xl">
         <div className={cn(container, "flex h-[68px] items-center justify-between gap-6")}>
           <a href="#accueil" className="flex shrink-0 items-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo_v2.png" alt="kassOne Logo" width={160} height={60} className="block h-14 w-auto max-w-[160px] object-contain" />
+            <Image src="/logo_v2.png" alt="kassOne Logo" width={160} height={114} priority className="block h-14 w-auto max-w-[160px] object-contain" />
           </a>
 
           <nav
@@ -504,8 +504,7 @@ export default function LandingPage() {
           <div className="mb-8 grid gap-7 sm:grid-cols-2 sm:gap-[50px] lg:mb-[50px] lg:grid-cols-[1.5fr_repeat(3,1fr)]">
             <div>
               <a href="#accueil" className="flex items-center text-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo_v2.png" alt="kassOne Logo" width={160} height={60} className="block h-[60px] w-[160px] max-w-full object-contain" />
+                <Image src="/logo_v2.png" alt="kassOne Logo" width={160} height={114} className="block h-[60px] w-[160px] max-w-full object-contain" />
               </a>
               <p className="mt-[18px] max-w-[360px] text-[#98a2b3]">La plateforme de gestion tout-en-un conçue pour accompagner la transformation numérique des entreprises.</p>
             </div>

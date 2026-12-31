@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/cn"
@@ -26,8 +27,7 @@ export function PublicShell({
     <div className="min-h-screen bg-white text-slate-700">
       <header className="sticky top-0 z-[100] flex items-center justify-between gap-4 border-b border-slate-200/50 bg-white/90 px-[5%] py-5 backdrop-blur-md">
         <Link href="/">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} className="h-[45px] w-[140px] object-contain" />
+          <Image src="/logo_v2.png" alt="kassOne Logo" width={140} height={100} priority className="h-[45px] w-[140px] object-contain" />
         </Link>
         <Link href="/" className="text-[0.95rem] font-semibold text-slate-900 hover:text-indigo-600">
           Retour à l&apos;accueil
@@ -83,8 +83,7 @@ function PublicFooter() {
     <footer className="border-t border-slate-200 bg-slate-50 px-[5%] pt-16 pb-10 md:pt-20">
       <div className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-10">
         <div className="col-span-full max-w-[300px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo_v2.png" alt="kassOne Logo" width={140} height={45} className="mb-5 h-[45px] w-[140px] object-contain" />
+          <Image src="/logo_v2.png" alt="kassOne Logo" width={140} height={100} className="mb-5 h-[45px] w-[140px] object-contain" />
           <p className="text-[0.95rem] text-slate-500">La plateforme de gestion tout-en-un conçue pour accompagner la transformation numérique des entreprises.</p>
         </div>
         {footerColumns.map(col => (

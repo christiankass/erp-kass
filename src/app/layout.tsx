@@ -2,13 +2,10 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { GeistMono } from "./fonts";
 import { Toaster } from "react-hot-toast";
 import Sidebar from "@/components/Sidebar";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import LicenseGuard from "@/components/LicenseGuard";
-import { headers } from "next/headers";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import UserProfileDropdown from "@/components/UserProfileDropdown";
@@ -49,47 +46,49 @@ export const metadata: Metadata = {
 };
 
 import LayoutWrapper from "@/components/LayoutWrapper";
+import NavigationProgress from "@/components/NavigationProgress";
+import { Suspense } from "react";
 
 import { prisma } from "@/lib/db";
 import { modulesActifs } from "@/lib/modules";
+import { getSession, getSessionCompany } from "@/lib/session";
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getServerSession(authOptions);
-  const companyId = session?.user?.companyId;
+  const session = await getSession();
   let companyName = "kassOne";
   let activeModules: string[] = [];
   let isExpired = false;
   let validUntil = null;
   let avatarUrl = null;
 
-  const { dict, locale } = await getDictionary();
-
-  if (session?.user?.email) {
-    const dbUser = await prisma.user.findUnique({ where: { email: session.user.email } });
-    if (dbUser) {
-      avatarUrl = dbUser.avatarUrl;
-    }
+  // Dictionnaire, photo de profil et entreprise lus en parallèle (l'entreprise est
+  // mise en cache pour la requête : la page et requireModule la réutilisent).
+  const email = session?.user?.email;
+  const [{ dict, locale }, dbUser, company] = await Promise.all([
+    getDictionary(),
+    email ? prisma.user.findUnique({ where: { email }, select: { avatarUrl: true } }) : null,
+    getSessionCompany(),
+  ]);
+  if (dbUser) {
+    avatarUrl = dbUser.avatarUrl;
   }
 
-  if (companyId) {
-    const company = await prisma.company.findUnique({ where: { id: companyId }});
-    if (company) {
-      companyName = company.name;
-      activeModules = modulesActifs(company);
-      
-      if (company.isMainCompany) {
-        isExpired = false;
-        validUntil = "À vie (Super-Admin)";
-      } else if (company.licenseValidUntil) {
-        isExpired = new Date(company.licenseValidUntil) < new Date();
-        validUntil = new Date(company.licenseValidUntil).toLocaleDateString('fr-FR');
-      } else {
-        isExpired = true;
-      }
+  if (company) {
+    companyName = company.name;
+    activeModules = modulesActifs(company);
+    
+    if (company.isMainCompany) {
+      isExpired = false;
+      validUntil = "À vie (Super-Admin)";
+    } else if (company.licenseValidUntil) {
+      isExpired = new Date(company.licenseValidUntil) < new Date();
+      validUntil = new Date(company.licenseValidUntil).toLocaleDateString('fr-FR');
+    } else {
+      isExpired = true;
     }
   }
 
@@ -114,6 +113,9 @@ export default async function RootLayout({
     <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <Toaster position="bottom-right" />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <LicenseGuard isExpired={isExpired} validUntil={validUntil}>
           <I18nProvider dict={dict}>
             <LayoutWrapper sidebar={session ? <Sidebar activeModules={activeModules} isMainCompany={session.user?.isMainCompany} companyName={companyName} dict={dict} /> : null} topbar={topbar}>

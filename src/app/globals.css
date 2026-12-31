@@ -81,6 +81,8 @@
   --animate-fade-in-up: fade-in-up 0.3s ease;
   --animate-toast-in: toast-in 0.5s ease-out;
   --animate-marquee: marquee 25s linear infinite;
+  /* Barre de chargement entre deux pages : avance vite puis ralentit, sans jamais finir seule */
+  --animate-nav-progress: nav-progress 10s cubic-bezier(0.08, 0.7, 0.2, 1) forwards;
 
   @keyframes fade-in-up {
     from { opacity: 0; transform: translateY(10px); }
@@ -93,6 +95,10 @@
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
+  }
+  @keyframes nav-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(0.92); }
   }
   @keyframes fade-in {
     from { opacity: 0; }

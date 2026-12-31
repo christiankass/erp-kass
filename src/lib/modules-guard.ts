@@ -1,14 +1,12 @@
 import { redirect } from "next/navigation"
-import { getServerSession } from "next-auth/next"
-import { authOptions } from "@/lib/auth"
-import { prisma } from "@/lib/db"
 import { modulesActifs } from "@/lib/modules"
+import { getSessionCompany, getSessionCompanyId } from "@/lib/session"
 
-// Redirige vers l'accueil si l'entreprise n'a pas la licence de cette application
+// Redirige vers l'accueil si l'entreprise n'a pas la licence de cette application.
+// La session et l'entreprise sont lues une fois par requête (partagées avec la mise en page).
 export async function requireModule(moduleId: string) {
-  const session = await getServerSession(authOptions)
-  const companyId = session?.user?.companyId
+  const companyId = await getSessionCompanyId()
   if (!companyId) return
-  const company = await prisma.company.findUnique({ where: { id: companyId } })
+  const company = await getSessionCompany()
   if (!modulesActifs(company).includes(moduleId)) redirect("/")
 }
