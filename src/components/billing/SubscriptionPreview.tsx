@@ -40,6 +40,28 @@ export default function SubscriptionPreview({ plans, currency, taxEnabled }: { p
   }
 
   const totals = invoiceTotals([{ quantity, unitPrice, taxRate: taxEnabled ? plan.taxRate : 0 }])
+  const money = (n: number) => formatMoney(n, currency)
+
+  // Payé d'avance : rien n'est facturé sans paiement
+  if ((values.billingMode || "PREPAID") === "PREPAID") {
+    const paying = values.payNow === "on"
+    const periods = parseInt(values.payPeriods || "1", 10)
+    const ok = paying && Number.isInteger(periods) && periods >= 1 && periods <= MAX_CATCH_UP
+    const nextRenewal = billingPeriod(start, plan.interval, ok ? periods : 0).start
+    return (
+      <div ref={ref} className="mb-5">
+        <Alert tone="info">
+          <strong>Chaque période : {money(totals.total)}{totals.taxTotal > 0 && " TTC"}</strong>
+          {totals.taxTotal > 0 && <span className="text-muted"> ({money(totals.subtotal)} HT + TVA {money(totals.taxTotal)})</span>}.
+          <br />
+          {ok
+            ? <>Le client paie <strong>{money(totals.total * periods)}</strong> maintenant{periods > 1 && ` (${periods} périodes)`} : {periods > 1 ? "les factures seront créées" : "la facture sera créée"} déjà payée{periods > 1 && "s"}. Prochain réabonnement le <strong>{formatDay(nextRenewal)}</strong>.</>
+            : <>Aucune facture tant que le client n&apos;a pas payé. Réabonnement attendu dès le {formatDay(nextRenewal)}.</>}
+        </Alert>
+      </div>
+    )
+  }
+
   const now = today()
   let count = 0
   while (count < MAX_CATCH_UP) {
@@ -49,7 +71,6 @@ export default function SubscriptionPreview({ plans, currency, taxEnabled }: { p
   }
   const first = billingPeriod(start, plan.interval, 0)
   const due = addDays(first.start > now ? first.start : now, term)
-  const money = (n: number) => formatMoney(n, currency)
 
   return (
     <div ref={ref} className="mb-5">

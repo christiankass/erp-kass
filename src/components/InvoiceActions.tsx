@@ -19,11 +19,13 @@ type Props = {
   noTax?: boolean
   /** Période facturée (factures d'abonnement), pour prévenir avant une annulation */
   period?: string | null
+  /** Facture d'un abonnement payé d'avance */
+  prepaid?: boolean
 }
 
 type Result = { ok: true; id?: string } | { ok: false; error: string }
 
-export default function InvoiceActions({ invoiceId, status, total, balance, currency, basePath = '/finance/invoices', invoiceReference, noTax, period }: Props) {
+export default function InvoiceActions({ invoiceId, status, total, balance, currency, basePath = '/finance/invoices', invoiceReference, noTax, period, prepaid }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<null | 'issue' | 'delete' | 'cancel'>(null)
@@ -112,7 +114,9 @@ export default function InvoiceActions({ invoiceId, status, total, balance, curr
         <p>La facture garde son numéro, passe au statut « Annulée » et son écriture de vente est contre-passée dans le journal. Une fois annulée, vous pourrez la supprimer si besoin.</p>
         {period && (
           <Alert tone="info">
-            Cette facture couvre la période {period} de l&apos;abonnement. Après l&apos;annulation, vous pourrez la refacturer depuis la facture annulée (bouton « Refacturer la période »).
+            {prepaid
+              ? <>Cette facture couvre la période {period} d&apos;un abonnement payé d&apos;avance. Après l&apos;annulation, la période reste comptée comme réglée : la date du prochain réabonnement ne change pas.</>
+              : <>Cette facture couvre la période {period} de l&apos;abonnement. Après l&apos;annulation, vous pourrez la refacturer depuis la facture annulée (bouton « Refacturer la période »).</>}
           </Alert>
         )}
         {paid > 0 && (

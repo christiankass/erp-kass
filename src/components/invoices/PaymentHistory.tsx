@@ -49,7 +49,7 @@ export default function PaymentHistory({ payments, currency, canCancel }: { paym
             return (
               <tr key={p.id} className={cn("border-b border-slate-100", cancelled && "text-slate-400 print:hidden")}>
                 <td className="py-2 pr-2 align-top whitespace-nowrap text-slate-600">{day(p.date)}</td>
-                <td className="px-2 py-2 align-top text-slate-600">
+                <td className="px-2 py-2 align-top wrap-anywhere text-slate-600">
                   <span className={cn(cancelled && "line-through")}>
                     {PAYMENT_METHODS[p.method] || p.method}{p.reference && ` · ${p.reference}`}
                   </span>

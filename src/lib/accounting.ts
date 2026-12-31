@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client"
-import { lineAmounts, round2 } from "@/lib/invoicing"
+import { lineAmounts, round2, PAYMENT_METHODS } from "@/lib/invoicing"
 
 type Tx = Prisma.TransactionClient
 
@@ -89,4 +89,54 @@ export async function issueDraftInvoice(tx: Tx, companyId: string, id: string, i
   if (claimed.count === 0) throw new Error("Seul un brouillon peut être validé")
   await bookSale(tx, companyId, id, reference, issuedAt)
   return reference
+}
+
+// Encaissement d'une facture validée (émise ou partiellement payée), dans une transaction ouverte :
+// statut et reste à payer (verrou optimiste), ligne InvoicePayment et écriture de règlement
+// PAY-… (531 caisse / 512 banque / 552 mobile money au débit, 411 au crédit).
+// Le montant et le mode sont validés par l'appelant. Lève une erreur au message affichable.
+export async function recordInvoicePaymentTx(
+  tx: Tx,
+  companyId: string,
+  invoiceId: string,
+  payment: { amount: number; method: string; date: Date; reference?: string | null }
+) {
+  const amount = round2(payment.amount)
+  const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, companyId, status: { in: ['SENT', 'PARTIALLY_PAID'] } } })
+  if (!invoice) throw new Error("Cette facture ne peut pas recevoir de paiement")
+
+  const remaining = round2(invoice.total - invoice.amountPaid)
+  if (amount > remaining) throw new Error(`Le montant dépasse le reste à payer (${remaining})`)
+
+  const amountPaid = round2(invoice.amountPaid + amount)
+  const status = amountPaid >= invoice.total ? 'PAID' : 'PARTIALLY_PAID'
+  // Verrou optimiste : échoue si un autre paiement a été enregistré entre-temps
+  const updated = await tx.invoice.updateMany({
+    where: { id: invoiceId, companyId, amountPaid: invoice.amountPaid, status: invoice.status },
+    data: { amountPaid, status, paymentMethod: payment.method, issuedAt: invoice.issuedAt ?? new Date() }
+  })
+  if (updated.count === 0) throw new Error("La facture a été modifiée entre-temps, réessayez")
+
+  // Factures émises avant la comptabilisation automatique : la vente n'a jamais été passée en 411
+  if (!invoice.issuedAt) await bookSale(tx, companyId, invoiceId, invoice.reference, new Date())
+
+  await tx.invoicePayment.create({
+    data: { invoiceId, amount, method: payment.method, reference: payment.reference?.trim() || null, date: payment.date, companyId }
+  })
+
+  await tx.journalEntry.create({
+    data: {
+      reference: `PAY-${invoice.reference}`,
+      description: `Règlement facture ${invoice.reference} (${PAYMENT_METHODS[payment.method]})`,
+      date: payment.date,
+      companyId,
+      lines: {
+        create: [
+          { accountId: await getOrCreateAccount(tx, companyId, paymentAccount(payment.method)), debit: amount, credit: 0 },
+          { accountId: await getOrCreateAccount(tx, companyId, ACCOUNTS.customers), debit: 0, credit: amount }
+        ]
+      }
+    }
+  })
+  return { reference: invoice.reference, amountPaid, status }
 }

@@ -15,6 +15,28 @@ export const SUBSCRIPTION_STATUSES: Record<string, { label: string; tone: "succe
   ENDED: { label: "Terminé", tone: "info" },
 }
 
+// Mode de facturation d'un abonnement
+// PREPAID : le client paie d'avance ; chaque réabonnement payé crée sa facture, validée et déjà réglée (justificatif).
+//   nextBillingDate = début de la première période non payée = date du prochain réabonnement.
+// POSTPAID : la facture de chaque période est générée à son début, le paiement vient ensuite (délai de paiement).
+export type BillingMode = "PREPAID" | "POSTPAID"
+export const BILLING_MODES: Record<BillingMode, { label: string; description: string; tone: "success" | "info" }> = {
+  PREPAID: {
+    label: "Payé d'avance",
+    description: "Le client paie son réabonnement ; la facture est créée réglée et sert de justificatif.",
+    tone: "success",
+  },
+  POSTPAID: {
+    label: "Facture d'abord",
+    description: "Une facture est générée au début de chaque période ; le client la paie dans le délai prévu.",
+    tone: "info",
+  },
+}
+
+export function isBillingMode(value: unknown): value is BillingMode {
+  return value === "PREPAID" || value === "POSTPAID"
+}
+
 export function intervalMonths(interval: string) {
   return BILLING_INTERVALS[interval]?.months || 1
 }
@@ -49,6 +71,13 @@ export function billingPeriod(startDate: Date, interval: string, cycle: number) 
   return { start, end: addDays(next, -1), next }
 }
 
+// Abonnement payé d'avance : dernier jour couvert (fin de la période cyclesDone - 1), null si rien n'est réglé.
+// Les périodes sautées pendant une suspension comptent dans cyclesDone : elles sont incluses.
+export function paidThrough(sub: { startDate: Date; interval: string; cyclesDone: number }): Date | null {
+  if (!Number.isInteger(sub.cyclesDone) || sub.cyclesDone <= 0) return null
+  return billingPeriod(sub.startDate, sub.interval, sub.cyclesDone - 1).end
+}
+
 // Revenu mensuel récurrent (HT) d'un abonnement
 export function monthlyValue(sub: { quantity: number; unitPrice: number; interval: string }) {
   return round2(sub.quantity * sub.unitPrice / intervalMonths(sub.interval))
@@ -63,4 +92,30 @@ export const formatDay = (d: Date | null | undefined) =>
 // subscriptionId est vidé quand l'abonnement est supprimé.
 export function canRebill(invoice: { status: string; subscriptionId: string | null; periodStart: Date | null }) {
   return invoice.status === "CANCELLED" && Boolean(invoice.subscriptionId) && Boolean(invoice.periodStart)
+}
+
+// Données d'un abonnement payé d'avance pour le formulaire « Enregistrer un réabonnement »
+export function toRenewable(
+  sub: { id: string; reference: string; planName: string; interval: string; startDate: Date; endDate: Date | null; cyclesDone: number; nextBillingDate: Date | null; quantity: number; unitPrice: number; taxRate: number; customer?: { name: string } | null },
+  taxEnabled: boolean,
+) {
+  const day = (d: Date) => d.toISOString().slice(0, 10)
+  let maxPeriods: number | null = null
+  if (sub.endDate) {
+    maxPeriods = 0
+    const end = toDay(sub.endDate)
+    while (maxPeriods < 24 && billingPeriod(sub.startDate, sub.interval, sub.cyclesDone + maxPeriods).start < end) maxPeriods++
+  }
+  const subtotal = round2(sub.quantity * sub.unitPrice)
+  const tax = taxEnabled ? round2(subtotal * sub.taxRate / 100) : 0
+  return {
+    id: sub.id,
+    label: `${sub.customer?.name ? `${sub.customer.name} — ` : ""}${sub.planName} (${sub.reference})`,
+    periodTotal: round2(subtotal + tax),
+    interval: sub.interval,
+    startDate: day(sub.startDate),
+    cyclesDone: sub.cyclesDone,
+    nextBillingDate: day(sub.nextBillingDate ?? billingPeriod(sub.startDate, sub.interval, sub.cyclesDone).start),
+    maxPeriods,
+  }
 }

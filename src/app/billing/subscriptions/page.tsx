@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { getSubscriptions } from "@/app/billing-actions"
-import { BILLING_INTERVALS, SUBSCRIPTION_STATUSES, formatDay, today } from "@/lib/billing"
+import { BILLING_INTERVALS, BILLING_MODES, SUBSCRIPTION_STATUSES, formatDay, today } from "@/lib/billing"
 import { formatMoney, invoiceTotals } from "@/lib/invoicing"
 import { getBillingSettings } from "@/app/billing-actions"
 import DeleteSubscriptionButton from "@/components/billing/DeleteSubscriptionButton"
@@ -21,7 +21,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
     <div>
       <PageHeader
         title="Abonnements clients"
-        subtitle="Chaque abonnement est facturé au début de chaque période, quand vous lancez « Facturer les échéances » ou par la tâche planifiée du serveur."
+        subtitle="Payé d'avance : le client paie, vous enregistrez le réabonnement et la facture est créée déjà payée. Facture d'abord : une facture est créée au début de chaque période (« Facturer les échéances »)."
         actions={<ButtonLink href="/billing/subscriptions/new">+ Nouvel abonnement</ButtonLink>}
       />
 
@@ -36,7 +36,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
 
         <Table stackOnMobile="lg">
           <THead>
-            <tr><Th>Réf.</Th><Th>Client et formule</Th><Th>Montant par période</Th><Th>Prochaine facture</Th><Th>Statut</Th><Th className="text-right">Actions</Th></tr>
+            <tr><Th>Réf.</Th><Th>Client et formule</Th><Th>Montant par période</Th><Th>Prochaine date</Th><Th>Statut</Th><Th className="text-right">Actions</Th></tr>
           </THead>
           <TBody>
             {subs.map(sub => {
@@ -52,6 +52,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                 />
               )
               const amount = invoiceTotals([{ quantity: sub.quantity, unitPrice: sub.unitPrice, taxRate: taxEnabled ? sub.taxRate : 0 }])
+              const prepaid = sub.billingMode === "PREPAID"
               const toBill = sub.status === "ACTIVE" && sub.nextBillingDate !== null && sub.nextBillingDate <= now
               return (
                 <Tr key={sub.id}>
@@ -60,7 +61,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                   </Td>
                   <Td>
                     <span className="font-semibold">{sub.customer.name}</span>
-                    <span className="block text-[0.8rem] text-muted">{sub.planName} · {BILLING_INTERVALS[sub.interval]?.label}</span>
+                    <span className="block text-[0.8rem] text-muted">{sub.planName} · {BILLING_INTERVALS[sub.interval]?.label} · {BILLING_MODES[sub.billingMode === "PREPAID" ? "PREPAID" : "POSTPAID"].label}</span>
                   </Td>
                   <Td className="font-semibold">
                     {formatMoney(amount.total, currency)}{amount.taxTotal > 0 && <span className="text-[0.8rem] font-normal text-muted"> TTC</span>}
@@ -69,8 +70,9 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                     </span>
                   </Td>
                   <Td className="whitespace-nowrap">
+                    <span className="block text-[0.8rem] text-muted">{prepaid ? "Réabonnement" : "Facture"}</span>
                     {formatDay(sub.nextBillingDate)}
-                    {toBill && <Badge tone="warning" className="ml-2">À facturer</Badge>}
+                    {toBill && <Badge tone={prepaid ? "danger" : "warning"} className="ml-2">{prepaid ? "À renouveler" : "À facturer"}</Badge>}
                   </Td>
                   <Td><Badge tone={s.tone}>{s.label}</Badge></Td>
                   <Td className="text-right">
