@@ -36,7 +36,12 @@ export default function NavigationProgress() {
       if (!(link instanceof HTMLAnchorElement)) return
       if (link.target && link.target !== "_self") return
       if (link.hasAttribute("download")) return
-      const url = new URL(link.href, window.location.href)
+      let url: URL
+      try {
+        url = new URL(link.href, window.location.href)
+      } catch {
+        return // adresse mal formée : on laisse le navigateur faire
+      }
       if (url.origin !== window.location.origin) return
       const next = `${url.pathname}?${url.searchParams.toString()}`
       if (next === currentRef.current) return // même page, ou simple ancre (#…)
@@ -61,7 +66,7 @@ export default function NavigationProgress() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1300] h-[3px] print:hidden"
     >
-      <div className="h-full origin-left animate-nav-progress bg-primary shadow-[0_0_8px_var(--color-primary)] motion-reduce:animate-none motion-reduce:opacity-70" />
+      <div className="h-full origin-left animate-nav-progress bg-primary shadow-[0_0_8px_var(--color-primary)] motion-reduce:animate-none motion-reduce:scale-x-50" />
     </div>
   )
 }
