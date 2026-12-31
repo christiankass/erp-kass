@@ -2,6 +2,10 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { billSubscriptionNow, getBillingSettings, getSubscriptionById, renewSubscriptionForm, setSubscriptionBillingMode } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
+import { PayLinkButton } from "@/components/payments/PayLinkButton"
+import { isOnlinePaymentEnabled } from "@/app/online-payment-actions"
+import { getCompanyInfo } from "@/app/settings-actions"
+import { MOBILE_MONEY_CURRENCIES } from "@/lib/payments/pawapay"
 import RenewFields from "@/components/billing/RenewFields"
 import ActionButton from "@/components/billing/ActionButton"
 import DeleteSubscriptionButton from "@/components/billing/DeleteSubscriptionButton"
@@ -39,6 +43,9 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
   const renewDate = sub.status === "ACTIVE" ? sub.nextBillingDate : null
   const expired = Boolean(prepaid && renewDate && renewDate <= today())
   const canRenew = prepaid && sub.status === "ACTIVE" && sub.nextBillingDate !== null
+  // Réabonnement payé en ligne par le client (mobile money), si l'entreprise l'a activé
+  const renewOnline = canRenew && MOBILE_MONEY_CURRENCIES.includes(currency) && totals.total > 0 && await isOnlinePaymentEnabled()
+  const companyName = renewOnline ? (await getCompanyInfo())?.name || "" : ""
   const mode = BILLING_MODES[prepaid ? "PREPAID" : "POSTPAID"]
   const otherMode = prepaid ? "POSTPAID" : "PREPAID"
   const canSwitch = sub.status === "ACTIVE" || sub.status === "PAUSED"
@@ -86,6 +93,10 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
             ongoing={sub.status === "ACTIVE" || sub.status === "PAUSED"}
             redirectTo="/billing/subscriptions"
           />
+          {renewOnline && (
+            <PayLinkButton kind="subscription" targetId={sub.id} reference={sub.reference} companyName={companyName}
+              customerPhone={sub.customer.phone} amountLabel={money(totals.total)} />
+          )}
           {canRenew && (
             <CreateDialog label="Enregistrer un réabonnement" title={`Réabonnement — ${sub.customer.name}`}>
               <ActionForm action={renewSubscriptionForm} success="Réabonnement enregistré" bare submitLabel="Encaisser et créer la facture" redirectBase="/billing/invoices">

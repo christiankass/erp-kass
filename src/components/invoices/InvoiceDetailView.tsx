@@ -12,6 +12,9 @@ import ActionButton from "@/components/billing/ActionButton"
 import { rebillCancelledInvoice } from "@/app/billing-actions"
 import { canRebill } from "@/lib/billing"
 import { Banknote, RotateCcw } from "lucide-react"
+import { PayLinkButton } from "@/components/payments/PayLinkButton"
+import { isOnlinePaymentEnabled } from "@/app/online-payment-actions"
+import { MOBILE_MONEY_CURRENCIES } from "@/lib/payments/pawapay"
 import { cn } from "@/lib/cn"
 import { Alert, Badge, ButtonLink, PageHeader } from "@/components/ui"
 import { DocumentSheet, DocumentHeader, DocumentLabel, PartyBox, DocTable, DocTh, DocTd, TotalsBox, TotalRow, DocumentFooter } from "@/components/documents/Document"
@@ -19,6 +22,8 @@ import { ProformaBanner } from "@/components/documents/ProformaBanner"
 import { INVOICE_STATUSES, formatMoney, isOverdue, lineAmounts, round2, taxBreakdown } from "@/lib/invoicing"
 
 export default async function InvoiceDetailView({ id, basePath }: { id: string; basePath: string }) {
+  // D'abord les paiements en ligne restés en attente : la facture affichée tient compte de ceux confirmés depuis
+  const onlinePayment = await isOnlinePaymentEnabled(id)
   const [invoice, company, logoUrl, stampUrl] = await Promise.all([getInvoiceById(id), getCompanyInfo(), getCompanyLogoUrl(), getCompanyStampUrl()])
 
   if (!invoice || !company) notFound()
@@ -35,6 +40,9 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
     ? `du ${invoice.periodStart.toLocaleDateString('fr-FR')} au ${invoice.periodEnd.toLocaleDateString('fr-FR')}`
     : null
   const rebillable = canRebill(invoice) && period !== null && invoice.subscription?.billingMode !== 'PREPAID'
+  // Lien de paiement mobile money : facture émise non réglée, en CDF ou USD, paiement en ligne activé
+  const payableOnline = onlinePayment && invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID')
+    && balance > 0 && MOBILE_MONEY_CURRENCIES.includes(invoice.currency)
   const legalIds = [
     company.rccm && `RCCM : ${company.rccm}`,
     company.idNat && `Id. Nat. : ${company.idNat}`,
@@ -62,6 +70,10 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
         back={{ href: basePath, label: 'Retour aux factures' }}
         actions={<>
           <PrintButton variant={invoice.status === 'PAID' || invoice.status === 'CANCELLED' ? 'primary' : 'outline'} />
+          {payableOnline && (
+            <PayLinkButton targetId={invoice.id} reference={invoice.reference} companyName={company.name}
+              customerPhone={invoice.customer?.phone} amountLabel={money(balance)} />
+          )}
           {invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID') && (
             <ButtonLink href="#encaissement"><Banknote size={16} /> Encaisser</ButtonLink>
           )}
