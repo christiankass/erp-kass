@@ -120,7 +120,7 @@ export async function recordInvoicePaymentTx(
   // Factures émises avant la comptabilisation automatique : la vente n'a jamais été passée en 411
   if (!invoice.issuedAt) await bookSale(tx, companyId, invoiceId, invoice.reference, new Date())
 
-  await tx.invoicePayment.create({
+  const created = await tx.invoicePayment.create({
     data: { invoiceId, amount, method: payment.method, reference: payment.reference?.trim() || null, date: payment.date, companyId }
   })
 
@@ -138,5 +138,5 @@ export async function recordInvoicePaymentTx(
       }
     }
   })
-  return { reference: invoice.reference, amountPaid, status }
+  return { reference: invoice.reference, amountPaid, status, paymentId: created.id }
 }

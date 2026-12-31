@@ -43,10 +43,27 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
                   <dt className="text-muted">Objet</dt>
                   <dd className="min-w-0 text-right font-medium wrap-break-word text-ink">{view.description}</dd>
                 </div>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
-                  <dt className="text-muted">{view.state === "PAID" ? "Montant réglé" : "Montant à payer"}</dt>
-                  <dd className="text-xl font-semibold text-ink tabular-nums">{formatMoney(view.amount, view.currency)}</dd>
-                </div>
+                {view.kind === "SUBSCRIPTION" ? (
+                  <>
+                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-4 py-3">
+                      <dt className="text-muted">Payé jusqu&apos;au</dt>
+                      <dd className="font-medium text-ink">{view.paidThrough || "Aucune période payée"}</dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-4 py-3">
+                      <dt className="text-muted">Prochain réabonnement</dt>
+                      <dd className="font-semibold text-ink">{view.nextRenewal || "—"}</dd>
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+                      <dt className="text-muted">Prix par {view.intervalLabel}</dt>
+                      <dd className="text-xl font-semibold text-ink tabular-nums">{formatMoney(view.amount, view.currency)}</dd>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+                    <dt className="text-muted">{view.state === "PAID" ? "Montant réglé" : "Montant à payer"}</dt>
+                    <dd className="text-xl font-semibold text-ink tabular-nums">{formatMoney(view.amount, view.currency)}</dd>
+                  </div>
+                )}
               </dl>
 
               {view.simulation && (
@@ -61,7 +78,8 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
                 )}
                 {view.state === "UNAVAILABLE" && <Alert tone="warning">{view.reason}</Alert>}
                 {view.state === "PAYABLE" && (
-                  <MobileMoneyPayForm token={token} amountLabel={formatMoney(view.amount, view.currency)} />
+                  <MobileMoneyPayForm token={token} amount={view.amount} currency={view.currency}
+                    periods={view.kind === "SUBSCRIPTION" ? { max: view.maxPeriods ?? 1, label: view.intervalLabel ?? "période" } : undefined} />
                 )}
               </div>
             </>

@@ -35,6 +35,7 @@ CREATE TABLE "OnlinePayment" (
     "invoiceId" TEXT,
     "subscriptionId" TEXT,
     "periods" INTEGER,
+    "expectedCycles" INTEGER,
     "provider" TEXT NOT NULL DEFAULT 'FLEXPAY',
     "phone" TEXT NOT NULL,
     "amount" DOUBLE PRECISION NOT NULL,

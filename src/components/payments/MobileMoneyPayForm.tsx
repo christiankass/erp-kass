@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { CheckCircle2, Loader2, Smartphone, XCircle } from "lucide-react"
-import { Alert, Button, Field, Input } from "@/components/ui"
+import { Alert, Button, Field, Input, Select } from "@/components/ui"
+import { formatMoney, round2 } from "@/lib/invoicing"
 import { pollPublicPayment, startPublicPayment } from "@/app/pay-actions"
 
 type Phase =
@@ -16,8 +18,19 @@ const POLL_MS = 4000
 // Au-delà, proposer de recommencer (la notification de l'opérateur n'arrive pas toujours) ; le suivi continue
 const GIVE_UP_MS = 75_000
 
-/** Saisie du numéro, puis attente de la validation du client sur son téléphone */
-export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amountLabel: string }) {
+/**
+ * Saisie du numéro, puis attente de la validation du client sur son téléphone.
+ * periods : réabonnement, le client choisit combien de périodes il paie (amount = prix d'une période).
+ */
+export function MobileMoneyPayForm({ token, amount, currency, periods }: {
+  token: string
+  amount: number
+  currency: string
+  periods?: { max: number; label: string }
+}) {
+  const router = useRouter()
+  const [count, setCount] = useState(1)
+  const amountLabel = formatMoney(round2(amount * (periods ? count : 1)), currency)
   const [phone, setPhone] = useState("")
   const [busy, setBusy] = useState(false)
   const [phase, setPhase] = useState<Phase>({ step: "form" })
@@ -31,7 +44,11 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
     const tick = async () => {
       const status = await pollPublicPayment(token, phase.paymentId).catch(() => null)
       if (stopped) return
-      if (status?.status === "SUCCEEDED") return setPhase({ step: "done" })
+      if (status?.status === "SUCCEEDED") {
+        setPhase({ step: "done" })
+        // Réabonnement : le résumé (payé jusqu'au, prochain réabonnement) se met à jour
+        return router.refresh()
+      }
       if (status?.status === "UNMATCHED") return setPhase({ step: "unmatched" })
       if (status?.status === "FAILED") return setPhase({ step: "failed", message: status.message || "Le paiement n'a pas abouti." })
       if (Date.now() - startedAt.current > GIVE_UP_MS) setSlow(true)
@@ -39,13 +56,13 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
     }
     timer = setTimeout(tick, POLL_MS)
     return () => { stopped = true; clearTimeout(timer) }
-  }, [phase, token])
+  }, [phase, token, router])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (phone.replace(/[^\d]/g, "").length < 9) return setPhase({ step: "form", error: "Entrez un numéro de 9 chiffres au moins, par exemple 081 234 5678." })
     setBusy(true)
-    const result = await startPublicPayment(token, phone).catch(() => ({ ok: false as const, error: "Connexion impossible, réessayez." }))
+    const result = await startPublicPayment(token, phone, periods ? count : 1).catch(() => ({ ok: false as const, error: "Connexion impossible, réessayez." }))
     setBusy(false)
     if (!result.ok) return setPhase({ step: "form", error: result.error })
     startedAt.current = Date.now()
@@ -76,7 +93,11 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
       <div className="text-center" aria-live="polite">
         <CheckCircle2 size={40} className="mx-auto text-green-700" aria-hidden="true" />
         <h2 className="mt-3 text-lg font-semibold text-ink">Paiement reçu, merci !</h2>
-        <p className="mt-1 text-sm text-muted">Votre paiement de {amountLabel}{" "}est enregistré sur la facture. Vous pouvez fermer cette page.</p>
+        <p className="mt-1 text-sm text-muted">
+          {periods
+            ? <>Votre paiement de {amountLabel}{" "}est enregistré et votre abonnement est renouvelé. La date du prochain réabonnement est indiquée ci-dessus.</>
+            : <>Votre paiement de {amountLabel}{" "}est enregistré sur la facture. Vous pouvez fermer cette page.</>}
+        </p>
       </div>
     )
   }
@@ -96,6 +117,15 @@ export function MobileMoneyPayForm({ token, amountLabel }: { token: string; amou
           <XCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{phase.message} Vous pouvez réessayer.</span>
         </Alert>
+      )}
+      {periods && periods.max > 1 && (
+        <Field label="Durée payée" htmlFor="periods">
+          <Select id="periods" value={count} onChange={e => setCount(Number(e.target.value))}>
+            {Array.from({ length: periods.max }, (_, i) => i + 1).map(n => (
+              <option key={n} value={n}>{n} {periods.label}{n > 1 && periods.label !== "mois" ? "s" : ""} · {formatMoney(round2(amount * n), currency)}</option>
+            ))}
+          </Select>
+        </Field>
       )}
       <Field label="Numéro mobile money" htmlFor="phone" error={phase.step === "form" ? phase.error : undefined}
         hint="M-Pesa, Orange Money ou Airtel Money, avec ou sans +243.">

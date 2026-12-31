@@ -759,6 +759,7 @@ model OnlinePayment {
   invoiceId         String?   // Facture réglée (lien de facture), ou première facture créée par le réabonnement
   subscriptionId    String?
   periods           Int?      // Réabonnement : nombre de périodes payées
+  expectedCycles    Int?      // Réabonnement : périodes déjà réglées à la demande (refuse un réabonnement rejoué)
   provider          String    @default("FLEXPAY")
   phone             String
   amount            Float

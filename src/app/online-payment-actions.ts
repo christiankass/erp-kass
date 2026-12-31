@@ -99,9 +99,37 @@ export async function getOnlinePayments() {
   const invoiceIds = [...new Set(payments.map(p => p.invoiceId).filter((id): id is string => Boolean(id)))]
   const invoices = await prisma.invoice.findMany({ where: { id: { in: invoiceIds }, companyId }, select: { id: true, reference: true } })
   const refs = new Map(invoices.map(i => [i.id, i.reference]))
+  const subIds = [...new Set(payments.map(p => p.subscriptionId).filter((id): id is string => Boolean(id)))]
+  const subs = await prisma.subscription.findMany({ where: { id: { in: subIds }, companyId }, select: { id: true, reference: true } })
+  const subRefs = new Map(subs.map(x => [x.id, x.reference]))
   return payments.map(p => ({
     id: p.id, createdAt: p.createdAt, phone: p.phone, amount: p.amount, currency: p.currency, status: p.status,
     message: p.message, channel: p.channel, providerReference: p.providerReference, orderNumber: p.orderNumber,
     invoiceId: p.invoiceId, invoiceReference: p.invoiceId ? refs.get(p.invoiceId) ?? null : null,
+    subscriptionId: p.subscriptionId, subscriptionReference: p.subscriptionId ? subRefs.get(p.subscriptionId) ?? null : null, periods: p.periods,
   }))
+}
+
+/** Lien de paiement du réabonnement d'un abonnement payé d'avance de l'entreprise connectée */
+export async function getSubscriptionPayLink(subscriptionId: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const companyId = await getActiveCompanyId()
+  if (!companyId) return { ok: false, error: "Non autorisé" }
+  const sub = await prisma.subscription.findFirst({
+    where: { id: subscriptionId, companyId, status: "ACTIVE", billingMode: "PREPAID" },
+    select: { id: true },
+  })
+  if (!sub) return { ok: false, error: "Seul un abonnement actif payé d'avance peut être réglé en ligne" }
+
+  const existing = await prisma.payLink.findUnique({ where: { subscriptionId: sub.id } })
+  if (existing) {
+    if (existing.companyId !== companyId) return { ok: false, error: "Non autorisé" }
+    return { ok: true, url: payLinkUrl(existing.token) }
+  }
+  try {
+    const link = await prisma.payLink.create({ data: { companyId, kind: "SUBSCRIPTION", subscriptionId: sub.id, token: newPayToken() } })
+    return { ok: true, url: payLinkUrl(link.token) }
+  } catch {
+    const link = await prisma.payLink.findUnique({ where: { subscriptionId: sub.id } })
+    return link && link.companyId === companyId ? { ok: true, url: payLinkUrl(link.token) } : { ok: false, error: "Lien indisponible, réessayez" }
+  }
 }

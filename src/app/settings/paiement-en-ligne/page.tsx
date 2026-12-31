@@ -22,7 +22,7 @@ export default async function OnlinePaymentSettingsPage() {
     <div>
       <PageHeader
         title="Paiement en ligne"
-        subtitle="Vos clients paient leurs factures par M-Pesa, Orange Money ou Airtel Money, directement sur votre compte FlexPay"
+        subtitle="Vos clients paient leurs factures et leurs réabonnements par M-Pesa, Orange Money ou Airtel Money, directement sur votre compte FlexPay"
       />
 
       <div className="flex flex-col gap-8">
@@ -48,7 +48,7 @@ export default async function OnlinePaymentSettingsPage() {
                 <Input id="token" name="token" type="password" autoComplete="new-password" required={!settings.hasToken} />
               </Field>
             </FieldGrid>
-            <Checkbox name="enabled" defaultChecked={settings.enabled} label="Activer le paiement en ligne de mes factures" />
+            <Checkbox name="enabled" defaultChecked={settings.enabled} label="Activer le paiement en ligne (factures et réabonnements)" />
             <div className="mt-5">
               <Field label="Adresse de rappel (à donner à FlexPay si on vous la demande)" htmlFor="callbackUrl">
                 <CopyField id="callbackUrl" value={settings.callbackUrl} />
@@ -61,14 +61,14 @@ export default async function OnlinePaymentSettingsPage() {
           <div className="p-5 md:p-6">
             <h2 className="text-lg font-semibold text-ink">Derniers paiements en ligne</h2>
             <p className="mt-1 text-sm text-muted">
-              Un paiement confirmé est enregistré automatiquement sur sa facture (mode Mobile Money). « À régulariser » : l&apos;argent est arrivé mais la facture n&apos;a pas pu être mise à jour (déjà réglée entre-temps, par exemple).
+              Un paiement confirmé est enregistré automatiquement (mode Mobile Money) : sur sa facture, ou comme réabonnement avec sa facture payée. « À régulariser » : l&apos;argent est arrivé mais la facture n&apos;a pas pu être mise à jour (déjà réglée entre-temps, par exemple).
             </p>
           </div>
           <Table>
             <THead>
               <tr>
                 <Th>Date</Th>
-                <Th>Facture</Th>
+                <Th>Objet</Th>
                 <Th>Téléphone</Th>
                 <Th className="text-right">Montant</Th>
                 <Th>Statut</Th>
@@ -81,7 +81,15 @@ export default async function OnlinePaymentSettingsPage() {
                 return (
                   <Tr key={p.id}>
                     <Td className="whitespace-nowrap">{p.createdAt.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</Td>
-                    <Td>{p.invoiceId && p.invoiceReference ? <Link href={`/billing/invoices/${p.invoiceId}`} className="font-medium text-primary hover:underline">{p.invoiceReference}</Link> : "—"}</Td>
+                    <Td>
+                      {p.subscriptionId && p.subscriptionReference ? (
+                        <Link href={`/billing/subscriptions/${p.subscriptionId}`} className="font-medium text-primary hover:underline">
+                          Réabonnement {p.subscriptionReference}{p.periods && p.periods > 1 ? ` (${p.periods} périodes)` : ""}
+                        </Link>
+                      ) : p.invoiceId && p.invoiceReference ? (
+                        <Link href={`/billing/invoices/${p.invoiceId}`} className="font-medium text-primary hover:underline">Facture {p.invoiceReference}</Link>
+                      ) : "—"}
+                    </Td>
                     <Td className="whitespace-nowrap">{maskPhone(p.phone)}</Td>
                     <Td className="text-right whitespace-nowrap tabular-nums">{formatMoney(p.amount, p.currency)}</Td>
                     <Td><Badge tone={state.tone}>{state.label}</Badge></Td>

@@ -1,8 +1,10 @@
 import { randomBytes, randomUUID } from "crypto"
 import { prisma } from "@/lib/db"
 import { openSecret } from "@/lib/secret-box"
-import { round2 } from "@/lib/invoicing"
-import { recordInvoicePaymentTx } from "@/lib/invoice-payments"
+import { invoiceTotals, round2 } from "@/lib/invoicing"
+import { billingPeriod, paidThrough, toDay } from "@/lib/billing"
+import { renewPrepaidTx } from "@/lib/billing-run"
+import { recordInvoicePaymentTx } from "@/lib/accounting"
 import { FLEXPAY_CURRENCIES, checkPayment, isSimulation, requestMobilePayment, type FlexPayCredential } from "@/lib/payments/flexpay"
 
 /*
@@ -72,15 +74,26 @@ export type PublicPayView =
   | { state: "INVALID" }
   | {
       state: "PAYABLE" | "PAID" | "UNAVAILABLE"
+      kind: "INVOICE" | "SUBSCRIPTION"
       companyName: string
       customerName: string | null
       reference: string
       description: string
+      /** Facture : reste à payer. Réabonnement : prix d'une période (TTC) */
       amount: number
       currency: string
       reason?: string
       simulation: boolean
+      /** Réabonnement : périodes payables en une fois, libellé de la périodicité, dates */
+      maxPeriods?: number
+      intervalLabel?: string
+      paidThrough?: string | null
+      nextRenewal?: string | null
     }
+
+const MAX_ONLINE_PERIODS = 12
+const INTERVAL_LABELS: Record<string, string> = { MONTHLY: "mois", QUARTERLY: "trimestre", SEMIANNUAL: "semestre", ANNUAL: "année" }
+const day = (d: Date | null | undefined) => (d ? d.toLocaleDateString("fr-FR", { timeZone: "UTC" }) : null)
 
 async function findLink(token: string) {
   if (!token || token.length > 64) return null
@@ -98,21 +111,79 @@ async function invoiceForLink(link: { companyId: string; invoiceId: string | nul
   })
 }
 
+/** Prix TTC d'une période d'abonnement, calculé comme la facture qu'émettra le réabonnement */
+function periodTotal(sub: { quantity: number; unitPrice: number; taxRate: number }, taxEnabled: boolean) {
+  return invoiceTotals([{ quantity: sub.quantity, unitPrice: sub.unitPrice, taxRate: taxEnabled ? sub.taxRate : 0 }]).total
+}
+
+/** Nombre de périodes encore réglables avant la date de fin (MAX_ONLINE_PERIODS au plus) */
+function payablePeriods(sub: { startDate: Date; interval: string; cyclesDone: number; endDate: Date | null; nextBillingDate: Date | null }) {
+  if (!sub.nextBillingDate) return 0
+  if (!sub.endDate) return MAX_ONLINE_PERIODS
+  const end = toDay(sub.endDate)
+  let max = 0
+  while (max < MAX_ONLINE_PERIODS && billingPeriod(sub.startDate, sub.interval, sub.cyclesDone + max).start < end) max++
+  return max
+}
+
+async function subscriptionForLink(link: { companyId: string; subscriptionId: string | null }) {
+  if (!link.subscriptionId) return null
+  return prisma.subscription.findFirst({
+    where: { id: link.subscriptionId, companyId: link.companyId },
+    select: {
+      id: true, reference: true, planName: true, status: true, billingMode: true, interval: true, quantity: true,
+      unitPrice: true, taxRate: true, startDate: true, endDate: true, nextBillingDate: true, cyclesDone: true,
+      customer: { select: { name: true } },
+    },
+  })
+}
+
 export async function getPublicPayView(token: string): Promise<PublicPayView> {
   const link = await findLink(token)
-  if (!link || link.kind !== "INVOICE") return { state: "INVALID" }
-  const [invoice, company, credential] = await Promise.all([
-    invoiceForLink(link),
-    prisma.company.findUnique({ where: { id: link.companyId }, select: { name: true } }),
+  if (!link) return { state: "INVALID" }
+  const [company, credential] = await Promise.all([
+    prisma.company.findUnique({ where: { id: link.companyId }, select: { name: true, currency: true, taxEnabled: true } }),
     getGatewayCredential(link.companyId),
   ])
-  if (!invoice || !company) return { state: "INVALID" }
+  if (!company) return { state: "INVALID" }
+
+  if (link.kind === "SUBSCRIPTION") {
+    const sub = await subscriptionForLink(link)
+    if (!sub) return { state: "INVALID" }
+    const max = payablePeriods(sub)
+    const base = {
+      kind: "SUBSCRIPTION" as const,
+      companyName: company.name,
+      customerName: sub.customer?.name ?? null,
+      reference: sub.reference,
+      description: `Abonnement ${sub.planName || sub.reference}`,
+      amount: periodTotal(sub, company.taxEnabled !== false),
+      currency: company.currency || "CDF",
+      simulation: isSimulation(),
+      maxPeriods: max,
+      intervalLabel: INTERVAL_LABELS[sub.interval] || "période",
+      paidThrough: day(paidThrough(sub)),
+      nextRenewal: day(sub.nextBillingDate),
+    }
+    const unavailable = (reason: string) => ({ ...base, state: "UNAVAILABLE" as const, reason })
+    if (sub.status !== "ACTIVE" || sub.billingMode !== "PREPAID") return unavailable("Cet abonnement ne peut pas être payé en ligne pour le moment. Contactez l'entreprise.")
+    if (max < 1) return unavailable("Il ne reste aucune période à payer pour cet abonnement.")
+    if (base.amount <= 0) return unavailable("Cet abonnement n'a pas de montant à payer.")
+    if (!FLEXPAY_CURRENCIES.includes(base.currency)) return unavailable(`Le paiement mobile money n'accepte que les francs congolais et les dollars (abonnement en ${base.currency}).`)
+    if (!credential) return unavailable("Le paiement en ligne n'est pas activé par l'entreprise pour le moment.")
+    return { ...base, state: "PAYABLE" }
+  }
+
+  if (link.kind !== "INVOICE") return { state: "INVALID" }
+  const invoice = await invoiceForLink(link)
+  if (!invoice) return { state: "INVALID" }
 
   const balance = round2(invoice.total - invoice.amountPaid)
   const period = invoice.periodStart && invoice.periodEnd
-    ? ` · période du ${invoice.periodStart.toLocaleDateString("fr-FR")} au ${invoice.periodEnd.toLocaleDateString("fr-FR")}`
+    ? ` · période du ${day(invoice.periodStart)} au ${day(invoice.periodEnd)}`
     : ""
   const base = {
+    kind: "INVOICE" as const,
     companyName: company.name,
     customerName: invoice.customer?.name ?? null,
     reference: invoice.reference,
@@ -134,12 +205,15 @@ export async function getPublicPayView(token: string): Promise<PublicPayView> {
 
 type StartResult = { ok: true; paymentId: string } | { ok: false; error: string }
 
-export async function startInvoicePayment(token: string, rawPhone: string): Promise<StartResult> {
+/** periods : réabonnement seulement, nombre de périodes payées d'un coup */
+export async function startLinkPayment(token: string, rawPhone: string, periods = 1): Promise<StartResult> {
   const phone = normalizeDrcPhone(rawPhone)
   if (!phone) return { ok: false, error: "Numéro invalide. Exemple : 081 234 5678" }
 
   const link = await findLink(token)
-  if (!link || link.kind !== "INVOICE" || !link.invoiceId) return { ok: false, error: "Lien de paiement invalide" }
+  if (!link || (link.kind === "INVOICE" ? !link.invoiceId : link.kind !== "SUBSCRIPTION" || !link.subscriptionId)) {
+    return { ok: false, error: "Lien de paiement invalide" }
+  }
 
   // Demande précédente peut-être déjà validée sur le téléphone : la vérifier avant d'en lancer une autre
   const open = await prisma.onlinePayment.findMany({
@@ -152,6 +226,17 @@ export async function startInvoicePayment(token: string, rawPhone: string): Prom
   if (view.state !== "PAYABLE") return { ok: false, error: view.state === "INVALID" ? "Lien de paiement invalide" : view.state === "PAID" ? "Cette facture est déjà payée" : view.reason || "Paiement indisponible" }
   const credential = await getGatewayCredential(link.companyId)
   if (!credential) return { ok: false, error: "Le paiement en ligne n'est pas activé" }
+
+  // Montant fixé par le serveur : reste dû de la facture, ou prix d'une période × nombre de périodes
+  let amount = view.amount
+  let expectedCycles: number | null = null
+  if (view.kind === "SUBSCRIPTION") {
+    if (!Number.isInteger(periods) || periods < 1 || periods > (view.maxPeriods ?? 0)) return { ok: false, error: "Nombre de périodes invalide" }
+    amount = round2(view.amount * periods)
+    const sub = await prisma.subscription.findFirst({ where: { id: link.subscriptionId!, companyId: link.companyId }, select: { cyclesDone: true } })
+    if (!sub) return { ok: false, error: "Lien de paiement invalide" }
+    expectedCycles = sub.cyclesDone
+  }
 
   const now = Date.now()
   const id = randomUUID()
@@ -178,9 +263,10 @@ export async function startInvoicePayment(token: string, rawPhone: string): Prom
     }
     await tx.onlinePayment.create({
       data: {
-        id, companyId: link.companyId, linkId: link.id, invoiceId: link.invoiceId,
+        id, companyId: link.companyId, linkId: link.id, invoiceId: link.invoiceId, subscriptionId: link.subscriptionId,
+        periods: view.kind === "SUBSCRIPTION" ? periods : null, expectedCycles,
         provider: isSimulation() ? "SIMULATION" : "FLEXPAY",
-        phone, amount: view.amount, currency: view.currency, reference,
+        phone, amount, currency: view.currency, reference,
       },
     })
     return { ok: true as const, paymentId: id, existing: false }
@@ -189,7 +275,7 @@ export async function startInvoicePayment(token: string, rawPhone: string): Prom
   if (created.existing) return { ok: true, paymentId: created.paymentId }
 
   const sent = await requestMobilePayment(credential, {
-    phone, amount: view.amount, currency: view.currency, reference,
+    phone, amount, currency: view.currency, reference,
     callbackUrl: `${publicBaseUrl()}/api/payments/flexpay/callback`,
   })
   if (!sent.ok) {
@@ -205,7 +291,7 @@ export async function startInvoicePayment(token: string, rawPhone: string): Prom
   return { ok: true, paymentId: id }
 }
 
-export type PaymentStatusView = { status: keyof typeof PAYMENT_STATES; message: string | null; amount: number; currency: string }
+export type PaymentStatusView = { status: keyof typeof PAYMENT_STATES; message: string | null; amount: number; currency: string; nextRenewal?: string | null }
 
 // Messages montrés au client : jamais le détail interne (erreurs comptables, écarts de montant)
 const PUBLIC_MESSAGES: Record<string, string | null> = {
@@ -272,16 +358,47 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
         await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Montant confirmé différent : ${result.amount} ${result.currency} pour ${payment.amount} ${payment.currency} demandés` } })
         return "done"
       }
+      const providerRef = `${simulated ? "SIMULATION" : "FlexPay"} ${result.providerReference || payment.orderNumber}`.slice(0, 190)
+      // Point de sauvegarde : si l'encaissement échoue, la tentative reste marquée « à régulariser »
+      await tx.$executeRaw`SAVEPOINT online_payment`
+
+      if (payment.subscriptionId) {
+        // Réabonnement payé d'avance : factures des périodes payées, validées et réglées, prochaine date avancée
+        try {
+          const periods = payment.periods ?? 0
+          if (!Number.isInteger(periods) || periods < 1) throw new Error("Nombre de périodes manquant")
+          const renewed = await renewPrepaidTx(tx, payment.companyId, payment.subscriptionId, {
+            periods, method: "MOBILE_MONEY", date: confirmedAt, reference: providerRef,
+            expectedCyclesDone: payment.expectedCycles ?? undefined,
+          })
+          // Le prix a pu changer entre la demande et la confirmation : les factures doivent égaler la somme payée
+          const invoices = await tx.invoice.findMany({ where: { id: { in: renewed.invoices.map(i => i.invoiceId) }, companyId: payment.companyId }, select: { total: true } })
+          const billed = round2(invoices.reduce((sum, i) => sum + i.total, 0))
+          if (billed !== round2(payment.amount)) throw new Error(`les factures du réabonnement (${billed}) ne correspondent pas au montant payé`)
+          await tx.onlinePayment.update({
+            where: { id: payment.id },
+            data: {
+              invoiceId: renewed.invoices[0]?.invoiceId ?? null,
+              message: `Réabonnement enregistré (${renewed.invoices.map(i => i.reference).join(", ")})${renewed.nextBillingDate ? `, prochain le ${day(renewed.nextBillingDate)}` : ""}`.slice(0, 300),
+            },
+          })
+          return "done"
+        } catch (e) {
+          await tx.$executeRaw`ROLLBACK TO SAVEPOINT online_payment`
+          const message = (e as Error).message
+          if (attempt === 0 && /modifiée? entre-temps/.test(message)) throw new RetryOnce()
+          await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Payé, mais réabonnement non enregistré : ${message}`.slice(0, 300) } })
+          return "done"
+        }
+      }
+
       if (!payment.invoiceId) {
         await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: "Paiement reçu sans facture associée" } })
         return "done"
       }
-      // Point de sauvegarde : si l'encaissement échoue, la tentative reste marquée « à régulariser »
-      await tx.$executeRaw`SAVEPOINT online_payment`
       try {
         const recorded = await recordInvoicePaymentTx(tx, payment.companyId, payment.invoiceId, {
-          amount: payment.amount, method: "MOBILE_MONEY", date: confirmedAt,
-          reference: `${simulated ? "SIMULATION" : "FlexPay"} ${result.providerReference || payment.orderNumber}`.slice(0, 190),
+          amount: payment.amount, method: "MOBILE_MONEY", date: confirmedAt, reference: providerRef,
         })
         await tx.onlinePayment.update({ where: { id: payment.id }, data: { invoicePaymentId: recorded.paymentId, message: "Encaissement enregistré sur la facture" } })
         return "done"
@@ -289,7 +406,7 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
         await tx.$executeRaw`ROLLBACK TO SAVEPOINT online_payment`
         const message = (e as Error).message
         // Encaissement manuel au même instant : conflit passager, on recommence une fois
-        if (attempt === 0 && message.includes("modifiée entre-temps")) throw new RetryOnce()
+        if (attempt === 0 && /modifiée? entre-temps/.test(message)) throw new RetryOnce()
         await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Payé, mais non enregistré sur la facture : ${message}`.slice(0, 300) } })
         return "done"
       }

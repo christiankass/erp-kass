@@ -71,7 +71,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
         actions={<>
           <PrintButton variant={invoice.status === 'PAID' || invoice.status === 'CANCELLED' ? 'primary' : 'outline'} />
           {payableOnline && (
-            <PayLinkButton invoiceId={invoice.id} invoiceReference={invoice.reference} companyName={company.name}
+            <PayLinkButton targetId={invoice.id} reference={invoice.reference} companyName={company.name}
               customerPhone={invoice.customer?.phone} amountLabel={money(balance)} />
           )}
           {invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID') && (
