@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { getActiveCompanyId } from "@/lib/session"
 import { generateReference } from "@/lib/reference"
-import { ACCOUNTS, bookSale, getOrCreateAccount, issueDraftInvoice, paymentAccount } from "@/lib/accounting"
+import { ACCOUNTS, getOrCreateAccount, issueDraftInvoice, paymentAccount, recordInvoicePaymentTx } from "@/lib/accounting"
 import { invoiceTotals, round2, PAYMENT_METHODS } from "@/lib/invoicing"
 import { billingPeriod } from "@/lib/billing"
 
@@ -122,7 +122,7 @@ export async function getInvoiceById(id: string) {
     include: {
       customer: true,
       quotation: { select: { id: true, reference: true } },
-      subscription: { select: { id: true, reference: true } },
+      subscription: { select: { id: true, reference: true, billingMode: true } },
       lines: { include: { product: true } },
       payments: { orderBy: { date: 'asc' } }
     }
@@ -271,44 +271,7 @@ export async function recordPayment(id: string, input: { amount: number; method:
   if (isNaN(date.getTime())) return { ok: false, error: "Date invalide" }
 
   try {
-    await prisma.$transaction(async (tx) => {
-      const invoice = await tx.invoice.findFirst({ where: { id, companyId, status: { in: ['SENT', 'PARTIALLY_PAID'] } } })
-      if (!invoice) throw new Error("Cette facture ne peut pas recevoir de paiement")
-
-      const remaining = round2(invoice.total - invoice.amountPaid)
-      if (amount > remaining) throw new Error(`Le montant dépasse le reste à payer (${remaining})`)
-
-      const amountPaid = round2(invoice.amountPaid + amount)
-      const status = amountPaid >= invoice.total ? 'PAID' : 'PARTIALLY_PAID'
-      // Verrou optimiste : échoue si un autre paiement a été enregistré entre-temps
-      const updated = await tx.invoice.updateMany({
-        where: { id, companyId, amountPaid: invoice.amountPaid, status: invoice.status },
-        data: { amountPaid, status, paymentMethod: input.method, issuedAt: invoice.issuedAt ?? new Date() }
-      })
-      if (updated.count === 0) throw new Error("La facture a été modifiée entre-temps, réessayez")
-
-      // Factures émises avant la comptabilisation automatique : la vente n'a jamais été passée en 411
-      if (!invoice.issuedAt) await bookSale(tx, companyId, id, invoice.reference, new Date())
-
-      await tx.invoicePayment.create({
-        data: { invoiceId: id, amount, method: input.method, reference: input.reference?.trim() || null, date, companyId }
-      })
-
-      await tx.journalEntry.create({
-        data: {
-          reference: `PAY-${invoice.reference}`,
-          description: `Règlement facture ${invoice.reference} (${PAYMENT_METHODS[input.method]})`,
-          date,
-          companyId,
-          lines: {
-            create: [
-              { accountId: await getOrCreateAccount(tx, companyId, paymentAccount(input.method)), debit: amount, credit: 0 },
-              { accountId: await getOrCreateAccount(tx, companyId, ACCOUNTS.customers), debit: 0, credit: amount }
-            ]
-          }
-        }
-      })
-    })
+    await prisma.$transaction(tx => recordInvoicePaymentTx(tx, companyId, id, { amount, method: input.method, date, reference: input.reference }))
   } catch (e) {
     return { ok: false, error: (e as Error).message || "Erreur lors de l'enregistrement du paiement" }
   }

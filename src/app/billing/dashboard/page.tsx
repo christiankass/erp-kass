@@ -21,7 +21,7 @@ export default async function BillingDashboard() {
   await closeEndedSubscriptions(companyId)
   const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
 
-  const [company, active, dueSubs, upcoming, openInvoices, paidMonth, pausedCount] = await Promise.all([
+  const [company, active, dueAll, upcoming, openInvoices, paidMonth, pausedCount] = await Promise.all([
     prisma.company.findUnique({ where: { id: companyId }, select: { currency: true, taxEnabled: true } }),
     prisma.subscription.findMany({ where: { companyId, status: "ACTIVE" }, select: { quantity: true, unitPrice: true, interval: true } }),
     prisma.subscription.findMany({
@@ -45,6 +45,9 @@ export default async function BillingDashboard() {
   ])
 
   const currency = company?.currency || "CDF"
+  // Échus : à facturer (facture d'abord) ou réabonnement attendu (payé d'avance)
+  const dueSubs = dueAll.filter(s => s.billingMode !== "PREPAID")
+  const expiredSubs = dueAll.filter(s => s.billingMode === "PREPAID")
   const dueCount = dueSubs.length
   // Montant que le client verra sur sa facture (TVA comprise si elle est activée)
   const periodTotal = (sub: { quantity: number; unitPrice: number; taxRate: number }) =>
@@ -67,6 +70,7 @@ export default async function BillingDashboard() {
             confirmText={dueCount > 0 ? `Les factures des ${dueCount} abonnement(s) arrivé(s) à échéance vont être générées.` : undefined}>
             Facturer les échéances{dueCount > 0 ? ` (${dueCount})` : ""}
           </ActionButton>
+          <ButtonLink href="/billing/payments" variant="outline">Paiements</ButtonLink>
           <ButtonLink href="/billing/subscriptions/new" variant="outline">+ Nouvel abonnement</ButtonLink>
         </>}
       />
@@ -86,7 +90,27 @@ export default async function BillingDashboard() {
         </Alert>
       )}
 
+      {expiredSubs.length > 0 && (
+        <Alert tone="danger" className="mb-5 md:mb-6">
+          <strong>{expiredSubs.length} réabonnement{expiredSubs.length > 1 ? "s" : ""} en retard.</strong>{" "}
+          Ces clients payés d&apos;avance n&apos;ont pas encore renouvelé : relancez-les, puis enregistrez leur paiement.
+        </Alert>
+      )}
+
       <PanelGrid>
+        {expiredSubs.length > 0 && (
+          <ListCard title={`Réabonnements en retard (${expiredSubs.length})`} empty="" isEmpty={false}
+            action={<ButtonLink href="/billing/payments" size="sm" variant="primary-soft">Enregistrer un paiement</ButtonLink>}>
+            {expiredSubs.slice(0, 8).map(sub => (
+              <ListRow
+                key={sub.id}
+                primary={<Link href={`/billing/subscriptions/${sub.id}`}>{sub.customer.name}</Link>}
+                secondary={`${sub.planName} — attendu depuis le ${formatDay(sub.nextBillingDate)}`}
+                right={<span className="font-bold whitespace-nowrap text-red-700">{money(periodTotal(sub))}{ttc}</span>}
+              />
+            ))}
+          </ListCard>
+        )}
         {dueCount > 0 && (
           <ListCard title={`À facturer maintenant (${dueCount})`} empty="" isEmpty={false}>
             {dueSubs.slice(0, 8).map(sub => (
@@ -110,12 +134,12 @@ export default async function BillingDashboard() {
           ))}
         </ListCard>
 
-        <ListCard title="Prochains renouvellements (30 jours)" empty="Aucun renouvellement prévu dans les 30 prochains jours." isEmpty={upcoming.length === 0}>
+        <ListCard title="Prochains réabonnements et factures (30 jours)" empty="Rien de prévu dans les 30 prochains jours." isEmpty={upcoming.length === 0}>
           {upcoming.map(sub => (
             <ListRow
               key={sub.id}
               primary={<Link href={`/billing/subscriptions/${sub.id}`}>{sub.customer.name}</Link>}
-              secondary={`${sub.planName} — le ${formatDay(sub.nextBillingDate)}`}
+              secondary={`${sub.planName} — ${sub.billingMode === "PREPAID" ? "réabonnement" : "facture"} le ${formatDay(sub.nextBillingDate)}`}
               right={<span className="font-bold whitespace-nowrap">{money(periodTotal(sub))}{ttc}</span>}
             />
           ))}

@@ -347,6 +347,7 @@ model Subscription {
   cyclesDone      Int       @default(0) // Périodes écoulées : facturées, ou sautées pendant une suspension
   paymentTermDays Int       @default(15) // Échéance des factures, en jours
   autoIssue       Boolean   @default(true) // Valider automatiquement les factures générées
+  billingMode     String    @default("POSTPAID") // POSTPAID : facture d'abord, paiement ensuite ; PREPAID : payé d'avance (réabonnement payé, facture justificative)
   status          String    @default("ACTIVE") // ACTIVE, PAUSED, CANCELLED, ENDED
   notes           String?
   cancelledAt     DateTime?

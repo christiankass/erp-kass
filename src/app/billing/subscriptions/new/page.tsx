@@ -3,9 +3,10 @@ import { getActiveCompanyId } from "@/lib/session"
 import { createSubscription } from "@/app/billing-actions"
 import ActionForm from "@/components/billing/ActionForm"
 import SubscriptionPreview from "@/components/billing/SubscriptionPreview"
+import SubscriptionModeFields from "@/components/billing/SubscriptionModeFields"
 import { BILLING_INTERVALS, today } from "@/lib/billing"
 import { formatMoney } from "@/lib/invoicing"
-import { ButtonLink, Card, Checkbox, Field, FieldGrid, Input, PageHeader, Select, Textarea } from "@/components/ui"
+import { ButtonLink, Card, Field, FieldGrid, Input, PageHeader, Select, Textarea } from "@/components/ui"
 
 export default async function NewSubscriptionPage({ searchParams }: { searchParams: Promise<{ customerId?: string }> }) {
   const { customerId } = await searchParams
@@ -22,7 +23,7 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
       <PageHeader
         back={{ href: "/billing/subscriptions", label: "Retour aux abonnements" }}
         title="Nouvel abonnement"
-        subtitle="Si la date de début est aujourd'hui ou passée, la première facture est générée tout de suite."
+        subtitle="Payé d'avance : enregistrez le paiement du client, la facture est créée déjà payée et la date du prochain réabonnement s'affiche."
         className="md:mb-6"
       />
 
@@ -63,17 +64,8 @@ export default async function NewSubscriptionPage({ searchParams }: { searchPara
             <Field label="Date de fin (facultatif)" htmlFor="sub-end">
               <Input id="sub-end" name="endDate" type="date" />
             </Field>
-            <Field label="Délai de paiement (jours)" htmlFor="sub-term"
-              hint="Échéance de chaque facture = date de facturation + ce délai. Mettez 0 pour un paiement le jour même.">
-              <Input id="sub-term" name="paymentTermDays" type="number" min="0" max="365" defaultValue={15} />
-            </Field>
           </FieldGrid>
-          <Checkbox
-            name="autoIssue"
-            defaultChecked
-            className="mb-5 items-start"
-            label="Valider automatiquement les factures (numéro définitif et écriture comptable). Décochez pour les relire en brouillon."
-          />
+          <SubscriptionModeFields />
           <Field label="Notes internes" htmlFor="sub-notes">
             <Textarea id="sub-notes" name="notes" rows={2} className="min-h-0" />
           </Field>
