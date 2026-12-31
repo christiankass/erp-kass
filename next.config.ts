@@ -21,6 +21,19 @@ function allowedOrigins() {
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Logos et icônes du dossier public (logo_v2.png, logo-mark.png, icon.svg…) :
+  // Next les sert avec max-age=0, si bien que le navigateur les redemande à chaque page.
+  // On les garde un jour en cache, puis une semaine de plus pendant qu'il vérifie en arrière-plan.
+  // Liste fermée de fichiers qui existent vraiment : un motif générique (*.png) couvrirait
+  // aussi la page « introuvable » d'une image absente, qui contient les données de l'utilisateur.
+  async headers() {
+    return [
+      {
+        source: "/:file(logo_v2\\.png|logo-mark\\.png|logo\\.jpg|icon\\.svg)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ]
+  },
   experimental: {
     serverActions: {
       allowedOrigins: allowedOrigins(),
