@@ -29,7 +29,7 @@ export default async function OnlinePaymentSettingsPage() {
       <div className="flex flex-col gap-8">
         {settings.enabled && settings.environment === "SANDBOX" && !settings.simulation && (
           <Alert tone="info">
-            <strong>Mode test pawaPay.</strong>{" "}Les clients voient un bandeau « Mode test » et aucun argent réel n&apos;est débité. Les encaissements créés portent la mention « pawaPay TEST ». Passez en production quand vos essais sont concluants.
+            <strong>Mode test pawaPay.</strong>{" "}Les clients voient un bandeau « Mode test », aucun argent réel n&apos;est débité et rien n&apos;est encaissé : les paiements de test apparaissent ci-dessous comme « Test réussi ». Passez en production quand vos essais sont concluants.
           </Alert>
         )}
         {settings.simulation && (

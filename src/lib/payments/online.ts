@@ -20,6 +20,7 @@ export const PAYMENT_STATES = {
   SUCCEEDED: { label: "Payé", tone: "success" },
   FAILED: { label: "Échoué", tone: "danger" },
   UNMATCHED: { label: "Payé, à régulariser", tone: "danger" },
+  TEST: { label: "Test réussi (non encaissé)", tone: "info" },
 } as const
 
 const MAX_ATTEMPTS_PER_LINK_HOUR = 10
@@ -303,6 +304,7 @@ const PUBLIC_MESSAGES: Record<string, string | null> = {
   SUCCEEDED: null,
   FAILED: "Le paiement n'a pas abouti (refusé, annulé ou délai dépassé).",
   UNMATCHED: null,
+  TEST: null,
 }
 
 function publicView(p: { status: string; amount: number; currency: string }): PaymentStatusView {
@@ -380,7 +382,12 @@ export async function refreshOnlinePayment(paymentId: string): Promise<PaymentSt
         await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Montant confirmé différent : ${result.amount} ${result.currency} pour ${payment.amount} ${payment.currency} demandés` } })
         return "done"
       }
-      const providerRef = `${simulated ? "SIMULATION" : payment.environment === "SANDBOX" ? "pawaPay TEST" : "pawaPay"} ${result.providerReference || payment.orderNumber}`.slice(0, 190)
+      // Compte pawaPay en mode test : aucun argent réel, donc rien n'est enregistré sur les factures ni l'abonnement
+      if (!simulated && payment.environment === "SANDBOX") {
+        await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "TEST", message: "Paiement de test pawaPay : rien n'est encaissé" } })
+        return "done"
+      }
+      const providerRef = `${simulated ? "SIMULATION" : "pawaPay"} ${result.providerReference || payment.orderNumber}`.slice(0, 190)
       // Point de sauvegarde : si l'encaissement échoue, la tentative reste marquée « à régulariser »
       await tx.$executeRaw`SAVEPOINT online_payment`
 

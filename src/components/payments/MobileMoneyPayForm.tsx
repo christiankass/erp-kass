@@ -14,6 +14,7 @@ type Phase =
   | { step: "done" }
   | { step: "failed"; message: string }
   | { step: "unmatched" }
+  | { step: "test" }
 
 const POLL_MS = 4000
 // Au-delà, proposer de recommencer (la notification de l'opérateur n'arrive pas toujours) ; le suivi continue
@@ -63,6 +64,7 @@ export function MobileMoneyPayForm({ token, amount, currency, periods }: {
         return
       }
       if (status?.status === "UNMATCHED") return setPhase({ step: "unmatched" })
+      if (status?.status === "TEST") return setPhase({ step: "test" })
       if (status?.status === "FAILED") return setPhase({ step: "failed", message: status.message || "Le paiement n'a pas abouti." })
       if (Date.now() - startedAt.current > GIVE_UP_MS) setSlow(true)
       timer = setTimeout(tick, POLL_MS)
@@ -113,6 +115,15 @@ export function MobileMoneyPayForm({ token, amount, currency, periods }: {
             : <>Votre paiement de {amountLabel}{" "}est enregistré sur la facture. Vous pouvez fermer cette page.</>}
         </p>
       </div>
+    )
+  }
+
+  if (phase.step === "test") {
+    return (
+      <Alert tone="info" aria-live="polite">
+        <strong>Paiement de test réussi.</strong>{" "}Le paiement en ligne fonctionne, mais rien n&apos;est encaissé : la facture et l&apos;abonnement ne changent pas.
+        <Button type="button" variant="outline" size="sm" className="mt-3 w-full sm:w-auto" onClick={() => setPhase({ step: "form" })}>Refaire un test</Button>
+      </Alert>
     )
   }
 

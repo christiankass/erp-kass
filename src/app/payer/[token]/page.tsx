@@ -68,7 +68,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
 
               {view.sandbox && !view.simulation && (
                 <Alert tone="warning" className="mt-5">
-                  <strong>Mode test.</strong>{" "}Aucun argent réel n&apos;est débité : l&apos;entreprise fait des essais.
+                  <strong>Mode test.</strong>{" "}L&apos;entreprise fait des essais : aucun argent réel n&apos;est débité et le paiement ne règle pas la facture.
                 </Alert>
               )}
               {view.simulation && (
