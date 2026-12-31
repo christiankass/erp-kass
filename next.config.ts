@@ -21,6 +21,20 @@ function allowedOrigins() {
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Page de paiement envoyée aux clients : jamais affichée dans le cadre d'un autre site (bouton « Payer » piégé)
+  async headers() {
+    return [
+      {
+        source: "/payer/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+    ]
+  },
   experimental: {
     serverActions: {
       allowedOrigins: allowedOrigins(),

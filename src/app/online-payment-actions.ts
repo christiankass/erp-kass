@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/db"
-import { getActiveCompanyId, getAdminCompanyId, getSessionCompanyId } from "@/lib/session"
+import { getActiveCompanyId, getAdminCompanyId } from "@/lib/session"
 import { sealSecret } from "@/lib/secret-box"
 import { isSimulation } from "@/lib/payments/flexpay"
-import { newPayToken, payLinkUrl, publicBaseUrl } from "@/lib/payments/online"
+import { newPayToken, payLinkUrl, publicBaseUrl, reconcilePendingPayments, refreshInvoicePayments } from "@/lib/payments/online"
 
 type Result = { ok: true; message?: string } | { ok: false; error: string }
 
@@ -49,11 +49,15 @@ export async function saveGatewaySettings(formData: FormData): Promise<Result> {
   return { ok: true, message: enabled ? "Paiement en ligne activé" : "Réglages enregistrés (paiement en ligne désactivé)" }
 }
 
-/** Le paiement en ligne est-il activé pour l'entreprise connectée ? */
-export async function isOnlinePaymentEnabled() {
-  const companyId = await getSessionCompanyId()
+/**
+ * Le paiement en ligne est-il activé pour l'entreprise connectée ?
+ * Avec invoiceId : vérifie d'abord les paiements en ligne restés en attente sur cette facture.
+ */
+export async function isOnlinePaymentEnabled(invoiceId?: string) {
+  const companyId = await getActiveCompanyId()
   if (!companyId) return false
   const config = await prisma.paymentGatewayConfig.findUnique({ where: { companyId }, select: { enabled: true } })
+  if (config && invoiceId) await refreshInvoicePayments(companyId, invoiceId)
   return Boolean(config?.enabled)
 }
 
@@ -86,6 +90,7 @@ export async function getInvoicePayLink(invoiceId: string): Promise<{ ok: true; 
 export async function getOnlinePayments() {
   const companyId = await getAdminCompanyId()
   if (!companyId) return []
+  await reconcilePendingPayments(companyId, 10)
   const payments = await prisma.onlinePayment.findMany({
     where: { companyId },
     orderBy: { createdAt: "desc" },

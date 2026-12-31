@@ -1,4 +1,4 @@
-import { randomBytes } from "crypto"
+import { randomBytes, randomUUID } from "crypto"
 import { prisma } from "@/lib/db"
 import { openSecret } from "@/lib/secret-box"
 import { round2 } from "@/lib/invoicing"
@@ -20,8 +20,12 @@ export const PAYMENT_STATES = {
   UNMATCHED: { label: "Payé, à régulariser", tone: "danger" },
 } as const
 
-const MAX_ATTEMPTS_PER_HOUR = 10
-const RETRY_DELAY_MS = 45_000
+const MAX_ATTEMPTS_PER_LINK_HOUR = 10
+const MAX_ATTEMPTS_PER_PHONE_HOUR = 3
+// Durée pendant laquelle une demande peut encore être validée sur le téléphone : pas de nouvelle demande avant
+const PENDING_LOCK_MS = 4 * 60_000
+// Au-delà, une tentative jamais confirmée est considérée comme échouée
+const EXPIRY_MS = 3 * 24 * 3600_000
 
 export function newPayToken() {
   return randomBytes(24).toString("base64url")
@@ -57,6 +61,8 @@ export async function getGatewayCredential(companyId: string): Promise<FlexPayCr
   try {
     return { merchant: config.merchantCode, token: openSecret(config.tokenEncrypted) }
   } catch {
+    // Clé de chiffrement changée : l'entreprise doit ressaisir son jeton (la valeur n'est jamais journalisée)
+    console.error("Paiement en ligne : jeton FlexPay illisible pour l'entreprise", companyId)
     return null
   }
 }
@@ -135,106 +141,168 @@ export async function startInvoicePayment(token: string, rawPhone: string): Prom
   const link = await findLink(token)
   if (!link || link.kind !== "INVOICE" || !link.invoiceId) return { ok: false, error: "Lien de paiement invalide" }
 
+  // Demande précédente peut-être déjà validée sur le téléphone : la vérifier avant d'en lancer une autre
+  const open = await prisma.onlinePayment.findMany({
+    where: { linkId: link.id, status: "PENDING", createdAt: { gte: new Date(Date.now() - PENDING_LOCK_MS) } },
+    select: { id: true },
+  })
+  for (const p of open) await refreshOnlinePayment(p.id)
+
   const view = await getPublicPayView(token)
   if (view.state !== "PAYABLE") return { ok: false, error: view.state === "INVALID" ? "Lien de paiement invalide" : view.state === "PAID" ? "Cette facture est déjà payée" : view.reason || "Paiement indisponible" }
   const credential = await getGatewayCredential(link.companyId)
   if (!credential) return { ok: false, error: "Le paiement en ligne n'est pas activé" }
 
-  // Limites : une demande à la fois (le client attend la notification), dix par heure et par lien
   const now = Date.now()
-  const recent = await prisma.onlinePayment.findMany({
-    where: { linkId: link.id, createdAt: { gte: new Date(now - 3600_000) } },
-    select: { id: true, status: true, phone: true, createdAt: true },
-    orderBy: { createdAt: "desc" },
+  const id = randomUUID()
+  const reference = `${view.reference}-${id.slice(0, 8)}`
+  // Création atomique : verrou sur le lien, une seule demande en attente à la fois
+  const created = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "PayLink" WHERE id = ${link.id} FOR UPDATE`
+    const pending = await tx.onlinePayment.findFirst({
+      where: { linkId: link.id, status: "PENDING", createdAt: { gte: new Date(now - PENDING_LOCK_MS) } },
+      select: { id: true, phone: true },
+    })
+    if (pending) {
+      return pending.phone === phone
+        ? { ok: true as const, paymentId: pending.id, existing: true }
+        : { ok: false as const, error: "Une demande de paiement est déjà en cours. Validez-la sur le téléphone, ou patientez quelques minutes." }
+    }
+    const since = new Date(now - 3600_000)
+    const [perLink, perPhone] = await Promise.all([
+      tx.onlinePayment.count({ where: { linkId: link.id, createdAt: { gte: since } } }),
+      tx.onlinePayment.count({ where: { phone, createdAt: { gte: since } } }),
+    ])
+    if (perLink >= MAX_ATTEMPTS_PER_LINK_HOUR || perPhone >= MAX_ATTEMPTS_PER_PHONE_HOUR) {
+      return { ok: false as const, error: "Trop de tentatives. Réessayez dans une heure ou contactez l'entreprise." }
+    }
+    await tx.onlinePayment.create({
+      data: {
+        id, companyId: link.companyId, linkId: link.id, invoiceId: link.invoiceId,
+        provider: isSimulation() ? "SIMULATION" : "FLEXPAY",
+        phone, amount: view.amount, currency: view.currency, reference,
+      },
+    })
+    return { ok: true as const, paymentId: id, existing: false }
   })
-  const pending = recent.find(p => p.status === "PENDING" && now - p.createdAt.getTime() < RETRY_DELAY_MS)
-  if (pending) {
-    if (pending.phone === phone) return { ok: true, paymentId: pending.id }
-    return { ok: false, error: "Une demande de paiement est déjà en cours. Patientez une minute avant d'en faire une autre." }
-  }
-  if (recent.length >= MAX_ATTEMPTS_PER_HOUR) return { ok: false, error: "Trop de tentatives. Réessayez dans une heure ou contactez l'entreprise." }
+  if (!created.ok) return created
+  if (created.existing) return { ok: true, paymentId: created.paymentId }
 
-  const attempt = await prisma.onlinePayment.create({
-    data: {
-      companyId: link.companyId, linkId: link.id, invoiceId: link.invoiceId,
-      phone, amount: view.amount, currency: view.currency,
-    },
-  })
-  const reference = `${view.reference}-${attempt.id.slice(0, 8)}`
   const sent = await requestMobilePayment(credential, {
     phone, amount: view.amount, currency: view.currency, reference,
     callbackUrl: `${publicBaseUrl()}/api/payments/flexpay/callback`,
   })
   if (!sent.ok) {
-    await prisma.onlinePayment.update({ where: { id: attempt.id }, data: { status: "FAILED", message: sent.error.slice(0, 300) } })
+    await prisma.onlinePayment.update({ where: { id }, data: { status: "FAILED", message: sent.error.slice(0, 300) } })
     return { ok: false, error: sent.error }
   }
-  await prisma.onlinePayment.update({ where: { id: attempt.id }, data: { orderNumber: sent.orderNumber, reference } })
-  return { ok: true, paymentId: attempt.id }
+  try {
+    await prisma.onlinePayment.update({ where: { id }, data: { orderNumber: sent.orderNumber } })
+  } catch (e) {
+    // La demande est partie : la tentative garde sa référence, le rappel du prestataire la retrouvera par elle
+    console.error("Paiement en ligne : numéro de transaction non enregistré", id, (e as Error).message)
+  }
+  return { ok: true, paymentId: id }
 }
 
 export type PaymentStatusView = { status: keyof typeof PAYMENT_STATES; message: string | null; amount: number; currency: string }
 
+// Messages montrés au client : jamais le détail interne (erreurs comptables, écarts de montant)
+const PUBLIC_MESSAGES: Record<string, string | null> = {
+  PENDING: null,
+  SUCCEEDED: null,
+  FAILED: "Le paiement n'a pas abouti (refusé, annulé ou délai dépassé).",
+  UNMATCHED: null,
+}
+
+function publicView(p: { status: string; amount: number; currency: string }): PaymentStatusView {
+  return { status: p.status as PaymentStatusView["status"], message: PUBLIC_MESSAGES[p.status] ?? null, amount: p.amount, currency: p.currency }
+}
+
 /**
  * Interroge le prestataire pour une tentative encore en attente, et enregistre le paiement s'il est confirmé.
- * Appelé par la page de paiement (qui patiente) et par le rappel du prestataire : idempotent.
+ * Appelé par la page de paiement (qui patiente), par le rappel du prestataire, par les écrans de suivi
+ * et par la tâche de rattrapage : idempotent.
  */
 export async function refreshOnlinePayment(paymentId: string): Promise<PaymentStatusView | null> {
   const payment = await prisma.onlinePayment.findUnique({ where: { id: paymentId } })
   if (!payment) return null
-  const view = (p: typeof payment): PaymentStatusView => ({ status: p.status as PaymentStatusView["status"], message: p.status === "PENDING" ? null : p.message, amount: p.amount, currency: p.currency })
-  if (payment.status !== "PENDING" || !payment.orderNumber) return view(payment)
+  if (payment.status !== "PENDING") return publicView(payment)
+
+  const reread = async () => publicView((await prisma.onlinePayment.findUnique({ where: { id: payment.id } }))!)
+  // Tentative trop ancienne : le prestataire n'a jamais confirmé
+  if (Date.now() - payment.createdAt.getTime() > EXPIRY_MS) {
+    await prisma.onlinePayment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "FAILED", message: "Expirée : aucune confirmation du prestataire" } })
+    return reread()
+  }
+  if (!payment.orderNumber) return publicView(payment)
+  // Une tentative simulée n'est jamais vérifiée hors simulation (et inversement)
+  if ((payment.provider === "SIMULATION") !== isSimulation()) return publicView(payment)
 
   const credential = await getGatewayCredential(payment.companyId)
-  if (!credential) return view(payment)
+  if (!credential) return publicView(payment)
 
   const expectedReference = payment.reference || ""
   const result = await checkPayment(credential, payment.orderNumber, { amount: payment.amount, currency: payment.currency, reference: expectedReference })
-  if (result.state === "PENDING") return view(payment)
+  if (result.state === "PENDING") return publicView(payment)
 
   if (result.state === "FAILED") {
     await prisma.onlinePayment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "FAILED", message: result.message.slice(0, 300) } })
-    return view((await prisma.onlinePayment.findUnique({ where: { id: payment.id } }))!)
+    return reread()
   }
 
   // Le prestataire confirme : vérifier qu'il s'agit bien de notre demande, pour le montant demandé
+  const paid = round2(result.amount)
   const mismatch =
     result.currency !== payment.currency ||
-    round2(result.amount) < round2(payment.amount) ||
-    (result.reference && expectedReference && result.reference !== expectedReference)
+    paid !== round2(payment.amount) ||
+    Boolean(result.reference && expectedReference && result.reference !== expectedReference)
   const confirmedAt = new Date()
+  const simulated = payment.provider === "SIMULATION"
 
-  await prisma.$transaction(async (tx) => {
-    // Réservation : un seul appel (page ou rappel) enregistre le paiement
-    const claimed = await tx.onlinePayment.updateMany({
-      where: { id: payment.id, status: "PENDING" },
-      data: { status: "SUCCEEDED", confirmedAt, providerReference: result.providerReference, channel: result.channel },
-    })
-    if (claimed.count === 0) return
-    if (mismatch) {
-      await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Montant ou devise confirmés différents : ${result.amount} ${result.currency}` } })
-      return
-    }
-    if (!payment.invoiceId) {
-      await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: "Paiement reçu sans facture associée" } })
-      return
-    }
-    try {
-      // Point de sauvegarde : si l'encaissement échoue, la tentative reste marquée « à régulariser »
-      await tx.$executeRawUnsafe("SAVEPOINT online_payment")
-      const recorded = await recordInvoicePaymentTx(tx, payment.companyId, payment.invoiceId, {
-        amount: payment.amount, method: "MOBILE_MONEY", date: confirmedAt,
-        reference: `FlexPay ${result.providerReference || payment.orderNumber}`.slice(0, 190),
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const outcome = await prisma.$transaction(async (tx) => {
+      // Réservation : un seul appel (page, rappel ou rattrapage) enregistre le paiement
+      const claimed = await tx.onlinePayment.updateMany({
+        where: { id: payment.id, status: "PENDING" },
+        data: { status: "SUCCEEDED", confirmedAt, providerReference: result.providerReference, channel: result.channel },
       })
-      await tx.onlinePayment.update({ where: { id: payment.id }, data: { invoicePaymentId: recorded.paymentId, message: "Encaissement enregistré sur la facture" } })
-    } catch (e) {
-      await tx.$executeRawUnsafe("ROLLBACK TO SAVEPOINT online_payment")
-      await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Payé, mais non enregistré sur la facture : ${(e as Error).message}`.slice(0, 300) } })
-    }
-  }, { timeout: 30_000 })
-
-  return view((await prisma.onlinePayment.findUnique({ where: { id: payment.id } }))!)
+      if (claimed.count === 0) return "done"
+      if (mismatch) {
+        await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Montant confirmé différent : ${result.amount} ${result.currency} pour ${payment.amount} ${payment.currency} demandés` } })
+        return "done"
+      }
+      if (!payment.invoiceId) {
+        await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: "Paiement reçu sans facture associée" } })
+        return "done"
+      }
+      // Point de sauvegarde : si l'encaissement échoue, la tentative reste marquée « à régulariser »
+      await tx.$executeRaw`SAVEPOINT online_payment`
+      try {
+        const recorded = await recordInvoicePaymentTx(tx, payment.companyId, payment.invoiceId, {
+          amount: payment.amount, method: "MOBILE_MONEY", date: confirmedAt,
+          reference: `${simulated ? "SIMULATION" : "FlexPay"} ${result.providerReference || payment.orderNumber}`.slice(0, 190),
+        })
+        await tx.onlinePayment.update({ where: { id: payment.id }, data: { invoicePaymentId: recorded.paymentId, message: "Encaissement enregistré sur la facture" } })
+        return "done"
+      } catch (e) {
+        await tx.$executeRaw`ROLLBACK TO SAVEPOINT online_payment`
+        const message = (e as Error).message
+        // Encaissement manuel au même instant : conflit passager, on recommence une fois
+        if (attempt === 0 && message.includes("modifiée entre-temps")) throw new RetryOnce()
+        await tx.onlinePayment.update({ where: { id: payment.id }, data: { status: "UNMATCHED", message: `Payé, mais non enregistré sur la facture : ${message}`.slice(0, 300) } })
+        return "done"
+      }
+    }, { timeout: 30_000 }).catch((e) => {
+      if (e instanceof RetryOnce) return "retry"
+      throw e
+    })
+    if (outcome === "done") break
+  }
+  return reread()
 }
+
+class RetryOnce extends Error {}
 
 /** Statut d'une tentative vu depuis la page publique : la tentative doit appartenir au lien */
 export async function getPublicPaymentStatus(token: string, paymentId: string) {
@@ -246,8 +314,47 @@ export async function getPublicPaymentStatus(token: string, paymentId: string) {
 }
 
 /** Rappel du prestataire : son contenu n'est pas authentifié, il sert seulement à déclencher la vérification */
-export async function handleProviderCallback(orderNumber: string) {
-  if (!orderNumber || orderNumber.length > 100) return
-  const payment = await prisma.onlinePayment.findUnique({ where: { orderNumber }, select: { id: true, status: true } })
-  if (payment?.status === "PENDING") await refreshOnlinePayment(payment.id)
+export async function handleProviderCallback(orderNumber: string, reference: string) {
+  const byOrder = orderNumber && orderNumber.length <= 100
+    ? await prisma.onlinePayment.findUnique({ where: { orderNumber }, select: { id: true, status: true, orderNumber: true } })
+    : null
+  // Numéro de transaction non enregistré au moment de la demande : on retrouve la tentative par sa référence
+  const payment = byOrder ?? (reference && reference.length <= 100
+    ? await prisma.onlinePayment.findFirst({ where: { reference, status: "PENDING" }, select: { id: true, status: true, orderNumber: true } })
+    : null)
+  if (payment?.status !== "PENDING") return
+  if (!payment.orderNumber && orderNumber && orderNumber.length <= 100) {
+    await prisma.onlinePayment.updateMany({ where: { id: payment.id, orderNumber: null }, data: { orderNumber } }).catch(() => undefined)
+  }
+  await refreshOnlinePayment(payment.id)
+}
+
+/** Vérifie les tentatives restées en attente (page fermée, rappel perdu), d'une entreprise ou de toutes */
+export async function reconcilePendingPayments(companyId?: string, limit = 20) {
+  const pending = await prisma.onlinePayment.findMany({
+    where: { status: "PENDING", ...(companyId ? { companyId } : {}), createdAt: { lte: new Date(Date.now() - 30_000) } },
+    orderBy: { createdAt: "asc" },
+    take: limit,
+    select: { id: true },
+  })
+  let confirmed = 0
+  for (const p of pending) {
+    const view = await refreshOnlinePayment(p.id).catch(() => null)
+    if (view && view.status !== "PENDING") confirmed++
+  }
+  return { checked: pending.length, settled: confirmed }
+}
+
+/** Tentatives en attente d'un lien : vérifiées à l'ouverture de la page (le client revient après avoir payé) */
+export async function refreshLinkPayments(token: string) {
+  const link = await findLink(token)
+  if (!link) return
+  const pending = await prisma.onlinePayment.findMany({ where: { linkId: link.id, status: "PENDING" }, select: { id: true }, take: 5 })
+  for (const p of pending) await refreshOnlinePayment(p.id).catch(() => null)
+}
+
+/** Tentatives en attente d'une facture de l'entreprise : vérifiées à l'ouverture de la facture dans l'ERP */
+export async function refreshInvoicePayments(companyId: string, invoiceId: string) {
+  const pending = await prisma.onlinePayment.findMany({ where: { companyId, invoiceId, status: "PENDING" }, select: { id: true }, take: 5 })
+  for (const p of pending) await refreshOnlinePayment(p.id).catch(() => null)
 }

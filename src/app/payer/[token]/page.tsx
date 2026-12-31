@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Lock } from "lucide-react"
 import { Alert } from "@/components/ui"
 import { MobileMoneyPayForm } from "@/components/payments/MobileMoneyPayForm"
-import { getPublicPayView } from "@/lib/payments/online"
+import { getPublicPayView, refreshLinkPayments } from "@/lib/payments/online"
 import { formatMoney } from "@/lib/invoicing"
 
 export const dynamic = "force-dynamic"
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
+  await refreshLinkPayments(token)
   const view = await getPublicPayView(token)
 
   return (

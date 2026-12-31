@@ -22,7 +22,9 @@ import { ProformaBanner } from "@/components/documents/ProformaBanner"
 import { INVOICE_STATUSES, formatMoney, isOverdue, lineAmounts, round2, taxBreakdown } from "@/lib/invoicing"
 
 export default async function InvoiceDetailView({ id, basePath }: { id: string; basePath: string }) {
-  const [invoice, company, logoUrl, stampUrl, onlinePayment] = await Promise.all([getInvoiceById(id), getCompanyInfo(), getCompanyLogoUrl(), getCompanyStampUrl(), isOnlinePaymentEnabled()])
+  // D'abord les paiements en ligne restés en attente : la facture affichée tient compte de ceux confirmés depuis
+  const onlinePayment = await isOnlinePaymentEnabled(id)
+  const [invoice, company, logoUrl, stampUrl] = await Promise.all([getInvoiceById(id), getCompanyInfo(), getCompanyLogoUrl(), getCompanyStampUrl()])
 
   if (!invoice || !company) notFound()
 

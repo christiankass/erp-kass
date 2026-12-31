@@ -5,7 +5,7 @@
  *
  * FlexPay n'a pas d'environnement de test public : PAYMENTS_SIMULATION=1 remplace les appels
  * par un simulateur local (paiement réussi après quelques secondes, refusé si le numéro finit par 000).
- * Ne jamais l'activer sur le serveur de production.
+ * Il ne fonctionne qu'en local (voir isSimulation).
  */
 
 export type FlexPayCredential = { merchant: string; token: string }
@@ -21,8 +21,18 @@ const TIMEOUT_MS = 20_000
 
 export const FLEXPAY_CURRENCIES = ["CDF", "USD"]
 
+/**
+ * Simulation seulement si PAYMENTS_SIMULATION=1 ET si l'ERP tourne sur la machine locale (NEXTAUTH_URL en localhost) :
+ * sur le serveur de production (https://kassone.app), la variable est ignorée.
+ */
 export function isSimulation() {
-  return process.env.PAYMENTS_SIMULATION === "1"
+  if (process.env.PAYMENTS_SIMULATION !== "1") return false
+  try {
+    const host = new URL(process.env.NEXTAUTH_URL || "").hostname
+    return host === "localhost" || host === "127.0.0.1"
+  } catch {
+    return false
+  }
 }
 
 async function call(url: string, init: RequestInit, token: string) {
