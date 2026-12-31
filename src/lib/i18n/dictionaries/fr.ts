@@ -47,6 +47,7 @@ export const fr = {
     payroll: "Paie & Salaires",
     billingApp: "Application Facturation",
     customerSubscriptions: "Abonnements clients",
+    billingPayments: "Paiements",
     billingPlans: "Formules",
     opsApp: "Application Projets & Opérations",
     projects: "Projets",

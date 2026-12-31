@@ -47,6 +47,7 @@ export const en = {
     payroll: "Payroll",
     billingApp: "Billing App",
     customerSubscriptions: "Customer subscriptions",
+    billingPayments: "Payments",
     billingPlans: "Plans",
     opsApp: "Projects & Ops App",
     projects: "Projects",

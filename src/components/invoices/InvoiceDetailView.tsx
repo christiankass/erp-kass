@@ -39,7 +39,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
   const period = invoice.periodStart && invoice.periodEnd
     ? `du ${invoice.periodStart.toLocaleDateString('fr-FR')} au ${invoice.periodEnd.toLocaleDateString('fr-FR')}`
     : null
-  const rebillable = canRebill(invoice) && period !== null
+  const rebillable = canRebill(invoice) && period !== null && invoice.subscription?.billingMode !== 'PREPAID'
   // Lien de paiement mobile money : facture émise non réglée, en CDF ou USD, paiement en ligne activé
   const payableOnline = onlinePayment && invoice.source !== 'POS' && (invoice.status === 'SENT' || invoice.status === 'PARTIALLY_PAID')
     && balance > 0 && FLEXPAY_CURRENCIES.includes(invoice.currency)
@@ -108,7 +108,7 @@ export default async function InvoiceDetailView({ id, basePath }: { id: string; 
 
       {invoice.source !== 'POS' && ['DRAFT', 'SENT', 'PARTIALLY_PAID', 'PAID'].includes(invoice.status) && (
         <InvoiceActions basePath={basePath} key={`${invoice.status}-${balance}`} invoiceId={invoice.id} invoiceReference={invoice.reference} noTax={noTax}
-          period={invoice.subscriptionId ? period : null}
+          period={invoice.subscriptionId ? period : null} prepaid={invoice.subscription?.billingMode === 'PREPAID'}
           status={invoice.status} total={invoice.total} balance={balance} currency={invoice.currency} />
       )}
 

@@ -125,6 +125,7 @@ export function getNavSections(dict: Dictionary, isMainCompany = false, activeMo
         { href: "/billing/dashboard", label: dict.sidebar.dashboard, icon: LayoutDashboard },
         { href: "/billing/subscriptions", label: dict.sidebar.customerSubscriptions, icon: Repeat },
         { href: "/billing/invoices", label: dict.sidebar.invoices, icon: FileText },
+        { href: "/billing/payments", label: dict.sidebar.billingPayments, icon: Banknote },
         { href: "/billing/customers", label: dict.sidebar.customers, icon: Users },
         { href: "/billing/plans", label: dict.sidebar.billingPlans, icon: Layers },
       ]

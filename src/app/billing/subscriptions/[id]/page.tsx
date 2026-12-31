@@ -1,12 +1,14 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { billSubscriptionNow, getBillingSettings, getSubscriptionById } from "@/app/billing-actions"
+import { billSubscriptionNow, getBillingSettings, getSubscriptionById, renewSubscriptionForm, setSubscriptionBillingMode } from "@/app/billing-actions"
+import ActionForm from "@/components/billing/ActionForm"
+import RenewFields from "@/components/billing/RenewFields"
 import ActionButton from "@/components/billing/ActionButton"
 import DeleteSubscriptionButton from "@/components/billing/DeleteSubscriptionButton"
 import SubscriptionStatusActions from "@/components/billing/SubscriptionStatusActions"
-import { BILLING_INTERVALS, SUBSCRIPTION_STATUSES, addDays, billingPeriod, formatDay, today } from "@/lib/billing"
+import { BILLING_INTERVALS, BILLING_MODES, SUBSCRIPTION_STATUSES, addDays, billingPeriod, formatDay, paidThrough, toRenewable, today } from "@/lib/billing"
 import { INVOICE_STATUSES, formatMoney, invoiceTotals, round2 } from "@/lib/invoicing"
-import { Alert, Badge, Card, Metric, MetricGrid, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
+import { Alert, Badge, Card, CreateDialog, Metric, MetricGrid, PageHeader, Table, THead, TBody, Tr, Th, Td, EmptyRow } from "@/components/ui"
 
 export default async function SubscriptionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -31,16 +33,40 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
     return acc
   }, {})).some(n => n > 1)
 
+  // Payé d'avance : le client règle, puis la facture (déjà payée) sert de justificatif
+  const prepaid = sub.billingMode === "PREPAID"
+  const covered = paidThrough(sub)
+  const renewDate = sub.status === "ACTIVE" ? sub.nextBillingDate : null
+  const expired = Boolean(prepaid && renewDate && renewDate <= today())
+  const canRenew = prepaid && sub.status === "ACTIVE" && sub.nextBillingDate !== null
+  const mode = BILLING_MODES[prepaid ? "PREPAID" : "POSTPAID"]
+  const otherMode = prepaid ? "POSTPAID" : "PREPAID"
+  const canSwitch = sub.status === "ACTIVE" || sub.status === "PAUSED"
+
   const info: [string, React.ReactNode][] = [
+    ["Mode de facturation", <span key="mode" className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+      {mode.label}
+      {canSwitch && (
+        <ActionButton action={setSubscriptionBillingMode.bind(null, sub.id, otherMode)} variant="link" size="sm"
+          success="Mode changé" confirmTitle={`Passer en « ${BILLING_MODES[otherMode].label} » ?`} confirmLabel="Changer de mode"
+          confirmText={prepaid
+            ? "Les prochaines périodes seront facturées automatiquement au début de chaque période, avec un délai de paiement. Les périodes déjà terminées et jamais payées ne seront pas facturées ; la période en cours le sera à la prochaine facturation des échéances."
+            : "Plus aucune facture automatique : vous enregistrerez chaque réabonnement au moment où le client paie, et sa facture sera créée déjà payée. Les factures déjà émises ne changent pas."}>
+          Passer en « {BILLING_MODES[otherMode].label} »
+        </ActionButton>
+      )}
+    </span>],
     ["Client", sub.customer.name],
     ["Formule", `${sub.planName} · ${BILLING_INTERVALS[sub.interval]?.label}`],
     ["Détail du montant", `${sub.quantity} × ${money(sub.unitPrice)} HT${taxRate > 0 ? `, TVA ${taxRate} %` : ""}`],
     ["Début", formatDay(sub.startDate)],
     ["Date de fin", sub.endDate ? formatDay(sub.endDate) : "Sans date de fin"],
-    ["Délai de paiement", sub.paymentTermDays === 0
-      ? "À payer le jour de la facturation"
-      : `${sub.paymentTermDays} jours après la date de facturation`],
-    ["Validation des factures", sub.autoIssue ? "Automatique" : "Manuelle (brouillons)"],
+    ...(prepaid ? [] : [
+      ["Délai de paiement", sub.paymentTermDays === 0
+        ? "À payer le jour de la facturation"
+        : `${sub.paymentTermDays} jours après la date de facturation`],
+      ["Validation des factures", sub.autoIssue ? "Automatique" : "Manuelle (brouillons)"],
+    ] as [string, React.ReactNode][]),
   ]
 
   return (
@@ -60,7 +86,14 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
             ongoing={sub.status === "ACTIVE" || sub.status === "PAUSED"}
             redirectTo="/billing/subscriptions"
           />
-          {next && (
+          {canRenew && (
+            <CreateDialog label="Enregistrer un réabonnement" title={`Réabonnement — ${sub.customer.name}`}>
+              <ActionForm action={renewSubscriptionForm} success="Réabonnement enregistré" bare submitLabel="Encaisser et créer la facture" redirectBase="/billing/invoices">
+                <RenewFields subscriptions={[toRenewable(sub, settings?.taxEnabled !== false)]} currency={currency} />
+              </ActionForm>
+            </CreateDialog>
+          )}
+          {next && !prepaid && (
             <ActionButton action={billSubscriptionNow.bind(null, sub.id)} success="Facture générée" variant={ahead ? "outline" : "primary"}
               confirmTitle={ahead ? "Facturer d'avance ?" : "Facturer cette période ?"} confirmLabel={ahead ? "Facturer d'avance" : "Facturer maintenant"}
               confirmText={ahead
@@ -80,22 +113,53 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         </Alert>
       )}
 
-      <MetricGrid>
-        <Metric label="Montant par période" value={<>{money(totals.total)} <span className="text-sm font-normal text-muted">{totals.taxTotal > 0 ? "TTC" : ""}</span></>} />
-        <Metric label={`Reste à payer (${open.length} facture${open.length > 1 ? "s" : ""})`} value={money(due)} valueClassName={due > 0 ? "text-amber-700" : undefined} />
-        <Metric
-          label="Prochaine facture"
-          value={next ? formatDay(next.start) : "Aucune"}
-          valueClassName={next ? undefined : "text-muted"}
-        />
-      </MetricGrid>
-      <p className="-mt-3 mb-6 text-sm text-muted">
-        {next
-          ? <>Prochaine période du {formatDay(next.start)} au {formatDay(next.end)}, à payer avant le {formatDay(nextDue)}.</>
-          : sub.status === "ACTIVE" && sub.endDate
-            ? <>Dernière période déjà facturée ; l&apos;abonnement se termine le {formatDay(sub.endDate)}.</>
-            : sub.status === "PAUSED" ? <>Abonnement suspendu : aucune facture tant qu&apos;il n&apos;est pas repris.</> : null}
-      </p>
+      {prepaid ? (
+        <>
+          <MetricGrid>
+            <Metric
+              label="Prochain réabonnement"
+              value={renewDate ? formatDay(renewDate) : "—"}
+              valueClassName={expired ? "text-red-700" : undefined}
+            />
+            <Metric label="Couvert jusqu'au" value={covered ? formatDay(covered) : "Rien de payé"} valueClassName={covered ? undefined : "text-muted"} />
+            <Metric label="Montant par période" value={<>{money(totals.total)} <span className="text-sm font-normal text-muted">{totals.taxTotal > 0 ? "TTC" : ""}</span></>} />
+            {due > 0 && <Metric label={`Reste à payer (${open.length} facture${open.length > 1 ? "s" : ""})`} value={money(due)} valueClassName="text-amber-700" />}
+          </MetricGrid>
+          {expired ? (
+            <Alert tone="warning" className="mb-6">
+              <strong>Réabonnement attendu depuis le {formatDay(renewDate)}.</strong> Quand le client paie, cliquez sur « Enregistrer un réabonnement » : la facture sera créée déjà payée.
+            </Alert>
+          ) : (
+            <p className="-mt-3 mb-6 text-sm text-muted">
+              {renewDate
+                ? <>Payé d&apos;avance : le client doit renouveler avant le {formatDay(renewDate)}. Aucune facture n&apos;est créée tant qu&apos;il n&apos;a pas payé.</>
+                : sub.status === "ACTIVE" && sub.endDate
+                  ? <>Toutes les périodes sont réglées ; l&apos;abonnement se termine le {formatDay(sub.endDate)}.</>
+                  : sub.status === "PAUSED" ? <>Abonnement suspendu : pas de réabonnement tant qu&apos;il n&apos;est pas repris.</> : null}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <MetricGrid>
+            <Metric label="Montant par période" value={<>{money(totals.total)} <span className="text-sm font-normal text-muted">{totals.taxTotal > 0 ? "TTC" : ""}</span></>} />
+            <Metric label={`Reste à payer (${open.length} facture${open.length > 1 ? "s" : ""})`} value={money(due)} valueClassName={due > 0 ? "text-amber-700" : undefined} />
+            <Metric
+              label="Prochaine facture"
+              value={next ? formatDay(next.start) : "Aucune"}
+              valueClassName={next ? undefined : "text-muted"}
+            />
+          </MetricGrid>
+          <p className="-mt-3 mb-6 text-sm text-muted">
+            {next
+              ? <>Prochaine période du {formatDay(next.start)} au {formatDay(next.end)}, à payer avant le {formatDay(nextDue)}.</>
+              : sub.status === "ACTIVE" && sub.endDate
+                ? <>Dernière période déjà facturée ; l&apos;abonnement se termine le {formatDay(sub.endDate)}.</>
+                : sub.status === "PAUSED" ? <>Abonnement suspendu : aucune facture tant qu&apos;il n&apos;est pas repris.</> : null}
+          </p>
+
+        </>
+      )}
 
       {sameDue && (
         <Alert tone="warning" className="mb-6">
